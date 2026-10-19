@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión | Panda Fitness Gym</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        panda: {
+                            red: '#C1272D',   // Color extraído del logo
+                            redHover: '#A01D22',
+                            blue: '#1F5B9B',  // Color extraído del logo
+                            dark: '#111111',  // Fondo oscuro
+                            gray: '#1A1A1A',  // Fondo para inputs
+                            line: '#333333'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #111111;
+            color: #F5F5F5;
+        }
+
+        /* Efecto de ruido sutil */
+        .bg-noise {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-panda-red selection:text-white bg-noise">
+
+    <div class="min-h-screen flex">
+
+        <!-- Mitad Izquierda: Imagen Motivacional (Oculta en móviles) -->
+        <div class="hidden lg:flex lg:w-1/2 relative bg-panda-dark items-center justify-center overflow-hidden">
+            <!-- Imagen de fondo -->
+            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1470&auto=format&fit=crop"
+                alt="Atleta entrenando"
+                class="absolute inset-0 w-full h-full object-cover grayscale opacity-60 mix-blend-overlay">
+
+            <!-- Gradiente para oscurecer y dar estilo -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-panda-red/20 to-transparent mix-blend-multiply"></div>
+
+            <!-- Contenido sobre la imagen -->
+            <div class="relative z-10 p-12 text-center">
+                <div class="mb-8 flex justify-center">
+                    <span
+                        class="text-panda-red font-black text-5xl tracking-tighter uppercase drop-shadow-lg">Panda</span>
+                    <span
+                        class="text-white font-black text-5xl tracking-tighter uppercase ml-1 drop-shadow-lg">Fitness</span>
+                </div>
+                <h2 class="text-4xl font-bold text-white mb-4">Tu mejor versión <br>te está esperando.</h2>
+                <p class="text-gray-300 text-lg max-w-md mx-auto">Únete a la comunidad más fuerte. Cada gota de sudor es
+                    un paso hacia la grandeza.</p>
+            </div>
+        </div>
+
+        <!-- Mitad Derecha: Formulario de Login -->
+        <div
+            class="w-full lg:w-1/2 flex flex-col items-center justify-center p-8 sm:p-12 relative bg-panda-dark border-l border-panda-line">
+
+            <!-- Botón Volver (Posicionado arriba a la izquierda del contenedor derecho) -->
+            <a href="panda_fitness_gym.html"
+                class="absolute top-8 left-8 flex items-center text-gray-400 hover:text-white transition-colors group">
+                <svg class="w-5 h-5 mr-2 transform group-hover:-translate-x-1 transition-transform" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                <span class="text-sm font-medium">Volver al inicio</span>
+            </a>
+
+            <!-- Contenedor del Formulario -->
+            <div class="w-full max-w-md mt-12 lg:mt-0">
+                <!-- Título y Subtítulo móvil -->
+                <div class="mb-10 lg:text-left text-center">
+                    <div class="lg:hidden flex items-center justify-center mb-6">
+                        <span class="text-panda-red font-black text-3xl tracking-tighter uppercase">Panda</span>
+                        <span class="text-white font-black text-3xl tracking-tighter uppercase ml-1">Fitness</span>
+                    </div>
+                    <h1 class="text-3xl font-bold text-white mb-2">Bienvenido de vuelta</h1>
+                    <p class="text-gray-400">Ingresa tus datos para acceder a tu rutina.</p>
+                </div>
+
+                <!-- Formulario -->
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-6">
+
+                    <!-- Campo DNI -->
+                    <div>
+                        <label for="dni" class="block text-sm font-medium text-gray-300 mb-2">DNI</label>
+                        <div class="relative">
+                            <div
+                                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207">
+                                    </path>
+                                </svg>
+                            </div>
+                            <input type="dni" id="dni" required
+                                class="w-full bg-panda-gray border border-panda-line rounded-lg pl-10 pr-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-panda-red focus:border-transparent transition-all placeholder-gray-600"
+                                placeholder="16161616">
+                        </div>
+                    </div>
+
+                    <!-- Campo Contraseña -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="password" class="block text-sm font-medium text-gray-300">Contraseña</label>
+                        </div>
+                        <div class="relative">
+                            <div
+                                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <input type="password" id="password" required
+                                class="w-full bg-panda-gray border border-panda-line rounded-lg pl-10 pr-10 py-3 text-white focus:outline-none focus:ring-2 focus:ring-panda-red focus:border-transparent transition-all placeholder-gray-600"
+                                placeholder="••••••••">
+                            <button type="button" id="togglePassword"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-gray-400 hover:text-white transition-colors focus:outline-none"
+                                aria-label="Mostrar u ocultar contraseña">
+                                <svg id="eyeIcon" class="h-5 w-5 block" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z">
+                                    </path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                    </path>
+                                </svg>
+                                <svg id="eyeOffIcon" class="h-5 w-5 hidden" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18">
+                                    </path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <a href="#"
+                            class="text-sm font-medium text-panda-red hover:text-panda-redHover transition-colors">¿Olvidaste
+                            tu contraseña?</a>
+                    </div>
+
+                    <!-- Botón Submit -->
+                    <button type="submit"
+                        class="w-full bg-panda-red hover:bg-panda-redHover text-white font-bold py-3.5 px-4 rounded-lg transition-all shadow-lg shadow-panda-red/20 transform active:scale-[0.98] flex justify-center items-center">
+                        Iniciar Sesión
+                    </button>
+                </form>
+
+                <!-- Registro -->
+                <p class="mt-8 text-center text-sm text-gray-400">
+                    ¿Aún no eres miembro?
+                    <a href="panda_fitness_gym.html#planes"
+                        class="font-semibold text-white hover:text-panda-red transition-colors">Ve los planes
+                        disponibles aquí</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sistema de Notificaciones Elegante (Toast) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // Funcionalidad para mostrar / ocultar contraseña
+        const togglePasswordBtn = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const eyeOffIcon = document.getElementById('eyeOffIcon');
+
+        if (togglePasswordBtn && passwordInput) {
+            togglePasswordBtn.addEventListener('click', () => {
+                const isPassword = passwordInput.getAttribute('type') === 'password';
+                passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+
+                if (eyeIcon && eyeOffIcon) {
+                    eyeIcon.classList.toggle('hidden', isPassword);
+                    eyeOffIcon.classList.toggle('hidden', !isPassword);
+                }
+
+                togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Ocultar contraseña' : 'Ver contraseña');
+            });
+        }
+
+        // Función para manejar el envío del formulario simulado
+        function handleLogin(event) {
+            event.preventDefault(); // Evita que la página se recargue
+
+            const dni = document.getElementById('dni').value;
+            const btn = event.target.querySelector('button[type="submit"]');
+
+            // Efecto visual de carga en el botón
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Ingresando...`;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            // Simular petición al servidor (1.5 segundos)
+            setTimeout(() => {
+                // Restaurar botón
+                btn.innerHTML = originalText;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+
+                // Mostrar notificación de éxito en lugar del clásico alert()
+                showToast('¡Sesión iniciada correctamente!', 'success');
+
+                // Opcional: Redirigir al usuario
+                // window.location.href = "dashboard.html";
+            }, 1500);
+        }
+
+        // Función para mostrar notificaciones estilo "Toast"
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+
+            // Crear el elemento toast
+            const toast = document.createElement('div');
+
+            // Estilos base y de transición
+            toast.className = `transform transition-all duration-300 translate-y-[-100%] opacity-0 flex items-center w-full max-w-xs p-4 text-white rounded-lg shadow-lg shadow-black/50`;
+
+            // Estilos según el tipo
+            if (type === 'success') {
+                toast.classList.add('bg-panda-gray', 'border-l-4', 'border-green-500');
+                toast.innerHTML = `
+                    <div class="inline-flex items-center justify-center flex-shrink-0 w-8 h-8 rounded-lg bg-green-500/20 text-green-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <div class="ml-3 text-sm font-medium">${message}</div>
+                `;
+            }
+
+            // Añadir al contenedor
+            container.appendChild(toast);
+
+            // Animación de entrada (pequeño retraso para que el DOM se actualice)
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-[-100%]', 'opacity-0');
+            });
+
+            // Animación de salida y eliminación después de 3 segundos
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
