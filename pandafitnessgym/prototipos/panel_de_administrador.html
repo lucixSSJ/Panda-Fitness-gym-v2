@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Panda Fitness Gym</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        panda: {
+                            red: '#C1272D',
+                            redHover: '#A01D22',
+                            blue: '#1F5B9B',
+                            blueHover: '#17477A',
+                            lightBg: '#F3F4F6', // Fondo gris muy claro para el admin
+                            card: '#FFFFFF',    // Tarjetas blancas
+                            textMain: '#111827',// Texto oscuro principal
+                            textMuted: '#6B7280'// Texto secundario
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons para iconos limpios de panel de control -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Chart.js para gráficos financieros -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background-color: #F3F4F6;
+            color: #111827;
+        }
+
+        /* Ocultar scrollbar pero permitir scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Scrollbar delgada y estilizada para tablas en móvil */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F3F4F6;
+            border-radius: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D1D5DB;
+            border-radius: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #9CA3AF;
+        }
+
+        /* Estilos para custom toggle switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #1F5B9B;
+        }
+
+        .toggle-checkbox:checked+.toggle-label {
+            background-color: #1F5B9B;
+        }
+
+        /* Animación suave de cambio de vista */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="antialiased flex h-screen overflow-hidden bg-gray-100">
+
+    <!-- Backdrop para cerrar Sidebar en pantallas pequeñas -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)"
+        class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-30 hidden transition-opacity duration-300 opacity-0 lg:hidden">
+    </div>
+
+    <!-- Sidebar (Drawer deslizable en móvil, estático en lg+) -->
+    <aside id="sidebar"
+        class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 flex flex-col h-full flex-shrink-0 shadow-xl lg:shadow-sm transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 ease-in-out">
+
+        <!-- Logo Area -->
+        <div class="h-16 sm:h-20 flex items-center justify-between px-6 border-b border-gray-100 flex-shrink-0">
+            <div class="flex items-center">
+                <span class="text-panda-red font-black text-xl tracking-tighter uppercase">Panda</span>
+                <span class="text-panda-textMain font-black text-xl tracking-tighter uppercase ml-1">Admin</span>
+            </div>
+            <!-- Botón cerrar exclusivo para móvil/tablet -->
+            <button onclick="toggleSidebar(false)"
+                class="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 focus:outline-none transition-colors"
+                aria-label="Cerrar menú lateral">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1 no-scrollbar">
+
+            <button onclick="switchView('dashboard', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg bg-blue-50 text-panda-blue font-semibold transition-colors group">
+                <i class="ph ph-squares-four text-xl mr-3 text-panda-blue"></i>
+                <span>Dashboard</span>
+            </button>
+
+            <div class="pt-4 pb-2">
+                <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Gestión Core</p>
+            </div>
+
+            <button onclick="switchView('planes', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i class="ph ph-ticket text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span>Planes & Membresías</span>
+            </button>
+
+            <button onclick="switchView('personal', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i class="ph ph-users text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span>Personal y Permisos</span>
+            </button>
+
+            <button onclick="switchView('inventario', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i class="ph ph-package text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span>Control de Inventario</span>
+            </button>
+
+            <div class="pt-4 pb-2">
+                <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Finanzas & Sistema</p>
+            </div>
+
+            <button onclick="switchView('caja', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i class="ph ph-wallet text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span>Cierre de Caja</span>
+            </button>
+
+            <button onclick="switchView('ajustes', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i class="ph ph-gear text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span>Ajustes Técnicos</span>
+            </button>
+        </nav>
+
+        <!-- User Profile (Bottom) -->
+        <div class="p-4 border-t border-gray-100 flex-shrink-0 bg-white">
+            <div class="flex items-center">
+                <div
+                    class="w-9 h-9 rounded-full bg-panda-blue text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                    AD
+                </div>
+                <div class="ml-3 truncate">
+                    <p class="text-sm font-medium text-gray-900 truncate">Admin General</p>
+                    <p class="text-xs text-gray-500 truncate">Master Access</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative">
+
+        <!-- Header Superior -->
+        <header
+            class="h-16 sm:h-20 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 flex-shrink-0 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Botón de Hamburguesa (visible en < lg) -->
+                <button onclick="toggleSidebar(true)"
+                    class="lg:hidden p-2 -ml-1 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-panda-blue/20 transition-colors"
+                    aria-label="Abrir menú de navegación">
+                    <i class="ph ph-list text-2xl"></i>
+                </button>
+                <h1 id="page-title" class="text-lg sm:text-2xl font-bold text-gray-900 truncate">Dashboard Financiero
+                </h1>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
+                <!-- Botón de notificaciones -->
+                <div class="relative">
+                    <button
+                        class="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors focus:outline-none"
+                        aria-label="Notificaciones">
+                        <i class="ph ph-bell text-xl sm:text-2xl"></i>
+                        <span
+                            class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-panda-red rounded-full border-2 border-white"></span>
+                    </button>
+                </div>
+                <!-- Botón exportar responsivo -->
+                <button
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center shadow-sm">
+                    <i class="ph ph-download-simple sm:mr-2 text-base"></i>
+                    <span class="hidden sm:inline">Exportar Reporte</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenedor de Vistas con Scroll -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 no-scrollbar bg-gray-50 relative">
+
+            <!-- VISTA 1: DASHBOARD -->
+            <div id="view-dashboard" class="admin-view space-y-6 block animate-fade-in">
+                <!-- Tarjetas de Métricas (KPIs) Adaptativas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+                    <div
+                        class="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs sm:text-sm font-medium text-gray-500">Ingresos Mensuales</p>
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">S/ 45,230.00</h3>
+                            </div>
+                            <div class="p-2 bg-green-50 rounded-lg text-green-600">
+                                <i class="ph ph-trend-up text-xl sm:text-2xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-green-600 mt-3 sm:mt-4 font-medium flex items-center">
+                            <i class="ph ph-arrow-up-right mr-1"></i>+12.5% vs mes anterior
+                        </p>
+                    </div>
+
+                    <div
+                        class="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs sm:text-sm font-medium text-gray-500">Miembros Activos</p>
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">542</h3>
+                            </div>
+                            <div class="p-2 bg-blue-50 rounded-lg text-panda-blue">
+                                <i class="ph ph-users text-xl sm:text-2xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-green-600 mt-3 sm:mt-4 font-medium flex items-center">
+                            <i class="ph ph-arrow-up-right mr-1"></i>+18 nuevas inscripciones
+                        </p>
+                    </div>
+
+                    <div
+                        class="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs sm:text-sm font-medium text-gray-500">Tasa de Deserción (Churn)</p>
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">3.2%</h3>
+                            </div>
+                            <div class="p-2 bg-red-50 rounded-lg text-panda-red">
+                                <i class="ph ph-warning-circle text-xl sm:text-2xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-3 sm:mt-4">Objetivo: Mantener &lt; 5%</p>
+                    </div>
+
+                    <div
+                        class="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs sm:text-sm font-medium text-gray-500">Ventas Inventario</p>
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">S/ 3,450.00</h3>
+                            </div>
+                            <div class="p-2 bg-purple-50 rounded-lg text-purple-600">
+                                <i class="ph ph-shopping-bag text-xl sm:text-2xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-3 sm:mt-4">Suplementos y Accesorios</p>
+                    </div>
+                </div>
+
+                <!-- Gráficos Responsivos -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Ingresos Chart -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6 lg:col-span-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                            <h3 class="text-base sm:text-lg font-bold text-gray-900">Ingresos Brutos vs Proyección</h3>
+                            <span class="text-xs text-gray-400 font-medium">Primer Semestre 2026</span>
+                        </div>
+                        <div class="h-64 sm:h-72 w-full">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Horas Pico Chart -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
+                        <h3 class="text-base sm:text-lg font-bold text-gray-900 mb-4">Horas Pico de Asistencia</h3>
+                        <div class="h-64 sm:h-72 w-full flex justify-center items-center">
+                            <canvas id="peakChart"></canvas>
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-2 bg-gray-50 py-1.5 px-2 rounded-md">
+                            <i class="ph ph-clock mr-1 text-panda-blue"></i>Pico máximo entre 18:00 y 20:00
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA 2: GESTOR DE PLANES -->
+            <div id="view-planes" class="admin-view space-y-6 hidden animate-fade-in">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 sm:hidden">Planes & Membresías</h2>
+                        <p class="text-xs sm:text-sm text-gray-500">Catálogo de membresías y configuración de acceso al
+                            gimnasio.</p>
+                    </div>
+                    <button onclick="openPlanModal()"
+                        class="w-full sm:w-auto bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center shadow-md shadow-panda-blue/20">
+                        <i class="ph ph-plus font-bold mr-2"></i> Nuevo Plan
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse min-w-[620px]">
+                            <thead>
+                                <tr
+                                    class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                                    <th class="p-4 font-semibold">Nombre del Plan</th>
+                                    <th class="p-4 font-semibold">Precio Base</th>
+                                    <th class="p-4 font-semibold">Días / Duración</th>
+                                    <th class="p-4 font-semibold">Restricciones</th>
+                                    <th class="p-4 font-semibold">Estado</th>
+                                    <th class="p-4 font-semibold text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="planes-table-body" class="text-sm divide-y divide-gray-100">
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="p-4 font-medium text-gray-900">Membresía Activa</td>
+                                    <td class="p-4 text-gray-600 font-semibold">S/ 99.00 / mes</td>
+                                    <td class="p-4 text-gray-600">30 Días</td>
+                                    <td class="p-4 text-gray-500 text-xs">Sin acceso a clases grupales</td>
+                                    <td class="p-4"><span
+                                            class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Activo</span>
+                                    </td>
+                                    <td class="p-4 text-right">
+                                        <button onclick="editPlan(this)"
+                                            class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
+                                            title="Editar plan">
+                                            <i class="ph ph-pencil-simple text-lg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="p-4 font-medium text-gray-900">Plan Pro Panda</td>
+                                    <td class="p-4 text-gray-600 font-semibold">S/ 149.00 / mes</td>
+                                    <td class="p-4 text-gray-600">30 Días</td>
+                                    <td class="p-4 text-gray-500 text-xs">Acceso Total 24/7</td>
+                                    <td class="p-4"><span
+                                            class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Activo</span>
+                                    </td>
+                                    <td class="p-4 text-right">
+                                        <button onclick="editPlan(this)"
+                                            class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
+                                            title="Editar plan">
+                                            <i class="ph ph-pencil-simple text-lg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="p-4 font-medium text-gray-900">Plan Estudiante (Mañana)</td>
+                                    <td class="p-4 text-gray-600 font-semibold">S/ 70.00 / mes</td>
+                                    <td class="p-4 text-gray-600">30 Días</td>
+                                    <td class="p-4 text-gray-500 text-xs">Acceso solo de 6:00 AM a 2:00 PM</td>
+                                    <td class="p-4"><span
+                                            class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Activo</span>
+                                    </td>
+                                    <td class="p-4 text-right">
+                                        <button onclick="editPlan(this)"
+                                            class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
+                                            title="Editar plan">
+                                            <i class="ph ph-pencil-simple text-lg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors opacity-60">
+                                    <td class="p-4 font-medium text-gray-900">Tiquetera 10 Clases</td>
+                                    <td class="p-4 text-gray-600 font-semibold">S/ 120.00</td>
+                                    <td class="p-4 text-gray-600">60 Días</td>
+                                    <td class="p-4 text-gray-500 text-xs">Solo áreas de clases grupales</td>
+                                    <td class="p-4"><span
+                                            class="px-2.5 py-1 bg-gray-200 text-gray-600 rounded-full text-xs font-medium">Inactivo</span>
+                                    </td>
+                                    <td class="p-4 text-right">
+                                        <button onclick="editPlan(this)"
+                                            class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
+                                            title="Editar plan">
+                                            <i class="ph ph-pencil-simple text-lg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA 3: PERSONAL Y PERMISOS -->
+            <div id="view-personal" class="admin-view space-y-6 hidden animate-fade-in">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 sm:hidden">Personal y Permisos</h2>
+                        <p class="text-xs sm:text-sm text-gray-500">Gestión de accesos, roles y horarios de staff (Recepcionistas, Entrenadores y Administradores).</p>
+                    </div>
+                    <button onclick="openPersonalModal()"
+                        class="w-full sm:w-auto bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center shadow-md shadow-panda-blue/20">
+                        <i class="ph ph-user-plus font-bold mr-2"></i> Añadir Usuario
+                    </button>
+                </div>
+
+                <div id="personal-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- Tarjeta de Staff 1: Recepcionista -->
+                    <div class="personal-card bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                         data-nombre="Roberto Carlos"
+                         data-rol="Recepcionista"
+                         data-turno="Mañana (6:00 AM - 2:00 PM)"
+                         data-email="roberto.carlos@pandafitness.pe"
+                         data-telefono="981 234 567"
+                         data-dni="71234567"
+                         data-especialidad="Atención al cliente, membresías y caja"
+                         data-estado="Activo"
+                         data-acceso="Hoy, 05:45 AM">
+                        <div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex items-center min-w-0">
+                                    <div class="card-avatar w-11 h-11 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
+                                        <i class="ph ph-user"></i>
+                                    </div>
+                                    <div class="ml-3 min-w-0">
+                                        <h4 class="card-nombre font-bold text-gray-900 truncate">Roberto Carlos</h4>
+                                        <span class="card-rol px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-bold uppercase tracking-wider">Recepcionista</span>
+                                    </div>
+                                </div>
+                                <span class="card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold">Activo</span>
+                            </div>
+                            <div class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">Mañana (6:00 AM - 2:00 PM)</span></p>
+                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">981 234 567</span></p>
+                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong> <span class="card-acceso">Hoy, 05:45 AM</span></p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2 border-t border-gray-100">
+                            <button onclick="viewPersonalDetails(this)" class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Ver detalles completos">
+                                <i class="ph ph-eye mr-1.5 text-base"></i> Ver Más
+                            </button>
+                            <button onclick="editPersonal(this)" class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Editar información">
+                                <i class="ph ph-pencil-simple mr-1.5 text-base"></i> Editar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta de Staff 2: Entrenador -->
+                    <div class="personal-card bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                         data-nombre="Luis Gómez"
+                         data-rol="Entrenador"
+                         data-turno="Tarde (2:00 PM - 10:00 PM)"
+                         data-email="luis.gomez@pandafitness.pe"
+                         data-telefono="987 654 321"
+                         data-dni="70891234"
+                         data-especialidad="Musculación, hipertrofia y acondicionamiento físico"
+                         data-estado="Activo"
+                         data-acceso="Ayer, 01:50 PM">
+                        <div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex items-center min-w-0">
+                                    <div class="card-avatar w-11 h-11 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
+                                        <i class="ph ph-barbell"></i>
+                                    </div>
+                                    <div class="ml-3 min-w-0">
+                                        <h4 class="card-nombre font-bold text-gray-900 truncate">Luis Gómez</h4>
+                                        <span class="card-rol px-2 py-0.5 bg-orange-100 text-orange-700 rounded text-[10px] font-bold uppercase tracking-wider">Entrenador</span>
+                                    </div>
+                                </div>
+                                <span class="card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold">Activo</span>
+                            </div>
+                            <div class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">Tarde (2:00 PM - 10:00 PM)</span></p>
+                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">987 654 321</span></p>
+                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong> <span class="card-acceso">Ayer, 01:50 PM</span></p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2 border-t border-gray-100">
+                            <button onclick="viewPersonalDetails(this)" class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Ver detalles completos">
+                                <i class="ph ph-eye mr-1.5 text-base"></i> Ver Más
+                            </button>
+                            <button onclick="editPersonal(this)" class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Editar información">
+                                <i class="ph ph-pencil-simple mr-1.5 text-base"></i> Editar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta de Staff 3: Administrador -->
+                    <div class="personal-card bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                         data-nombre="Carlos Mendoza"
+                         data-rol="Administrador"
+                         data-turno="Completo (8:00 AM - 5:00 PM)"
+                         data-email="carlos.mendoza@pandafitness.pe"
+                         data-telefono="999 888 777"
+                         data-dni="45678912"
+                         data-especialidad="Gestión general, finanzas y auditoría de cajas"
+                         data-estado="Activo"
+                         data-acceso="Hoy, 08:15 AM">
+                        <div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex items-center min-w-0">
+                                    <div class="card-avatar w-11 h-11 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-lg flex-shrink-0">
+                                        <i class="ph ph-shield-check"></i>
+                                    </div>
+                                    <div class="ml-3 min-w-0">
+                                        <h4 class="card-nombre font-bold text-gray-900 truncate">Carlos Mendoza</h4>
+                                        <span class="card-rol px-2 py-0.5 bg-blue-100 text-panda-blue rounded text-[10px] font-bold uppercase tracking-wider">Administrador</span>
+                                    </div>
+                                </div>
+                                <span class="card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold">Activo</span>
+                            </div>
+                            <div class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">Completo (8:00 AM - 5:00 PM)</span></p>
+                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">999 888 777</span></p>
+                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong> <span class="card-acceso">Hoy, 08:15 AM</span></p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2 border-t border-gray-100">
+                            <button onclick="viewPersonalDetails(this)" class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Ver detalles completos">
+                                <i class="ph ph-eye mr-1.5 text-base"></i> Ver Más
+                            </button>
+                            <button onclick="editPersonal(this)" class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Editar información">
+                                <i class="ph ph-pencil-simple mr-1.5 text-base"></i> Editar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA 4: INVENTARIO AVANZADO -->
+            <div id="view-inventario" class="admin-view space-y-6 hidden animate-fade-in">
+
+                <!-- Buscador y Alertas Responsivos -->
+                <div
+                    class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                    <div class="relative flex-1 max-w-md">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-lg"></i>
+                        <input type="text" placeholder="Buscar producto, código o proveedor..."
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-10 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                    <div
+                        class="flex items-center justify-center sm:justify-start text-xs sm:text-sm font-medium text-orange-600 bg-orange-50 border border-orange-100 px-3.5 py-2.5 rounded-lg">
+                        <i class="ph ph-warning mr-2 text-base flex-shrink-0"></i>
+                        <span>2 Productos con stock bajo</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse min-w-[650px]">
+                            <thead>
+                                <tr
+                                    class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                                    <th class="p-4 font-semibold">Producto / SKU</th>
+                                    <th class="p-4 font-semibold">Proveedor</th>
+                                    <th class="p-4 font-semibold">Costo Compra</th>
+                                    <th class="p-4 font-semibold">Precio Venta</th>
+                                    <th class="p-4 font-semibold">Stock / Barra</th>
+                                    <th class="p-4 font-semibold">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm divide-y divide-gray-100">
+                                <!-- Fila 1 -->
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="p-4">
+                                        <p class="font-bold text-gray-900">Proteína Whey 2kg</p>
+                                        <p class="text-xs text-gray-400">SKU: SUP-WH-001</p>
+                                    </td>
+                                    <td class="p-4 text-gray-600">NutriCorp Perú</td>
+                                    <td class="p-4 text-gray-600">S/ 120.00</td>
+                                    <td class="p-4 font-medium text-gray-900">S/ 180.00</td>
+                                    <td class="p-4">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-xs font-bold text-gray-700">45 uds</span>
+                                            <span class="text-[10px] text-gray-400">Min: 10</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                            <div class="bg-green-500 h-1.5 rounded-full" style="width: 70%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4"><span
+                                            class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Óptimo</span>
+                                    </td>
+                                </tr>
+                                <!-- Fila 2 (Alerta) -->
+                                <tr class="hover:bg-gray-50 transition-colors bg-orange-50/30">
+                                    <td class="p-4">
+                                        <p class="font-bold text-gray-900">Botella Agua 600ml</p>
+                                        <p class="text-xs text-gray-400">SKU: BEB-AG-005</p>
+                                    </td>
+                                    <td class="p-4 text-gray-600">Distribuidora San Luis</td>
+                                    <td class="p-4 text-gray-600">S/ 1.20</td>
+                                    <td class="p-4 font-medium text-gray-900">S/ 3.00</td>
+                                    <td class="p-4">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-xs font-bold text-orange-600">12 uds</span>
+                                            <span class="text-[10px] text-gray-400">Min: 20</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                            <div class="bg-orange-500 h-1.5 rounded-full" style="width: 15%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4"><span
+                                            class="px-2.5 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">Stock
+                                            Bajo</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA 5: CIERRE DE CAJA MAESTRO -->
+            <div id="view-caja" class="admin-view space-y-6 hidden animate-fade-in">
+                <div
+                    class="bg-panda-blue text-white rounded-xl p-5 sm:p-6 shadow-md shadow-panda-blue/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold">Cierres de Caja Pendientes de Auditoría</h2>
+                        <p class="text-blue-100 text-xs sm:text-sm mt-1">Revisa las diferencias declaradas por los
+                            recepcionistas antes de aprobar.</p>
+                    </div>
+                    <i
+                        class="ph ph-shield-check text-4xl sm:text-5xl opacity-80 self-end sm:self-auto flex-shrink-0"></i>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse min-w-[620px]">
+                            <thead>
+                                <tr
+                                    class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                                    <th class="p-4 font-semibold">Fecha y Turno</th>
+                                    <th class="p-4 font-semibold">Responsable</th>
+                                    <th class="p-4 font-semibold">Sistema (Esperado)</th>
+                                    <th class="p-4 font-semibold">Caja (Real)</th>
+                                    <th class="p-4 font-semibold">Diferencia</th>
+                                    <th class="p-4 font-semibold text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm divide-y divide-gray-100">
+                                <!-- Fila Caja 1 -->
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="p-4">
+                                        <p class="font-bold text-gray-900">18 Oct 2026</p>
+                                        <p class="text-xs text-gray-500">Turno Mañana</p>
+                                    </td>
+                                    <td class="p-4 text-gray-600">Roberto Carlos</td>
+                                    <td class="p-4 text-gray-600">S/ 450.00</td>
+                                    <td class="p-4 font-medium text-gray-900">S/ 450.00</td>
+                                    <td class="p-4"><span class="text-green-600 font-bold">S/ 0.00</span></td>
+                                    <td class="p-4 text-right">
+                                        <button
+                                            class="bg-green-100 hover:bg-green-200 text-green-700 px-3 py-1.5 rounded text-xs font-bold transition-colors">Aprobar</button>
+                                    </td>
+                                </tr>
+                                <!-- Fila Caja Faltante -->
+                                <tr class="hover:bg-gray-50 transition-colors bg-red-50/20">
+                                    <td class="p-4">
+                                        <p class="font-bold text-gray-900">17 Oct 2026</p>
+                                        <p class="text-xs text-gray-500">Turno Tarde</p>
+                                    </td>
+                                    <td class="p-4 text-gray-600">Ana Lucía</td>
+                                    <td class="p-4 text-gray-600">S/ 820.50</td>
+                                    <td class="p-4 font-medium text-gray-900">S/ 815.00</td>
+                                    <td class="p-4"><span class="text-panda-red font-bold">- S/ 5.50</span></td>
+                                    <td class="p-4 text-right">
+                                        <button
+                                            class="bg-panda-red hover:bg-panda-redHover text-white px-3 py-1.5 rounded text-xs font-bold transition-colors">Revisar</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA 6: AJUSTES TÉCNICOS -->
+            <div id="view-ajustes" class="admin-view space-y-6 hidden animate-fade-in">
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Tarjeta APIs Pagos -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                        <div class="flex items-center mb-5">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center text-xl mr-3">
+                                <i class="ph ph-credit-card"></i></div>
+                            <h3 class="text-base sm:text-lg font-bold text-gray-900">Pasarelas de Pago</h3>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label
+                                    class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Stripe
+                                    API Key (Producción)</label>
+                                <input type="password" value="sk_live_51PandaFitnessKeySecret123"
+                                    class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 text-xs sm:text-sm text-gray-700 font-mono focus:border-panda-blue outline-none transition-colors">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">PayPal
+                                    Client ID</label>
+                                <input type="text" value="Acb2_PandaFit_ID_xyz987"
+                                    class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 text-xs sm:text-sm text-gray-700 font-mono focus:border-panda-blue outline-none transition-colors">
+                            </div>
+                            <button
+                                class="w-full mt-2 bg-gray-900 hover:bg-black text-white py-2.5 rounded-lg text-sm font-semibold transition-colors">Guardar
+                                Credenciales</button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Hardware Torniquetes -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                        <div class="flex items-center mb-5">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center text-xl mr-3">
+                                <i class="ph ph-door"></i></div>
+                            <h3 class="text-base sm:text-lg font-bold text-gray-900">Hardware & Torniquetes</h3>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label
+                                    class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">IP
+                                    Torniquete Principal (Entrada)</label>
+                                <div class="flex">
+                                    <input type="text" value="192.168.1.100"
+                                        class="flex-1 min-w-0 bg-gray-50 border border-gray-200 rounded-l-lg p-2.5 text-xs sm:text-sm text-gray-700 font-mono focus:border-panda-blue outline-none">
+                                    <button
+                                        class="bg-gray-200 px-4 rounded-r-lg border-y border-r border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-300 transition-colors">Ping</button>
+                                </div>
+                            </div>
+
+                            <div
+                                class="flex items-center justify-between p-3.5 bg-gray-50 rounded-lg border border-gray-100">
+                                <div>
+                                    <p class="text-sm font-bold text-gray-900">Bloqueo Automático</p>
+                                    <p class="text-xs text-gray-500">Si miembro debe pago</p>
+                                </div>
+                                <!-- Toggle Switch CSS -->
+                                <div
+                                    class="relative inline-block w-10 mr-1 align-middle select-none transition duration-200 ease-in">
+                                    <input type="checkbox" name="toggle" id="toggle1"
+                                        class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer"
+                                        checked />
+                                    <label for="toggle1"
+                                        class="toggle-label block overflow-hidden h-5 rounded-full bg-gray-300 cursor-pointer"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Notificaciones -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-6 lg:col-span-2">
+                        <div class="flex items-center mb-5">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center text-xl mr-3">
+                                <i class="ph ph-whatsapp-logo"></i></div>
+                            <h3 class="text-base sm:text-lg font-bold text-gray-900">Automatización WhatsApp / Email
+                            </h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                <div class="pr-2">
+                                    <p class="text-sm font-bold text-gray-900">Recordatorio de Cobro (WSP)</p>
+                                    <p class="text-xs text-gray-500">Enviar 3 días antes de vencimiento</p>
+                                </div>
+                                <div class="relative inline-block w-10 flex-shrink-0 align-middle select-none">
+                                    <input type="checkbox" id="toggle2"
+                                        class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer"
+                                        checked />
+                                    <label for="toggle2"
+                                        class="toggle-label block overflow-hidden h-5 rounded-full bg-gray-300 cursor-pointer"></label>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                <div class="pr-2">
+                                    <p class="text-sm font-bold text-gray-900">Alerta Cumpleaños (Email)</p>
+                                    <p class="text-xs text-gray-500">Con cupón del 10% en tienda</p>
+                                </div>
+                                <div class="relative inline-block w-10 flex-shrink-0 align-middle select-none">
+                                    <input type="checkbox" id="toggle3"
+                                        class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer" />
+                                    <label for="toggle3"
+                                        class="toggle-label block overflow-hidden h-5 rounded-full bg-gray-300 cursor-pointer"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal Formulario de Nuevo / Editar Plan -->
+    <div id="modal-nuevo-plan" class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col max-h-[90vh] transform transition-all">
+            <!-- Header Modal -->
+            <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white flex-shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-panda-blue flex items-center justify-center text-xl font-bold flex-shrink-0">
+                        <i class="ph ph-ticket"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-plan-titulo" class="text-base sm:text-lg font-bold text-gray-900">Crear Nuevo Plan</h3>
+                        <p id="modal-plan-subtitulo" class="text-xs text-gray-500">Configura la membresía para el catálogo de clientes</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePlanModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Cerrar modal">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Formulario -->
+            <form id="form-nuevo-plan" onsubmit="handlePlanFormSubmit(event)" class="overflow-y-auto p-6 space-y-4 no-scrollbar">
+                <!-- Nombre del plan -->
+                <div>
+                    <label for="plan-nombre" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        Nombre de la Membresía / Plan <span class="text-panda-red">*</span>
+                    </label>
+                    <input type="text" id="plan-nombre" required placeholder="Ej. Plan Pro Panda Anual"
+                           class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                </div>
+
+                <!-- Precio y Frecuencia -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="plan-precio" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Precio Base (S/) <span class="text-panda-red">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-xs font-bold text-gray-400">S/</span>
+                            <input type="number" id="plan-precio" step="0.50" min="1" required placeholder="129.00"
+                                   class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-8 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="plan-frecuencia" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Modalidad de Cobro
+                        </label>
+                        <select id="plan-frecuencia" class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                            <option value=" / mes">Mensual (/ mes)</option>
+                            <option value=" / trimestre">Trimestral (/ trimestre)</option>
+                            <option value=" / año">Anual (/ año)</option>
+                            <option value="unico">Pago único / Tiquetera</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Duración en días (SOLO NÚMEROS) y Estado -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="plan-duracion" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Duración (en días) <span class="text-panda-red">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="plan-duracion" min="1" step="1" required placeholder="Ej. 15, 30, 90"
+                                   class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pr-14 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            <span class="absolute right-3.5 top-2.5 text-xs font-semibold text-gray-400 select-none pointer-events-none">Días</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="plan-estado" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Estado Inicial
+                        </label>
+                        <select id="plan-estado" class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Restricciones / Beneficios -->
+                <div>
+                    <label for="plan-restricciones" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        Restricciones o Beneficios <span class="text-gray-400 font-normal lowercase">(opcional)</span>
+                    </label>
+                    <input type="text" id="plan-restricciones" placeholder="Ej. Acceso total 24/7, Clases grupales y sauna incluidos"
+                           class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                </div>
+
+                <!-- Footer Acciones -->
+                <div class="pt-4 border-t border-gray-100 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closePlanModal()"
+                            class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-submit-plan"
+                            class="bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
+                        <i class="ph ph-check font-bold mr-2"></i> <span id="btn-submit-plan-text">Confirmar y Guardar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Formulario Añadir / Editar Personal -->
+    <div id="modal-personal" class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col max-h-[90vh] transform transition-all">
+            <!-- Header Modal -->
+            <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white flex-shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div id="modal-personal-icon-container" class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-xl font-bold flex-shrink-0">
+                        <i id="modal-personal-icon" class="ph ph-user-plus"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-personal-titulo" class="text-base sm:text-lg font-bold text-gray-900">Añadir Nuevo Personal</h3>
+                        <p id="modal-personal-subtitulo" class="text-xs text-gray-500">Registra staff para recepcionistas, entrenadores o administradores</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePersonalModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Cerrar modal">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Formulario Personal -->
+            <form id="form-personal" onsubmit="handlePersonalFormSubmit(event)" class="overflow-y-auto p-6 space-y-4 no-scrollbar">
+                <!-- Nombre y Rol -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="staff-nombre" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Nombre Completo <span class="text-panda-red">*</span>
+                        </label>
+                        <input type="text" id="staff-nombre" required placeholder="Ej. Mariana Torres"
+                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                    <div>
+                        <label for="staff-rol" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Rol / Cargo <span class="text-panda-red">*</span>
+                        </label>
+                        <select id="staff-rol" required class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                            <option value="Recepcionista">Recepcionista</option>
+                            <option value="Entrenador">Entrenador</option>
+                            <option value="Administrador">Administrador</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Turno y Estado -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="staff-turno" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Turno / Horario <span class="text-panda-red">*</span>
+                        </label>
+                        <select id="staff-turno" required class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                            <option value="Mañana (6:00 AM - 2:00 PM)">Mañana (6:00 AM - 2:00 PM)</option>
+                            <option value="Tarde (2:00 PM - 10:00 PM)">Tarde (2:00 PM - 10:00 PM)</option>
+                            <option value="Noche (10:00 PM - 6:00 AM)">Noche (10:00 PM - 6:00 AM)</option>
+                            <option value="Completo (8:00 AM - 5:00 PM)">Completo (8:00 AM - 5:00 PM)</option>
+                            <option value="Rotativo Full">Rotativo Full</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="staff-estado" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Estado
+                        </label>
+                        <select id="staff-estado" class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                            <option value="Vacaciones">Vacaciones</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Correo y Teléfono -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="staff-email" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Correo Corporativo <span class="text-panda-red">*</span>
+                        </label>
+                        <input type="email" id="staff-email" required placeholder="nombre@pandafitness.pe"
+                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                    <div>
+                        <label for="staff-telefono" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Teléfono / WhatsApp <span class="text-panda-red">*</span>
+                        </label>
+                        <input type="text" id="staff-telefono" required placeholder="987 654 321"
+                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                </div>
+
+                <!-- DNI y Especialidad -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="staff-dni" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            DNI / Documento <span class="text-panda-red">*</span>
+                        </label>
+                        <input type="text" id="staff-dni" required maxlength="12" placeholder="72345678"
+                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                    <div>
+                        <label for="staff-especialidad" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                            Especialidad o Área
+                        </label>
+                        <input type="text" id="staff-especialidad" placeholder="Ej. Crossfit, Caja, etc."
+                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                </div>
+
+                <!-- Footer Acciones -->
+                <div class="pt-4 border-t border-gray-100 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closePersonalModal()"
+                            class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-submit-personal"
+                            class="bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
+                        <i class="ph ph-check font-bold mr-2"></i> <span id="btn-submit-personal-text">Guardar Personal</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ver Más: Detalle del Personal -->
+    <div id="modal-detalle-personal" class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col max-h-[90vh] transform transition-all">
+            <!-- Header Modal con Avatar -->
+            <div class="px-6 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white flex items-center justify-between flex-shrink-0">
+                <div class="flex items-center space-x-4 min-w-0">
+                    <div id="detail-avatar" class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-2xl flex-shrink-0 bg-purple-50 text-purple-700 shadow-sm">
+                        <i class="ph ph-user"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center space-x-2">
+                            <h3 id="detail-nombre" class="text-lg font-bold text-gray-900 truncate">Nombre del Personal</h3>
+                            <span id="detail-estado" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700">Activo</span>
+                        </div>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <span id="detail-rol" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-purple-700">Recepcionista</span>
+                            <span id="detail-acceso" class="text-xs text-gray-400">Último acceso: Hoy</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="closePersonalDetailsModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Cerrar modal">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Contenido de Detalles -->
+            <div class="overflow-y-auto p-6 space-y-4 no-scrollbar">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">DNI / Documento</p>
+                        <p id="detail-dni" class="text-sm font-bold text-gray-900 mt-0.5 font-mono">72345678</p>
+                    </div>
+                    <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Turno Asignado</p>
+                        <p id="detail-turno" class="text-sm font-bold text-gray-900 mt-0.5">Mañana (6AM - 2PM)</p>
+                    </div>
+                    <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Correo Electrónico</p>
+                        <p id="detail-email" class="text-sm font-semibold text-gray-800 mt-0.5 truncate">usuario@pandafitness.pe</p>
+                    </div>
+                    <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Teléfono / WhatsApp</p>
+                        <p id="detail-telefono" class="text-sm font-semibold text-gray-800 mt-0.5">+51 987 654 321</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Área o Especialidad</p>
+                    <p id="detail-especialidad" class="text-sm text-gray-700 mt-0.5 font-medium">Atención al cliente y caja</p>
+                </div>
+
+                <div class="bg-blue-50/60 p-3.5 rounded-xl border border-blue-100">
+                    <div class="flex items-center space-x-2 text-panda-blue mb-1">
+                        <i class="ph ph-shield-check text-base"></i>
+                        <p class="text-xs font-bold uppercase tracking-wider">Permisos en el Sistema</p>
+                    </div>
+                    <p id="detail-permisos" class="text-xs text-gray-600">Acceso a módulo de caja, ventas de mostrador y registro de membresías.</p>
+                </div>
+            </div>
+
+            <!-- Footer Acciones -->
+            <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between flex-shrink-0">
+                <button type="button" onclick="closePersonalDetailsModal()"
+                        class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-200 transition-colors">
+                    Cerrar
+                </button>
+                <button type="button" id="btn-edit-from-details"
+                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
+                    <i class="ph ph-pencil-simple font-bold mr-1.5"></i> Editar Información
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificación flotante -->
+    <div id="toast-notification" class="fixed bottom-6 right-6 z-50 flex items-center px-4 py-3 bg-gray-900 text-white rounded-xl shadow-2xl space-x-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none border border-gray-800">
+        <div id="toast-icon" class="p-1.5 rounded-lg bg-green-500/20 text-green-400 flex-shrink-0">
+            <i class="ph ph-check-circle text-xl"></i>
+        </div>
+        <div>
+            <p id="toast-title" class="text-sm font-bold text-white">¡Éxito!</p>
+            <p id="toast-message" class="text-xs text-gray-300">El nuevo plan ha sido agregado a la tabla.</p>
+        </div>
+    </div>
+
+    <script>
+        // Control del Sidebar Responsivo (Drawer Móvil)
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+
+        function toggleSidebar(open) {
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+                setTimeout(() => {
+                    backdrop.classList.remove('opacity-0');
+                    backdrop.classList.add('opacity-100');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.remove('opacity-100');
+                backdrop.classList.add('opacity-0');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 300);
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        // Variable global para trackear fila en edición (null = nuevo plan)
+        let editingPlanRow = null;
+
+        // Funciones para Modal Nuevo / Editar Plan
+        function openPlanModal() {
+            editingPlanRow = null;
+            document.getElementById('modal-plan-titulo').textContent = 'Crear Nuevo Plan';
+            document.getElementById('modal-plan-subtitulo').textContent = 'Configura la membresía para el catálogo de clientes';
+            document.getElementById('btn-submit-plan-text').textContent = 'Confirmar y Guardar';
+            document.getElementById('form-nuevo-plan')?.reset();
+
+            const modal = document.getElementById('modal-nuevo-plan');
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('plan-nombre')?.focus();
+                }, 60);
+            }
+        }
+
+        function closePlanModal() {
+            const modal = document.getElementById('modal-nuevo-plan');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.getElementById('form-nuevo-plan')?.reset();
+            }
+            editingPlanRow = null;
+        }
+
+        // Función para Editar Plan desde cualquier fila de la tabla
+        function editPlan(buttonElement) {
+            const row = buttonElement.closest('tr');
+            if (!row) return;
+
+            editingPlanRow = row;
+            const cells = row.querySelectorAll('td');
+
+            const nombre = cells[0]?.textContent.trim() || '';
+            const precioText = cells[1]?.textContent.trim() || '';
+            const duracionText = cells[2]?.textContent.trim() || '';
+            const restricciones = cells[3]?.textContent.trim() || '';
+            const estado = cells[4]?.textContent.includes('Activo') ? 'Activo' : 'Inactivo';
+
+            // Extraer monto numérico del precio (ej. "S/ 99.00 / mes" -> 99.00)
+            const precioMatch = precioText.match(/S\/\s*([0-9]+(?:\.[0-9]+)?)/i);
+            const precioValor = precioMatch ? precioMatch[1] : '';
+
+            // Detectar modalidad/frecuencia
+            let frecuenciaValor = 'unico';
+            if (precioText.includes('/ mes')) {
+                frecuenciaValor = ' / mes';
+            } else if (precioText.includes('/ trimestre')) {
+                frecuenciaValor = ' / trimestre';
+            } else if (precioText.includes('/ año') || precioText.includes('/ ano')) {
+                frecuenciaValor = ' / año';
+            }
+
+            // Extraer solo los números de los días (ej. "30 Días" -> 30, "15 Días" -> 15)
+            const duracionNumero = duracionText.replace(/\D/g, '') || '30';
+
+            // Rellenar formulario
+            document.getElementById('plan-nombre').value = nombre;
+            document.getElementById('plan-precio').value = precioValor;
+            document.getElementById('plan-frecuencia').value = frecuenciaValor;
+            document.getElementById('plan-duracion').value = duracionNumero;
+            document.getElementById('plan-estado').value = estado;
+            document.getElementById('plan-restricciones').value = restricciones;
+
+            // Ajustar encabezado y botón para modo edición
+            document.getElementById('modal-plan-titulo').textContent = 'Editar Plan';
+            document.getElementById('modal-plan-subtitulo').textContent = `Modificando: ${nombre}`;
+            document.getElementById('btn-submit-plan-text').textContent = 'Guardar Cambios';
+
+            // Abrir modal
+            const modal = document.getElementById('modal-nuevo-plan');
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('plan-nombre')?.focus();
+                }, 60);
+            }
+        }
+
+        // Cerrar modal al hacer clic en el backdrop oscuro
+        document.getElementById('modal-nuevo-plan')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePlanModal();
+            }
+        });
+
+        function handlePlanFormSubmit(event) {
+            event.preventDefault();
+            
+            const nombre = document.getElementById('plan-nombre').value.trim();
+            const precioRaw = parseFloat(document.getElementById('plan-precio').value);
+            const frecuencia = document.getElementById('plan-frecuencia').value;
+            const duracionNum = parseInt(document.getElementById('plan-duracion').value, 10);
+            const estado = document.getElementById('plan-estado').value;
+            const restricciones = document.getElementById('plan-restricciones').value.trim() || 'Acceso regular';
+
+            if (!nombre || isNaN(precioRaw) || isNaN(duracionNum) || duracionNum < 1) {
+                alert('Por favor completa todos los campos requeridos correctamente.');
+                return;
+            }
+
+            // Formatear duración en base únicamente al número ingresado (ej. 15 -> "15 Días")
+            const duracionTexto = duracionNum === 1 ? '1 Día' : `${duracionNum} Días`;
+
+            const precioFormateado = frecuencia === 'unico' 
+                ? `S/ ${precioRaw.toFixed(2)}` 
+                : `S/ ${precioRaw.toFixed(2)}${frecuencia}`;
+
+            const badgeEstado = estado === 'Activo'
+                ? `<span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Activo</span>`
+                : `<span class="px-2.5 py-1 bg-gray-200 text-gray-600 rounded-full text-xs font-medium">Inactivo</span>`;
+
+            if (editingPlanRow) {
+                // Modo Edición: Actualizar fila existente
+                const cells = editingPlanRow.querySelectorAll('td');
+                if (cells.length >= 5) {
+                    cells[0].textContent = nombre;
+                    cells[1].textContent = precioFormateado;
+                    cells[2].textContent = duracionTexto;
+                    cells[3].textContent = restricciones;
+                    cells[4].innerHTML = badgeEstado;
+
+                    // Actualizar opacidad si está inactivo
+                    if (estado === 'Inactivo') {
+                        editingPlanRow.classList.add('opacity-60');
+                    } else {
+                        editingPlanRow.classList.remove('opacity-60');
+                    }
+
+                    // Resaltado visual momentáneo
+                    editingPlanRow.classList.add('bg-blue-50/50');
+                    setTimeout(() => {
+                        editingPlanRow.classList.remove('bg-blue-50/50');
+                    }, 2000);
+                }
+
+                showToast('¡Plan Actualizado!', `Los cambios en "${nombre}" se guardaron exitosamente.`);
+            } else {
+                // Modo Creación: Añadir nueva fila
+                const tbody = document.getElementById('planes-table-body');
+                if (tbody) {
+                    const newRow = document.createElement('tr');
+                    newRow.className = `hover:bg-gray-50 transition-colors ${estado === 'Inactivo' ? 'opacity-60' : ''} bg-blue-50/40`;
+                    newRow.innerHTML = `
+                        <td class="p-4 font-medium text-gray-900">${escapeHtml(nombre)}</td>
+                        <td class="p-4 text-gray-600 font-semibold">${escapeHtml(precioFormateado)}</td>
+                        <td class="p-4 text-gray-600">${escapeHtml(duracionTexto)}</td>
+                        <td class="p-4 text-gray-500 text-xs">${escapeHtml(restricciones)}</td>
+                        <td class="p-4">${badgeEstado}</td>
+                        <td class="p-4 text-right">
+                            <button onclick="editPlan(this)" class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors" title="Editar plan">
+                                <i class="ph ph-pencil-simple text-lg"></i>
+                            </button>
+                        </td>
+                    `;
+
+                    // Insertar al inicio de la tabla
+                    tbody.insertBefore(newRow, tbody.firstChild);
+
+                    setTimeout(() => {
+                        newRow.classList.remove('bg-blue-50/40');
+                    }, 2500);
+                }
+
+                showToast('¡Plan Creado!', `"${nombre}" se agregó correctamente al catálogo.`);
+            }
+
+            closePlanModal();
+        }
+
+        function escapeHtml(string) {
+            const div = document.createElement('div');
+            div.textContent = string;
+            return div.innerHTML;
+        }
+
+        function showToast(title, message) {
+            const toast = document.getElementById('toast-notification');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMessage = document.getElementById('toast-message');
+            if (toast && toastTitle && toastMessage) {
+                toastTitle.textContent = title;
+                toastMessage.textContent = message;
+                toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+                toast.classList.add('translate-y-0', 'opacity-100');
+
+                setTimeout(() => {
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                    toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                }, 3500);
+            }
+        }
+
+        // ==========================================
+        // LÓGICA DE PERSONAL Y PERMISOS
+        // ==========================================
+        let editingPersonalCard = null;
+        let viewingPersonalCard = null;
+
+        const roleConfig = {
+            'Administrador': {
+                icon: 'ph-shield-check',
+                avatarBg: 'bg-blue-50 text-panda-blue',
+                badgeClass: 'bg-blue-100 text-panda-blue',
+                permisos: 'Acceso total master (Finanzas, cierres de caja, gestión de personal, inventario y ajustes técnicos).'
+            },
+            'Recepcionista': {
+                icon: 'ph-user',
+                avatarBg: 'bg-purple-50 text-purple-700',
+                badgeClass: 'bg-purple-100 text-purple-700',
+                permisos: 'Acceso a ventas de mostrador, cobros, registro y renovación de membresías, y cierre de turno de caja.'
+            },
+            'Entrenador': {
+                icon: 'ph-barbell',
+                avatarBg: 'bg-orange-50 text-orange-700',
+                badgeClass: 'bg-orange-100 text-orange-700',
+                permisos: 'Acceso a lista de miembros en sala, asesoría técnica, control de aforo y asistencia a clases.'
+            }
+        };
+
+        function openPersonalModal() {
+            editingPersonalCard = null;
+            document.getElementById('modal-personal-titulo').textContent = 'Añadir Nuevo Personal';
+            document.getElementById('modal-personal-subtitulo').textContent = 'Registra staff para recepcionistas, entrenadores o administradores';
+            document.getElementById('btn-submit-personal-text').textContent = 'Guardar Personal';
+            
+            const iconContainer = document.getElementById('modal-personal-icon-container');
+            const icon = document.getElementById('modal-personal-icon');
+            if (iconContainer && icon) {
+                iconContainer.className = 'w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-xl font-bold flex-shrink-0';
+                icon.className = 'ph ph-user-plus';
+            }
+
+            document.getElementById('form-personal')?.reset();
+            const modal = document.getElementById('modal-personal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => document.getElementById('staff-nombre')?.focus(), 60);
+            }
+        }
+
+        function closePersonalModal() {
+            const modal = document.getElementById('modal-personal');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.getElementById('form-personal')?.reset();
+            }
+            editingPersonalCard = null;
+        }
+
+        function editPersonal(btnOrCard) {
+            const card = btnOrCard.closest('.personal-card') || btnOrCard;
+            if (!card) return;
+
+            editingPersonalCard = card;
+
+            // Extraer datos de la tarjeta
+            const nombre = card.dataset.nombre || '';
+            const rol = card.dataset.rol || 'Recepcionista';
+            const turno = card.dataset.turno || 'Mañana (6:00 AM - 2:00 PM)';
+            const estado = card.dataset.estado || 'Activo';
+            const email = card.dataset.email || '';
+            const telefono = card.dataset.telefono || '';
+            const dni = card.dataset.dni || '';
+            const especialidad = card.dataset.especialidad || '';
+
+            // Rellenar formulario
+            document.getElementById('staff-nombre').value = nombre;
+            document.getElementById('staff-rol').value = rol;
+            document.getElementById('staff-turno').value = turno;
+            document.getElementById('staff-estado').value = estado;
+            document.getElementById('staff-email').value = email;
+            document.getElementById('staff-telefono').value = telefono;
+            document.getElementById('staff-dni').value = dni;
+            document.getElementById('staff-especialidad').value = especialidad;
+
+            // Actualizar textos del modal
+            document.getElementById('modal-personal-titulo').textContent = 'Editar Personal';
+            document.getElementById('modal-personal-subtitulo').textContent = `Modificando datos de: ${nombre}`;
+            document.getElementById('btn-submit-personal-text').textContent = 'Guardar Cambios';
+
+            // Si estaba abierto el modal de detalles, cerrarlo
+            closePersonalDetailsModal();
+
+            // Abrir modal de edición
+            const modal = document.getElementById('modal-personal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => document.getElementById('staff-nombre')?.focus(), 60);
+            }
+        }
+
+        function viewPersonalDetails(btnOrCard) {
+            const card = btnOrCard.closest('.personal-card') || btnOrCard;
+            if (!card) return;
+
+            viewingPersonalCard = card;
+
+            const nombre = card.dataset.nombre || '';
+            const rol = card.dataset.rol || 'Recepcionista';
+            const turno = card.dataset.turno || '';
+            const estado = card.dataset.estado || 'Activo';
+            const email = card.dataset.email || '';
+            const telefono = card.dataset.telefono || '';
+            const dni = card.dataset.dni || '';
+            const especialidad = card.dataset.especialidad || 'General';
+            const acceso = card.dataset.acceso || 'Hoy';
+
+            const config = roleConfig[rol] || roleConfig['Recepcionista'];
+
+            // Llenar modal de detalles
+            document.getElementById('detail-nombre').textContent = nombre;
+            
+            const detailAvatar = document.getElementById('detail-avatar');
+            if (detailAvatar) {
+                detailAvatar.className = `w-14 h-14 rounded-full flex items-center justify-center font-bold text-2xl flex-shrink-0 ${config.avatarBg} shadow-sm`;
+                detailAvatar.innerHTML = `<i class="ph ${config.icon}"></i>`;
+            }
+
+            const detailRol = document.getElementById('detail-rol');
+            if (detailRol) {
+                detailRol.className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${config.badgeClass}`;
+                detailRol.textContent = rol;
+            }
+
+            const detailEstado = document.getElementById('detail-estado');
+            if (detailEstado) {
+                detailEstado.textContent = estado;
+                if (estado === 'Activo') {
+                    detailEstado.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700';
+                } else if (estado === 'Vacaciones') {
+                    detailEstado.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700';
+                } else {
+                    detailEstado.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-200 text-gray-600';
+                }
+            }
+
+            document.getElementById('detail-acceso').textContent = `Último acceso: ${acceso}`;
+            document.getElementById('detail-dni').textContent = dni || 'No registrado';
+            document.getElementById('detail-turno').textContent = turno;
+            document.getElementById('detail-email').textContent = email;
+            document.getElementById('detail-telefono').textContent = telefono;
+            document.getElementById('detail-especialidad').textContent = especialidad || 'Sin especificar';
+            document.getElementById('detail-permisos').textContent = config.permisos;
+
+            // Conectar botón editar desde el modal de detalles
+            const btnEdit = document.getElementById('btn-edit-from-details');
+            if (btnEdit) {
+                btnEdit.onclick = function() {
+                    editPersonal(card);
+                };
+            }
+
+            const modal = document.getElementById('modal-detalle-personal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function closePersonalDetailsModal() {
+            const modal = document.getElementById('modal-detalle-personal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            viewingPersonalCard = null;
+        }
+
+        // Cerrar modales de personal al hacer clic en backdrop
+        document.getElementById('modal-personal')?.addEventListener('click', function(e) {
+            if (e.target === this) closePersonalModal();
+        });
+        document.getElementById('modal-detalle-personal')?.addEventListener('click', function(e) {
+            if (e.target === this) closePersonalDetailsModal();
+        });
+
+        function handlePersonalFormSubmit(event) {
+            event.preventDefault();
+
+            const nombre = document.getElementById('staff-nombre').value.trim();
+            const rol = document.getElementById('staff-rol').value;
+            const turno = document.getElementById('staff-turno').value;
+            const estado = document.getElementById('staff-estado').value;
+            const email = document.getElementById('staff-email').value.trim();
+            const telefono = document.getElementById('staff-telefono').value.trim();
+            const dni = document.getElementById('staff-dni').value.trim();
+            const especialidad = document.getElementById('staff-especialidad').value.trim() || 'General';
+
+            if (!nombre || !email || !telefono || !dni) {
+                alert('Por favor completa todos los campos obligatorios.');
+                return;
+            }
+
+            const config = roleConfig[rol] || roleConfig['Recepcionista'];
+
+            if (editingPersonalCard) {
+                // Modo Edición: Actualizar tarjeta existente
+                editingPersonalCard.dataset.nombre = nombre;
+                editingPersonalCard.dataset.rol = rol;
+                editingPersonalCard.dataset.turno = turno;
+                editingPersonalCard.dataset.estado = estado;
+                editingPersonalCard.dataset.email = email;
+                editingPersonalCard.dataset.telefono = telefono;
+                editingPersonalCard.dataset.dni = dni;
+                editingPersonalCard.dataset.especialidad = especialidad;
+
+                // Actualizar elementos visuales en la tarjeta
+                const nombreEl = editingPersonalCard.querySelector('.card-nombre');
+                if (nombreEl) nombreEl.textContent = nombre;
+
+                const rolEl = editingPersonalCard.querySelector('.card-rol');
+                if (rolEl) {
+                    rolEl.className = `card-rol px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${config.badgeClass}`;
+                    rolEl.textContent = rol;
+                }
+
+                const avatarEl = editingPersonalCard.querySelector('.card-avatar');
+                if (avatarEl) {
+                    avatarEl.className = `card-avatar w-11 h-11 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0 ${config.avatarBg}`;
+                    avatarEl.innerHTML = `<i class="ph ${config.icon}"></i>`;
+                }
+
+                const turnoEl = editingPersonalCard.querySelector('.card-turno');
+                if (turnoEl) turnoEl.textContent = turno;
+
+                const telEl = editingPersonalCard.querySelector('.card-telefono');
+                if (telEl) telEl.textContent = telefono;
+
+                const estadoEl = editingPersonalCard.querySelector('.card-estado-badge');
+                if (estadoEl) {
+                    estadoEl.textContent = estado;
+                    if (estado === 'Activo') {
+                        estadoEl.className = 'card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold';
+                    } else if (estado === 'Vacaciones') {
+                        estadoEl.className = 'card-estado-badge px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[10px] font-semibold';
+                    } else {
+                        estadoEl.className = 'card-estado-badge px-2 py-0.5 bg-gray-200 text-gray-600 rounded-full text-[10px] font-semibold';
+                    }
+                }
+
+                editingPersonalCard.classList.add('bg-blue-50/50');
+                setTimeout(() => editingPersonalCard.classList.remove('bg-blue-50/50'), 2000);
+
+                showToast('¡Personal Actualizado!', `Se guardaron los datos de ${nombre}.`);
+            } else {
+                // Modo Creación: Añadir nueva tarjeta
+                const grid = document.getElementById('personal-cards-grid');
+                if (grid) {
+                    const card = document.createElement('div');
+                    card.className = 'personal-card bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between bg-blue-50/40 animate-fade-in';
+                    card.dataset.nombre = nombre;
+                    card.dataset.rol = rol;
+                    card.dataset.turno = turno;
+                    card.dataset.email = email;
+                    card.dataset.telefono = telefono;
+                    card.dataset.dni = dni;
+                    card.dataset.especialidad = especialidad;
+                    card.dataset.estado = estado;
+                    card.dataset.acceso = 'Recién registrado';
+
+                    const estadoBadgeClass = estado === 'Activo' 
+                        ? 'bg-green-100 text-green-700' 
+                        : (estado === 'Vacaciones' ? 'bg-amber-100 text-amber-700' : 'bg-gray-200 text-gray-600');
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex items-center min-w-0">
+                                    <div class="card-avatar w-11 h-11 rounded-full ${config.avatarBg} flex items-center justify-center font-bold text-lg flex-shrink-0">
+                                        <i class="ph ${config.icon}"></i>
+                                    </div>
+                                    <div class="ml-3 min-w-0">
+                                        <h4 class="card-nombre font-bold text-gray-900 truncate">${escapeHtml(nombre)}</h4>
+                                        <span class="card-rol px-2 py-0.5 ${config.badgeClass} rounded text-[10px] font-bold uppercase tracking-wider">${escapeHtml(rol)}</span>
+                                    </div>
+                                </div>
+                                <span class="card-estado-badge px-2 py-0.5 ${estadoBadgeClass} rounded-full text-[10px] font-semibold">${escapeHtml(estado)}</span>
+                            </div>
+                            <div class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">${escapeHtml(turno)}</span></p>
+                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">${escapeHtml(telefono)}</span></p>
+                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong> <span class="card-acceso">Recién registrado</span></p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2 border-t border-gray-100">
+                            <button onclick="viewPersonalDetails(this)" class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Ver detalles completos">
+                                <i class="ph ph-eye mr-1.5 text-base"></i> Ver Más
+                            </button>
+                            <button onclick="editPersonal(this)" class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Editar información">
+                                <i class="ph ph-pencil-simple mr-1.5 text-base"></i> Editar
+                            </button>
+                        </div>
+                    `;
+
+                    grid.insertBefore(card, grid.firstChild);
+
+                    setTimeout(() => card.classList.remove('bg-blue-50/40'), 2500);
+                }
+
+                showToast('¡Personal Agregado!', `${nombre} fue registrado con éxito.`);
+            }
+
+            closePersonalModal();
+        }
+
+        // Cerrar modal o sidebar al presionar la tecla Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modalPlan = document.getElementById('modal-nuevo-plan');
+                const modalPersonal = document.getElementById('modal-personal');
+                const modalDetalle = document.getElementById('modal-detalle-personal');
+
+                if (modalPersonal && !modalPersonal.classList.contains('hidden')) {
+                    closePersonalModal();
+                } else if (modalDetalle && !modalDetalle.classList.contains('hidden')) {
+                    closePersonalDetailsModal();
+                } else if (modalPlan && !modalPlan.classList.contains('hidden')) {
+                    closePlanModal();
+                } else if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                    toggleSidebar(false);
+                }
+            }
+        });
+
+        // Lógica de Navegación del Panel
+        const viewTitles = {
+            'dashboard': 'Dashboard Financiero',
+            'planes': 'Gestor de Planes',
+            'personal': 'Gestión de Personal',
+            'inventario': 'Control de Inventario',
+            'caja': 'Auditoría de Cajas',
+            'ajustes': 'Ajustes Técnicos'
+        };
+
+        function switchView(viewId, btnElement) {
+            // 1. Ocultar todas las vistas
+            document.querySelectorAll('.admin-view').forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            // 2. Mostrar la vista seleccionada
+            const targetView = document.getElementById('view-' + viewId);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+            }
+
+            // 3. Actualizar Título
+            const titleElement = document.getElementById('page-title');
+            if (titleElement && viewTitles[viewId]) {
+                titleElement.textContent = viewTitles[viewId];
+            }
+
+            // 4. Resetear estilos de todos los botones de navegación
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'text-panda-blue');
+                btn.classList.add('text-gray-600');
+
+                const icon = btn.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('text-panda-blue');
+                    icon.classList.add('text-gray-400');
+                }
+            });
+
+            // 5. Aplicar estilos activos al botón clickeado
+            if (btnElement) {
+                btnElement.classList.remove('text-gray-600');
+                btnElement.classList.add('bg-blue-50', 'text-panda-blue');
+
+                const activeIcon = btnElement.querySelector('i');
+                if (activeIcon) {
+                    activeIcon.classList.remove('text-gray-400');
+                    activeIcon.classList.add('text-panda-blue');
+                }
+            }
+
+            // 6. Si estamos en móvil/tablet, cerrar automáticamente el sidebar al seleccionar
+            if (window.innerWidth < 1024) {
+                toggleSidebar(false);
+            }
+        }
+
+        // Inicializar Gráficos de Chart.js al cargar la página
+        window.onload = function () {
+            // Configuración de fuentes y colores globales para los gráficos
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#6B7280';
+
+            // Gráfico 1: Ingresos Brutos (Bar Chart)
+            const ctxRevenue = document.getElementById('revenueChart');
+            if (ctxRevenue) {
+                new Chart(ctxRevenue.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                        datasets: [
+                            {
+                                label: 'Ingresos Reales (S/)',
+                                data: [38000, 42000, 39500, 45230, 41000, 46000],
+                                backgroundColor: '#1F5B9B', // Panda Blue
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Proyección',
+                                data: [35000, 38000, 40000, 42000, 43000, 45000],
+                                backgroundColor: '#E5E7EB', // Gray 200
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    boxWidth: 12,
+                                    padding: 15
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: '#F3F4F6' }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Gráfico 2: Horas Pico (Line Chart)
+            const ctxPeak = document.getElementById('peakChart');
+            if (ctxPeak) {
+                new Chart(ctxPeak.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['6am', '9am', '12pm', '3pm', '6pm', '9pm'],
+                        datasets: [{
+                            label: 'Asistencia Promedio',
+                            data: [45, 20, 35, 15, 95, 60],
+                            borderColor: '#C1272D', // Panda Red
+                            backgroundColor: 'rgba(193, 39, 45, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: { display: false },
+                            x: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+    </script>
+</body>
+
+</html>
