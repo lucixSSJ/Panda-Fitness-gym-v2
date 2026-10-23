@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trainer App | Panda Fitness Gym</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        panda: {
+                            red: '#C1272D',
+                            redHover: '#A01D22',
+                            blue: '#1F5B9B',
+                            blueHover: '#17477A',
+                            lightBg: '#F3F4F6', // Mismo fondo gris muy claro que panel_de_administrador
+                            card: '#FFFFFF',    // Tarjetas blancas
+                            textMain: '#111827',// Texto oscuro principal
+                            textMuted: '#6B7280'// Texto secundario
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Misma fuente Inter que panel_de_administrador.html -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons para iconografía moderna y limpia -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body {
+            background-color: #F3F4F6;
+            color: #111827;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Ocultar scrollbar pero permitir scroll fluido */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Scrollbar delgada y estilizada idéntica al admin */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F3F4F6;
+            border-radius: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D1D5DB;
+            border-radius: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #9CA3AF;
+        }
+
+        /* Estilos exactos para custom toggle switch de asistencia */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #1F5B9B;
+        }
+
+        .toggle-checkbox:checked+.toggle-label {
+            background-color: #1F5B9B;
+        }
+
+        /* Animación suave idéntica al admin */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+
+        /* Efecto de escaneo para visor QR móvil */
+        @keyframes scanBeam {
+            0% {
+                top: 8%;
+                opacity: 0.8;
+            }
+
+            50% {
+                top: 88%;
+                opacity: 1;
+            }
+
+            100% {
+                top: 8%;
+                opacity: 0.8;
+            }
+        }
+
+        .scan-line {
+            animation: scanBeam 2.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="antialiased flex h-screen overflow-hidden bg-gray-100 font-sans">
+
+    <!-- ======================================================= -->
+    <!-- SIDEBAR DESKTOP / TABLET (Oculto en Móvil, visible en md+) -->
+    <!-- ======================================================= -->
+    <aside class="hidden md:flex w-64 bg-white border-r border-gray-200 flex-col h-full flex-shrink-0 z-20 shadow-sm">
+
+        <!-- Logo Area idéntica a panel_de_administrador.html -->
+        <div class="h-16 sm:h-20 flex items-center justify-between px-6 border-b border-gray-100 flex-shrink-0">
+            <div class="flex items-center">
+                <span class="text-panda-red font-black text-xl tracking-tighter uppercase">Panda</span>
+                <span class="text-panda-textMain font-black text-xl tracking-tighter uppercase ml-1">Trainer</span>
+            </div>
+        </div>
+
+        <!-- Links de Navegación Sidebar -->
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1 no-scrollbar">
+            <button onclick="switchView('buscar')" id="nav-buscar-desktop"
+                class="nav-btn-desktop w-full flex items-center px-3 py-2.5 rounded-lg bg-blue-50 text-panda-blue font-semibold transition-colors group">
+                <i class="ph ph-users text-xl mr-3 text-panda-blue"></i>
+                <span>Alumnos en Sala</span>
+            </button>
+
+            <button onclick="switchView('rutinas')" id="nav-rutinas-desktop"
+                class="nav-btn-desktop w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i class="ph ph-barbell text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span>Rutinas & Ejercicios</span>
+            </button>
+
+            <button onclick="switchView('agenda')" id="nav-agenda-desktop"
+                class="nav-btn-desktop w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i
+                    class="ph ph-calendar-check text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span class="flex-1 text-left">Agenda & Clases</span>
+                <span class="w-2 h-2 rounded-full bg-panda-red"></span>
+            </button>
+
+            <button onclick="switchView('turno')" id="nav-turno-desktop"
+                class="nav-btn-desktop w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i class="ph ph-clock text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span>Mi Turno</span>
+            </button>
+        </nav>
+
+        <!-- Perfil del Entrenador en Sidebar (Bottom) -->
+        <div class="p-4 border-t border-gray-100 flex-shrink-0 bg-white">
+            <div class="flex items-center">
+                <div
+                    class="w-10 h-10 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center font-bold text-lg flex-shrink-0 border border-orange-200">
+                    <i class="ph ph-barbell"></i>
+                </div>
+                <div class="ml-3 truncate">
+                    <p class="text-sm font-bold text-gray-900 truncate">Luis Gómez</p>
+                    <p class="text-xs text-gray-500 truncate">Head Coach • Tarde</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ======================================================= -->
+    <!-- CONTENEDOR PRINCIPAL (Mobile-First) -->
+    <!-- ======================================================= -->
+    <main class="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative bg-gray-50 pb-16 md:pb-0">
+
+        <!-- HEADER MÓVIL SUPERIOR (Exclusivo en móviles y tablets pequeñas) -->
+        <header
+            class="md:hidden h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 z-20 shadow-sm flex-shrink-0">
+            <!-- Logo & Estado Coach -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div
+                    class="w-9 h-9 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center font-bold text-base flex-shrink-0 border border-orange-200 shadow-sm">
+                    <i class="ph ph-barbell"></i>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-panda-red font-black text-base tracking-tighter uppercase">Panda</span>
+                        <span class="text-panda-textMain font-black text-base tracking-tighter uppercase">Trainer</span>
+                    </div>
+                    <p class="text-[11px] text-gray-500 flex items-center gap-1 font-medium truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Coach Luis • Turno
+                        Tarde
+                    </p>
+                </div>
+            </div>
+
+            <!-- Acciones Rápidas en Móvil -->
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <!-- Botón Escáner QR de Alumno -->
+                <button onclick="openQRScanner()"
+                    class="p-2 rounded-xl text-gray-700 bg-gray-100 hover:bg-gray-200 active:scale-95 transition-all shadow-sm"
+                    aria-label="Escanear QR de alumno" title="Escanear QR de alumno">
+                    <i class="ph ph-qr-code text-xl"></i>
+                </button>
+                <!-- Notificaciones -->
+                <button onclick="showToast('Notificaciones al día', 'No tienes alertas pendientes de alumnos.')"
+                    class="p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 relative transition-colors"
+                    aria-label="Notificaciones">
+                    <i class="ph ph-bell text-xl"></i>
+                    <span
+                        class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-panda-red rounded-full border-2 border-white"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- HEADER SUPERIOR EN ESCRITORIO (md+) -->
+        <header
+            class="hidden md:flex h-16 sm:h-20 bg-white border-b border-gray-200 items-center justify-between px-6 lg:px-8 z-10 flex-shrink-0 shadow-sm">
+            <div class="flex items-center gap-3">
+                <h1 id="desktop-view-title" class="text-xl sm:text-2xl font-bold text-gray-900">Alumnos en Sala</h1>
+                <span
+                    class="px-2.5 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-semibold flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> 14 Alumnos en Sala
+                </span>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <button onclick="openQRScanner()"
+                    class="bg-gray-900 hover:bg-black text-white px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center shadow-sm active:scale-95">
+                    <i class="ph ph-qr-code mr-2 text-lg"></i>
+                    <span>Escanear QR</span>
+                </button>
+                <button onclick="openNewExerciseModal()"
+                    class="bg-panda-blue hover:bg-panda-blueHover text-white px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20 active:scale-95">
+                    <i class="ph ph-plus font-bold mr-1.5"></i>
+                    <span>Nuevo Ejercicio</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ======================================================= -->
+        <!-- ÁREA CENTRAL DE VISTAS (Scrollable con no-scrollbar) -->
+        <!-- ======================================================= -->
+        <div class="flex-1 overflow-y-auto no-scrollbar relative w-full h-full p-4 sm:p-6 lg:p-8">
+
+            <!-- =================================================== -->
+            <!-- VISTA 1: ALUMNOS & BUSCADOR (DEFAULT) -->
+            <!-- =================================================== -->
+            <div id="view-buscar" class="trainer-view block animate-fade-in max-w-5xl mx-auto space-y-4 sm:space-y-6">
+
+                <!-- KPIs Rápidos en Tarjetas adaptadas del Admin -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div
+                        class="bg-white rounded-xl p-3.5 sm:p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-gray-500">En Sala Ahora</p>
+                                <h3 class="text-xl font-bold text-gray-900 mt-0.5">14</h3>
+                            </div>
+                            <div class="p-2 bg-green-50 rounded-lg text-green-600">
+                                <i class="ph ph-user-check text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-green-600 mt-2 font-medium flex items-center">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5 animate-pulse"></span>Aforo al 58%
+                        </p>
+                    </div>
+
+                    <div
+                        class="bg-white rounded-xl p-3.5 sm:p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-gray-500">Mis Asesorados</p>
+                                <h3 class="text-xl font-bold text-gray-900 mt-0.5">28</h3>
+                            </div>
+                            <div class="p-2 bg-blue-50 rounded-lg text-panda-blue">
+                                <i class="ph ph-users text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-500 mt-2 font-medium">Asignados a tu turno</p>
+                    </div>
+
+                    <div
+                        class="bg-white rounded-xl p-3.5 sm:p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-gray-500">Rutinas a Revisar</p>
+                                <h3 class="text-xl font-bold text-gray-900 mt-0.5">3</h3>
+                            </div>
+                            <div class="p-2 bg-orange-50 rounded-lg text-orange-600">
+                                <i class="ph ph-barbell text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-orange-600 mt-2 font-medium">Requieren ajuste mensual</p>
+                    </div>
+
+                    <div
+                        class="bg-white rounded-xl p-3.5 sm:p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-gray-500">Clase Próxima</p>
+                                <h3 class="text-base sm:text-lg font-bold text-gray-900 mt-0.5">18:00</h3>
+                            </div>
+                            <div class="p-2 bg-red-50 rounded-lg text-panda-red">
+                                <i class="ph ph-fire text-xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-panda-red mt-2 font-medium">CrossFit WOD (18 inscritos)</p>
+                    </div>
+                </div>
+
+                <!-- Barra de Búsqueda y Scanner estilo Admin -->
+                <div
+                    class="bg-white p-3 sm:p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="ph ph-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-lg"></i>
+                        <input type="text" id="input-buscar-alumno" oninput="handleSearchAlumno(this.value)"
+                            placeholder="Buscar alumno por nombre, DNI o plan..."
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl pl-10 pr-9 py-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                        <button onclick="clearSearchAlumno()" id="btn-clear-search"
+                            class="hidden absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+                            <i class="ph ph-x-circle text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Botón Escaneo QR integrado -->
+                    <button onclick="openQRScanner()"
+                        class="bg-gray-900 hover:bg-black text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center shadow-sm active:scale-95 flex-shrink-0">
+                        <i class="ph ph-qr-code text-xl mr-2"></i>
+                        <span>Escanear Pase</span>
+                    </button>
+                </div>
+
+                <!-- Filtros rápidos por botones redondeados -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="setAlumnoFilter('todos', this)"
+                        class="filter-alumno-btn px-3.5 py-1.5 bg-panda-blue text-white rounded-full text-xs font-semibold whitespace-nowrap transition-colors shadow-sm">
+                        Todos (5)
+                    </button>
+                    <button onclick="setAlumnoFilter('en_sala', this)"
+                        class="filter-alumno-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-green-500"></span> En Sala (3)
+                    </button>
+                    <button onclick="setAlumnoFilter('mis_asesorados', this)"
+                        class="filter-alumno-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">
+                        Mis Asesorados (3)
+                    </button>
+                    <button onclick="setAlumnoFilter('plan_pro', this)"
+                        class="filter-alumno-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">
+                        Plan Pro Panda (3)
+                    </button>
+                </div>
+
+                <!-- Lista de Alumnos en Cards consistentes con Staff de panel_de_administrador -->
+                <div id="alumnos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+
+                    <!-- Tarjeta Alumno 1 -->
+                    <div onclick="openClientProfile('Carlos Mendoza')"
+                        class="alumno-card bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-panda-blue/50 transition-all cursor-pointer flex flex-col justify-between group active:scale-[0.99]"
+                        data-nombre="Carlos Mendoza" data-plan="Plan Pro Panda" data-estado="en_sala"
+                        data-asesorado="si">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center min-w-0">
+                                    <div
+                                        class="w-11 h-11 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-base flex-shrink-0 border border-blue-100 group-hover:scale-105 transition-transform">
+                                        CM
+                                    </div>
+                                    <div class="ml-3 min-w-0">
+                                        <h4
+                                            class="font-bold text-gray-900 group-hover:text-panda-blue transition-colors truncate">
+                                            Carlos Mendoza</h4>
+                                        <div class="flex items-center gap-1.5 mt-0.5">
+                                            <span
+                                                class="px-2 py-0.5 bg-blue-100 text-panda-blue rounded text-[10px] font-bold uppercase tracking-wider">Plan
+                                                Pro Panda</span>
+                                            <span class="text-xs text-gray-400">• DNI: 72891234</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span
+                                    class="px-2.5 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold flex items-center gap-1 flex-shrink-0">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> En Sala
+                                </span>
+                            </div>
+
+                            <div
+                                class="text-xs text-gray-500 space-y-1 bg-gray-50 p-2.5 rounded-lg border border-gray-100 mb-3">
+                                <p><strong class="text-gray-700">Objetivo:</strong> Hipertrofia & Fuerza (Pecho/Tríceps)
+                                </p>
+                                <p><strong class="text-gray-700">Rutina Activa:</strong> Torso-Pierna Semana 3</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+                            <span class="text-gray-500 flex items-center gap-1"><i
+                                    class="ph ph-clock text-gray-400"></i> Entrada: 10:20 AM</span>
+                            <span
+                                class="text-panda-blue font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                                Ver Ficha <i class="ph ph-caret-right"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Alumno 2 -->
+                    <div onclick="openClientProfile('Ana Lucía Ríos')"
+                        class="alumno-card bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-panda-blue/50 transition-all cursor-pointer flex flex-col justify-between group active:scale-[0.99]"
+                        data-nombre="Ana Lucía Ríos" data-plan="Membresía Activa" data-estado="ausente"
+                        data-asesorado="si">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center min-w-0">
+                                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop"
+                                        class="w-11 h-11 rounded-full object-cover flex-shrink-0 border border-gray-200 group-hover:scale-105 transition-transform"
+                                        alt="Ana">
+                                    <div class="ml-3 min-w-0">
+                                        <h4
+                                            class="font-bold text-gray-900 group-hover:text-panda-blue transition-colors truncate">
+                                            Ana Lucía Ríos</h4>
+                                        <div class="flex items-center gap-1.5 mt-0.5">
+                                            <span
+                                                class="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-bold uppercase tracking-wider">Membresía
+                                                Activa</span>
+                                            <span class="text-xs text-gray-400">• DNI: 74581290</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span
+                                    class="px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-[10px] font-semibold flex-shrink-0">
+                                    Ayer, 18:30 PM
+                                </span>
+                            </div>
+
+                            <div
+                                class="text-xs text-gray-500 space-y-1 bg-gray-50 p-2.5 rounded-lg border border-gray-100 mb-3">
+                                <p><strong class="text-gray-700">Objetivo:</strong> Tonificación & Resistencia Muscular
+                                </p>
+                                <p><strong class="text-gray-700">Inscrita en:</strong> CrossFit WOD (Hoy 18:00 PM)</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+                            <span class="text-gray-500 flex items-center gap-1"><i
+                                    class="ph ph-calendar-check text-gray-400"></i> Frecuencia: 4x/semana</span>
+                            <span
+                                class="text-panda-blue font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                                Ver Ficha <i class="ph ph-caret-right"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Alumno 3 -->
+                    <div onclick="openClientProfile('Roberto Silva')"
+                        class="alumno-card bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-panda-blue/50 transition-all cursor-pointer flex flex-col justify-between group active:scale-[0.99]"
+                        data-nombre="Roberto Silva" data-plan="Plan Pro Panda" data-estado="en_sala"
+                        data-asesorado="si">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center min-w-0">
+                                    <div
+                                        class="w-11 h-11 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center font-bold text-base flex-shrink-0 border border-purple-100 group-hover:scale-105 transition-transform">
+                                        RS
+                                    </div>
+                                    <div class="ml-3 min-w-0">
+                                        <h4
+                                            class="font-bold text-gray-900 group-hover:text-panda-blue transition-colors truncate">
+                                            Roberto Silva</h4>
+                                        <div class="flex items-center gap-1.5 mt-0.5">
+                                            <span
+                                                class="px-2 py-0.5 bg-blue-100 text-panda-blue rounded text-[10px] font-bold uppercase tracking-wider">Plan
+                                                Pro Panda</span>
+                                            <span class="text-xs text-gray-400">• DNI: 45890123</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span
+                                    class="px-2.5 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold flex items-center gap-1 flex-shrink-0">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> En Sala
+                                </span>
+                            </div>
+
+                            <div
+                                class="text-xs text-gray-500 space-y-1 bg-gray-50 p-2.5 rounded-lg border border-gray-100 mb-3">
+                                <p><strong class="text-gray-700">Objetivo:</strong> Aumento de Cargas / Powerlifting</p>
+                                <p><strong class="text-gray-700">Alerta:</strong> <span
+                                        class="text-orange-600 font-semibold">Revisar técnica sentadilla</span></p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+                            <span class="text-gray-500 flex items-center gap-1"><i
+                                    class="ph ph-clock text-gray-400"></i> Entrada: 11:15 AM</span>
+                            <span
+                                class="text-panda-blue font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                                Ver Ficha <i class="ph ph-caret-right"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Alumno 4 -->
+                    <div onclick="openClientProfile('Valeria Torres')"
+                        class="alumno-card bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-panda-blue/50 transition-all cursor-pointer flex flex-col justify-between group active:scale-[0.99]"
+                        data-nombre="Valeria Torres" data-plan="Plan Estudiante (Mañana)" data-estado="en_sala"
+                        data-asesorado="no">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center min-w-0">
+                                    <div
+                                        class="w-11 h-11 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base flex-shrink-0 border border-amber-100 group-hover:scale-105 transition-transform">
+                                        VT
+                                    </div>
+                                    <div class="ml-3 min-w-0">
+                                        <h4
+                                            class="font-bold text-gray-900 group-hover:text-panda-blue transition-colors truncate">
+                                            Valeria Torres</h4>
+                                        <div class="flex items-center gap-1.5 mt-0.5">
+                                            <span
+                                                class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-bold uppercase tracking-wider">Plan
+                                                Estudiante</span>
+                                            <span class="text-xs text-gray-400">• DNI: 78901245</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span
+                                    class="px-2.5 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold flex items-center gap-1 flex-shrink-0">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> En Sala
+                                </span>
+                            </div>
+
+                            <div
+                                class="text-xs text-gray-500 space-y-1 bg-gray-50 p-2.5 rounded-lg border border-gray-100 mb-3">
+                                <p><strong class="text-gray-700">Objetivo:</strong> Acondicionamiento Físico & Quema de
+                                    Grasa</p>
+                                <p><strong class="text-gray-700">Nivel:</strong> Principiante (Semana 2)</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+                            <span class="text-gray-500 flex items-center gap-1"><i
+                                    class="ph ph-clock text-gray-400"></i> Entrada: 11:30 AM</span>
+                            <span
+                                class="text-panda-blue font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                                Ver Ficha <i class="ph ph-caret-right"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Alumno 5 -->
+                    <div onclick="openClientProfile('Diego Salazar')"
+                        class="alumno-card bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-panda-blue/50 transition-all cursor-pointer flex flex-col justify-between group active:scale-[0.99]"
+                        data-nombre="Diego Salazar" data-plan="Plan Pro Panda" data-estado="ausente"
+                        data-asesorado="no">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center min-w-0">
+                                    <div
+                                        class="w-11 h-11 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center font-bold text-base flex-shrink-0 border border-gray-200 group-hover:scale-105 transition-transform">
+                                        DS
+                                    </div>
+                                    <div class="ml-3 min-w-0">
+                                        <h4
+                                            class="font-bold text-gray-900 group-hover:text-panda-blue transition-colors truncate">
+                                            Diego Salazar</h4>
+                                        <div class="flex items-center gap-1.5 mt-0.5">
+                                            <span
+                                                class="px-2 py-0.5 bg-blue-100 text-panda-blue rounded text-[10px] font-bold uppercase tracking-wider">Plan
+                                                Pro Panda</span>
+                                            <span class="text-xs text-gray-400">• DNI: 71209384</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span
+                                    class="px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-[10px] font-semibold flex-shrink-0">
+                                    Hace 2 días
+                                </span>
+                            </div>
+
+                            <div
+                                class="text-xs text-gray-500 space-y-1 bg-gray-50 p-2.5 rounded-lg border border-gray-100 mb-3">
+                                <p><strong class="text-gray-700">Objetivo:</strong> Rehabilitación lumbar & Core</p>
+                                <p><strong class="text-gray-700">Rutina:</strong> Adaptada sin peso axial</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+                            <span class="text-gray-500 flex items-center gap-1"><i
+                                    class="ph ph-calendar-check text-gray-400"></i> Último entrenamiento: Espalda</span>
+                            <span
+                                class="text-panda-blue font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                                Ver Ficha <i class="ph ph-caret-right"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Estado Vacío cuando no hay resultados de búsqueda -->
+                <div id="alumnos-empty-state" class="hidden bg-white rounded-xl p-8 text-center border border-gray-200">
+                    <i class="ph ph-user-circle-dashed text-4xl text-gray-300 mx-auto mb-2"></i>
+                    <p class="text-sm font-semibold text-gray-700">No se encontraron alumnos</p>
+                    <p class="text-xs text-gray-400 mt-1">Prueba buscando por otro nombre o limpia el filtro de
+                        búsqueda.</p>
+                    <button onclick="clearSearchAlumno()"
+                        class="mt-4 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold transition-colors">
+                        Restablecer Filtros
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- =================================================== -->
+            <!-- VISTA 2: CONSTRUCTOR DE RUTINAS & BIBLIOTECA -->
+            <!-- =================================================== -->
+            <div id="view-rutinas" class="trainer-view hidden animate-fade-in max-w-5xl mx-auto space-y-4 sm:space-y-6">
+
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-gray-900">Biblioteca de Ejercicios</h2>
+                        <p class="text-xs sm:text-sm text-gray-500">Selecciona ejercicios para armar la rutina o
+                            asignarla a un alumno.</p>
+                    </div>
+                    <button onclick="openNewExerciseModal()"
+                        class="w-full sm:w-auto bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center justify-center shadow-md shadow-panda-blue/20 active:scale-95">
+                        <i class="ph ph-plus font-bold mr-2"></i> Nuevo Ejercicio
+                    </button>
+                </div>
+
+                <!-- Barra de Búsqueda de Ejercicios -->
+                <div class="relative">
+                    <i class="ph ph-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-lg"></i>
+                    <input type="text" id="input-buscar-ejercicio" oninput="handleSearchEjercicio(this.value)"
+                        placeholder="Buscar ejercicio por nombre, grupo muscular o equipo..."
+                        class="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-xl pl-10 pr-4 py-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all shadow-sm">
+                </div>
+
+                <!-- Filtros por Grupo Muscular -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="filterEjercicios('todos', this)"
+                        class="filter-ejercicio-btn px-3.5 py-1.5 bg-gray-900 text-white rounded-full text-xs font-semibold whitespace-nowrap transition-colors shadow-sm">Todos</button>
+                    <button onclick="filterEjercicios('pecho', this)"
+                        class="filter-ejercicio-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Pecho</button>
+                    <button onclick="filterEjercicios('espalda', this)"
+                        class="filter-ejercicio-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Espalda</button>
+                    <button onclick="filterEjercicios('piernas', this)"
+                        class="filter-ejercicio-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Piernas</button>
+                    <button onclick="filterEjercicios('hombros', this)"
+                        class="filter-ejercicio-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Hombros</button>
+                    <button onclick="filterEjercicios('brazos', this)"
+                        class="filter-ejercicio-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Brazos</button>
+                    <button onclick="filterEjercicios('core', this)"
+                        class="filter-ejercicio-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Core
+                        / Cardio</button>
+                </div>
+
+                <!-- Grid de Ejercicios -->
+                <div id="ejercicios-grid"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pb-28 md:pb-24">
+
+                    <!-- Ejercicio 1 -->
+                    <div class="ejercicio-card bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between hover:border-panda-blue transition-all group"
+                        data-nombre="Press de Banca Plano" data-grupo="pecho" data-equipo="Barra Olímpica">
+                        <div class="flex items-center min-w-0">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-red-50 text-panda-red flex items-center justify-center flex-shrink-0 border border-red-100">
+                                <i class="ph ph-barbell text-2xl"></i>
+                            </div>
+                            <div class="ml-3 min-w-0">
+                                <h4
+                                    class="font-bold text-gray-900 text-sm group-hover:text-panda-blue transition-colors truncate">
+                                    Press de Banca Plano</h4>
+                                <p class="text-xs text-gray-500 mt-0.5"><span
+                                        class="font-semibold text-gray-700">Pecho</span> • Barra Olímpica</p>
+                            </div>
+                        </div>
+                        <button onclick="addExerciseToWorkout('Press de Banca Plano', 'Pecho', this)"
+                            class="text-panda-blue bg-blue-50 hover:bg-panda-blue hover:text-white w-9 h-9 rounded-lg flex items-center justify-center transition-all flex-shrink-0 active:scale-90"
+                            title="Agregar a rutina">
+                            <i class="ph ph-plus font-bold text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Ejercicio 2 -->
+                    <div class="ejercicio-card bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between hover:border-panda-blue transition-all group"
+                        data-nombre="Sentadilla Libre con Barra" data-grupo="piernas" data-equipo="Barra Olímpica">
+                        <div class="flex items-center min-w-0">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center flex-shrink-0 border border-blue-100">
+                                <i class="ph ph-arrows-down-up text-2xl"></i>
+                            </div>
+                            <div class="ml-3 min-w-0">
+                                <h4
+                                    class="font-bold text-gray-900 text-sm group-hover:text-panda-blue transition-colors truncate">
+                                    Sentadilla Libre</h4>
+                                <p class="text-xs text-gray-500 mt-0.5"><span
+                                        class="font-semibold text-gray-700">Piernas</span> • Cuádriceps / Glúteo</p>
+                            </div>
+                        </div>
+                        <button onclick="addExerciseToWorkout('Sentadilla Libre', 'Piernas', this)"
+                            class="text-panda-blue bg-blue-50 hover:bg-panda-blue hover:text-white w-9 h-9 rounded-lg flex items-center justify-center transition-all flex-shrink-0 active:scale-90"
+                            title="Agregar a rutina">
+                            <i class="ph ph-plus font-bold text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Ejercicio 3 -->
+                    <div class="ejercicio-card bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between hover:border-panda-blue transition-all group"
+                        data-nombre="Jalón al Pecho en Polea" data-grupo="espalda" data-equipo="Polea Alta">
+                        <div class="flex items-center min-w-0">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center flex-shrink-0 border border-purple-100">
+                                <i class="ph ph-arrows-in-cardinal text-2xl"></i>
+                            </div>
+                            <div class="ml-3 min-w-0">
+                                <h4
+                                    class="font-bold text-gray-900 text-sm group-hover:text-panda-blue transition-colors truncate">
+                                    Jalón al Pecho</h4>
+                                <p class="text-xs text-gray-500 mt-0.5"><span
+                                        class="font-semibold text-gray-700">Espalda</span> • Dorsal Ancho</p>
+                            </div>
+                        </div>
+                        <button onclick="addExerciseToWorkout('Jalón al Pecho', 'Espalda', this)"
+                            class="text-panda-blue bg-blue-50 hover:bg-panda-blue hover:text-white w-9 h-9 rounded-lg flex items-center justify-center transition-all flex-shrink-0 active:scale-90"
+                            title="Agregar a rutina">
+                            <i class="ph ph-plus font-bold text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Ejercicio 4 -->
+                    <div class="ejercicio-card bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between hover:border-panda-blue transition-all group"
+                        data-nombre="Press Militar con Mancuernas" data-grupo="hombros" data-equipo="Mancuernas">
+                        <div class="flex items-center min-w-0">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-orange-50 text-orange-700 flex items-center justify-center flex-shrink-0 border border-orange-100">
+                                <i class="ph ph-arrow-up text-2xl"></i>
+                            </div>
+                            <div class="ml-3 min-w-0">
+                                <h4
+                                    class="font-bold text-gray-900 text-sm group-hover:text-panda-blue transition-colors truncate">
+                                    Press Militar Sentado</h4>
+                                <p class="text-xs text-gray-500 mt-0.5"><span
+                                        class="font-semibold text-gray-700">Hombros</span> • Mancuernas</p>
+                            </div>
+                        </div>
+                        <button onclick="addExerciseToWorkout('Press Militar Sentado', 'Hombros', this)"
+                            class="text-panda-blue bg-blue-50 hover:bg-panda-blue hover:text-white w-9 h-9 rounded-lg flex items-center justify-center transition-all flex-shrink-0 active:scale-90"
+                            title="Agregar a rutina">
+                            <i class="ph ph-plus font-bold text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Ejercicio 5 -->
+                    <div class="ejercicio-card bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between hover:border-panda-blue transition-all group"
+                        data-nombre="Curl de Bíceps en Banco Scott" data-grupo="brazos" data-equipo="Barra Z">
+                        <div class="flex items-center min-w-0">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-green-50 text-green-700 flex items-center justify-center flex-shrink-0 border border-green-100">
+                                <i class="ph ph-hand-fist text-2xl"></i>
+                            </div>
+                            <div class="ml-3 min-w-0">
+                                <h4
+                                    class="font-bold text-gray-900 text-sm group-hover:text-panda-blue transition-colors truncate">
+                                    Curl de Bíceps Scott</h4>
+                                <p class="text-xs text-gray-500 mt-0.5"><span
+                                        class="font-semibold text-gray-700">Brazos</span> • Bíceps Braquial</p>
+                            </div>
+                        </div>
+                        <button onclick="addExerciseToWorkout('Curl de Bíceps Scott', 'Brazos', this)"
+                            class="text-panda-blue bg-blue-50 hover:bg-panda-blue hover:text-white w-9 h-9 rounded-lg flex items-center justify-center transition-all flex-shrink-0 active:scale-90"
+                            title="Agregar a rutina">
+                            <i class="ph ph-plus font-bold text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Ejercicio 6 -->
+                    <div class="ejercicio-card bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between hover:border-panda-blue transition-all group"
+                        data-nombre="Plancha Abdominal Isométrica" data-grupo="core" data-equipo="Colchoneta">
+                        <div class="flex items-center min-w-0">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center flex-shrink-0 border border-teal-100">
+                                <i class="ph ph-timer text-2xl"></i>
+                            </div>
+                            <div class="ml-3 min-w-0">
+                                <h4
+                                    class="font-bold text-gray-900 text-sm group-hover:text-panda-blue transition-colors truncate">
+                                    Plancha Abdominal</h4>
+                                <p class="text-xs text-gray-500 mt-0.5"><span
+                                        class="font-semibold text-gray-700">Core</span> • Resistencia Estática</p>
+                            </div>
+                        </div>
+                        <button onclick="addExerciseToWorkout('Plancha Abdominal', 'Core', this)"
+                            class="text-panda-blue bg-blue-50 hover:bg-panda-blue hover:text-white w-9 h-9 rounded-lg flex items-center justify-center transition-all flex-shrink-0 active:scale-90"
+                            title="Agregar a rutina">
+                            <i class="ph ph-plus font-bold text-lg"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =================================================== -->
+            <!-- VISTA 3: AGENDA & CLASES GRUPALES -->
+            <!-- =================================================== -->
+            <div id="view-agenda" class="trainer-view hidden animate-fade-in max-w-5xl mx-auto space-y-4 sm:space-y-6">
+
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-gray-900">Agenda de Clases</h2>
+                        <p class="text-xs sm:text-sm text-gray-500">Horarios asignados, aforo en tiempo real y pase de
+                            lista.</p>
+                    </div>
+                    <div
+                        class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-gray-200 text-xs sm:text-sm font-medium text-gray-700 shadow-sm">
+                        <i class="ph ph-calendar text-panda-blue text-base"></i>
+                        <span>Hoy, 22 de Octubre</span>
+                    </div>
+                </div>
+
+                <!-- Lista de Clases del Día -->
+                <div class="space-y-3 sm:space-y-4 pb-20 md:pb-4">
+
+                    <!-- Clase 1: Pasada (Finalizada) -->
+                    <div
+                        class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 opacity-70 hover:opacity-100 transition-opacity">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-md">07:00 AM
+                                - 08:00 AM</span>
+                            <span
+                                class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Finalizada</span>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-base sm:text-lg">Entrenamiento Funcional</h3>
+                        <p class="text-xs text-gray-500 mt-1 flex items-center gap-3">
+                            <span><i class="ph ph-map-pin mr-1 text-gray-400"></i> Sala de Clases A</span>
+                            <span><i class="ph ph-users mr-1 text-gray-400"></i> 12/15 Asistentes marcados</span>
+                        </p>
+                    </div>
+
+                    <!-- Clase 2: En Vivo / Próxima (Destacada estilo Admin) -->
+                    <div
+                        class="bg-white rounded-xl border-2 border-panda-blue p-4 sm:p-5 shadow-md shadow-panda-blue/10 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1.5 h-full bg-panda-blue"></div>
+                        <div class="flex justify-between items-center mb-2 pl-2">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="text-xs font-bold text-panda-blue bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">18:00
+                                    PM - 19:00 PM</span>
+                                <span
+                                    class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Próxima
+                                    Clase
+                                </span>
+                            </div>
+                            <span class="text-xs font-semibold text-panda-blue">Sala Principal</span>
+                        </div>
+
+                        <div class="pl-2">
+                            <h3 class="font-bold text-gray-900 text-lg sm:text-xl">CrossFit WOD de Fuerza & Potencia
+                            </h3>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-1 mb-4">
+                                <i class="ph ph-users mr-1 text-panda-blue font-bold"></i> <strong>18 Inscritos</strong>
+                                de 20 cupos (90% de aforo)
+                            </p>
+
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <button onclick="openPaseLista()"
+                                    class="flex-1 bg-panda-blue hover:bg-panda-blueHover text-white py-2.5 px-4 rounded-xl text-sm font-semibold transition-all shadow-md shadow-panda-blue/20 flex items-center justify-center active:scale-95">
+                                    <i class="ph ph-clipboard-text text-lg mr-2"></i> Pasar Lista (18 Alumnos)
+                                </button>
+                                <button
+                                    onclick="showToast('Material Listo', 'Barras olímpicas y discos cargados en zona A.')"
+                                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 px-4 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center">
+                                    <i class="ph ph-check-square-offset text-lg mr-1.5"></i> Ver WOD
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clase 3: Turno Noche -->
+                    <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-0.5 rounded-md">20:00 PM
+                                - 21:00 PM</span>
+                            <span
+                                class="px-2 py-0.5 bg-blue-50 text-panda-blue rounded-full text-xs font-semibold">Personalizado</span>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-base sm:text-lg">Sesión 1 a 1: Carlos Mendoza</h3>
+                        <p class="text-xs text-gray-500 mt-1 flex items-center gap-3">
+                            <span><i class="ph ph-map-pin mr-1 text-gray-400"></i> Zona Musculación / Racks</span>
+                            <span><i class="ph ph-barbell mr-1 text-gray-400"></i> Enfoque: Pecho pesado &
+                                tríceps</span>
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =================================================== -->
+            <!-- VISTA 4: MI TURNO (RESUMEN COACH) -->
+            <!-- =================================================== -->
+            <div id="view-turno" class="trainer-view hidden animate-fade-in max-w-5xl mx-auto space-y-4 sm:space-y-6">
+
+                <div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 shadow-sm">
+                    <div
+                        class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-100 pb-5">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-14 h-14 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center font-bold text-2xl flex-shrink-0 border-2 border-orange-200">
+                                <i class="ph ph-barbell"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-bold text-gray-900">Coach Luis Gómez</h2>
+                                <p class="text-xs sm:text-sm text-gray-500">Head Coach • Especialidad Musculación &
+                                    Acondicionamiento</p>
+                                <span
+                                    class="inline-block mt-1 px-2.5 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+                                    Turno Tarde Activo (2:00 PM - 10:00 PM)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <button
+                                onclick="showToast('Marcación Registrada', 'Tu asistencia de hoy está validada en el sistema de RRHH.')"
+                                class="flex-1 sm:flex-none bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-blue/20">
+                                <i class="ph ph-clock-countdown mr-1"></i> Ver Marcaciones
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-5">
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            <p class="text-xs font-medium text-gray-500">Hora de Entrada Hoy</p>
+                            <h4 class="text-base font-bold text-gray-900 mt-1">01:50 PM</h4>
+                            <p class="text-[11px] text-green-600 mt-1">✓ Marcación puntual</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            <p class="text-xs font-medium text-gray-500">Alumnos Atendidos</p>
+                            <h4 class="text-base font-bold text-gray-900 mt-1">16 Miembros</h4>
+                            <p class="text-[11px] text-gray-500 mt-1">En sala de musculación</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            <p class="text-xs font-medium text-gray-500">Clases Impartidas Hoy</p>
+                            <h4 class="text-base font-bold text-gray-900 mt-1">1 de 2 Clases</h4>
+                            <p class="text-[11px] text-panda-blue mt-1">Falta: CrossFit WOD</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Protocolo de Entrega de Turno -->
+                <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm space-y-3">
+                    <h3 class="font-bold text-gray-900 text-sm sm:text-base flex items-center gap-2">
+                        <i class="ph ph-note-pencil text-panda-blue text-lg"></i> Cuaderno de Novedades de Sala
+                    </h3>
+                    <p class="text-xs text-gray-500">Escribe cualquier novedad sobre máquinas, mancuernas o incidentes
+                        para el siguiente turno.</p>
+                    <textarea id="cuaderno-novedades" rows="3"
+                        placeholder="Ej: La polea cruzada derecha hace un leve chirrido. Ya se informó a mantenimiento..."
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm text-gray-900 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"></textarea>
+                    <div class="flex justify-end">
+                        <button
+                            onclick="showToast('Novedad Guardada', 'Se registró la nota en el sistema administrativo.')"
+                            class="bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                            Guardar Nota
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- BOTTOM NAVIGATION DOCK (Exclusivo en Móvil, fijo al fondo) -->
+        <!-- ======================================================= -->
+        <nav
+            class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-gray-200 flex justify-around items-center h-16 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+            <button onclick="switchView('buscar')" id="nav-buscar-mobile"
+                class="nav-btn-mobile flex flex-col items-center justify-center w-full h-full text-panda-blue transition-colors">
+                <i class="ph ph-users text-2xl mb-0.5"></i>
+                <span class="text-[10px] font-semibold">Alumnos</span>
+            </button>
+
+            <button onclick="switchView('rutinas')" id="nav-rutinas-mobile"
+                class="nav-btn-mobile flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-gray-700 transition-colors">
+                <i class="ph ph-barbell text-2xl mb-0.5"></i>
+                <span class="text-[10px] font-medium">Rutinas</span>
+            </button>
+
+            <button onclick="switchView('agenda')" id="nav-agenda-mobile"
+                class="nav-btn-mobile flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-gray-700 transition-colors relative">
+                <i class="ph ph-calendar-check text-2xl mb-0.5"></i>
+                <span class="text-[10px] font-medium">Agenda</span>
+                <span class="absolute top-2.5 right-6 w-2 h-2 bg-panda-red rounded-full"></span>
+            </button>
+
+            <button onclick="switchView('turno')" id="nav-turno-mobile"
+                class="nav-btn-mobile flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-gray-700 transition-colors">
+                <i class="ph ph-clock text-2xl mb-0.5"></i>
+                <span class="text-[10px] font-medium">Mi Turno</span>
+            </button>
+        </nav>
+
+        <!-- BARRA INFERIOR / DOCK: Rutina en Construcción (Solo visible en Rutinas) -->
+        <div id="workout-floating-bar"
+            class="hidden absolute bottom-16 md:bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 sm:px-8 py-3.5 z-20 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] items-center justify-between gap-4 transition-all">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div
+                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-panda-blue border border-blue-100 flex items-center justify-center font-bold text-lg sm:text-xl flex-shrink-0 shadow-sm">
+                    <i class="ph ph-barbell"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h4 class="text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wide">Rutina en
+                            Construcción</h4>
+                        <span id="workout-count"
+                            class="px-2.5 py-0.5 bg-blue-100 text-panda-blue rounded-full text-xs font-bold">3
+                            ejercicios</span>
+                    </div>
+                    <p id="workout-summary-text" class="text-xs text-gray-500 truncate hidden sm:block">
+                        Press de Banca Plano, Sentadilla Libre, Jalón al Pecho
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <button onclick="clearRoutineDraft()"
+                    class="text-xs font-semibold text-gray-500 hover:text-panda-red px-3 py-2 rounded-lg transition-colors hidden sm:inline-flex items-center gap-1.5"
+                    title="Limpiar lista de ejercicios">
+                    <i class="ph ph-trash text-sm"></i>
+                    <span>Limpiar</span>
+                </button>
+                <button onclick="openAssignRoutineModal()"
+                    class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-blue/20 active:scale-95 flex items-center gap-2">
+                    <span>Asignar a Alumno</span>
+                    <i class="ph ph-arrow-right font-bold text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- MODAL / FICHA DEL CLIENTE (Drawer / Bottom-sheet móvil) -->
+    <!-- ======================================================= -->
+    <div id="view-ficha"
+        class="hidden fixed inset-0 z-50 animate-fade-in bg-gray-900/50 backdrop-blur-sm flex justify-center items-end sm:items-center p-0 sm:p-4">
+
+        <div
+            class="w-full max-w-3xl bg-white flex flex-col rounded-t-2xl sm:rounded-2xl shadow-2xl h-[92vh] sm:h-auto sm:max-h-[90vh] overflow-hidden border border-gray-100">
+
+            <!-- Header Ficha con Botón Cerrar idéntico a panel_de_administrador -->
+            <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between bg-white flex-shrink-0">
+                <div class="flex items-center gap-3">
+                    <button onclick="closeClientProfile()"
+                        class="p-1.5 -ml-1 text-gray-500 hover:text-gray-900 active:bg-gray-100 rounded-lg transition-colors"
+                        aria-label="Volver">
+                        <i class="ph ph-arrow-left text-xl font-bold"></i>
+                    </button>
+                    <div>
+                        <h2 class="font-bold text-base sm:text-lg text-gray-900">Ficha Técnica de Alumno</h2>
+                        <p class="text-xs text-gray-500">Historial de entrenamientos y antropometría</p>
+                    </div>
+                </div>
+                <button onclick="closeClientProfile()"
+                    class="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Resumen de Alumno estilo Tarjeta Staff del Admin -->
+            <div class="p-4 sm:p-6 bg-gray-50 border-b border-gray-200 flex-shrink-0">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center text-xl font-black border border-blue-200 flex-shrink-0 shadow-sm"
+                            id="ficha-iniciales">
+                            CM
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-lg sm:text-xl font-bold text-gray-900" id="ficha-nombre">Carlos Mendoza
+                                </h1>
+                                <span
+                                    class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold"
+                                    id="ficha-badge-estado">Activo</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5">Plan: <strong class="text-panda-blue"
+                                    id="ficha-plan">Plan Pro Panda</strong> • Miembro desde Enero 2026</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <button onclick="showToast('Contacto', 'Abriendo chat de WhatsApp con Carlos Mendoza...')"
+                            class="flex-1 sm:flex-none bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="ph ph-whatsapp-logo text-green-600 text-base"></i> WhatsApp
+                        </button>
+                        <button onclick="openAssignRoutineModal()"
+                            class="flex-1 sm:flex-none bg-panda-blue hover:bg-panda-blueHover text-white px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-md shadow-panda-blue/20">
+                            <i class="ph ph-plus-circle text-base"></i> Asignar Rutina
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs de Ficha Técnica -->
+            <div class="flex border-b border-gray-200 bg-white px-4 flex-shrink-0">
+                <button onclick="switchFichaTab('historial')" id="tab-historial"
+                    class="ficha-tab py-3 px-4 text-xs sm:text-sm font-semibold text-panda-blue border-b-2 border-panda-blue transition-colors">
+                    Historial de Rutinas
+                </button>
+                <button onclick="switchFichaTab('medidas')" id="tab-medidas"
+                    class="ficha-tab py-3 px-4 text-xs sm:text-sm font-semibold text-gray-500 border-b-2 border-transparent transition-colors hover:text-gray-700">
+                    Antropometría & IMC
+                </button>
+                <button onclick="switchFichaTab('notas')" id="tab-notas"
+                    class="ficha-tab py-3 px-4 text-xs sm:text-sm font-semibold text-gray-500 border-b-2 border-transparent transition-colors hover:text-gray-700">
+                    Notas del Coach
+                </button>
+            </div>
+
+            <!-- Contenedor Scrollable del Contenido de Tabs -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 no-scrollbar bg-white">
+
+                <!-- Tab 1: Historial de Entrenamientos -->
+                <div id="content-historial" class="ficha-content block space-y-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-bold text-gray-900 text-sm sm:text-base">Últimos Entrenamientos Registrados</h3>
+                        <span class="text-xs text-gray-500">Frecuencia: 4x/semana</span>
+                    </div>
+
+                    <!-- Sesión 1 -->
+                    <div
+                        class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-panda-blue transition-colors">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <span
+                                    class="text-[10px] font-bold uppercase tracking-wider text-panda-red bg-red-50 px-2 py-0.5 rounded border border-red-100">
+                                    Día 1 - Pecho & Tríceps
+                                </span>
+                                <p class="text-sm font-bold text-gray-900 mt-1">Hoy, 10:30 AM</p>
+                            </div>
+                            <span class="text-xs text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg font-semibold">65
+                                min</span>
+                        </div>
+                        <div class="space-y-2 border-t border-gray-100 pt-3">
+                            <div class="flex justify-between text-xs text-gray-600">
+                                <span>Press Banca Plano con Barra</span>
+                                <span class="font-bold text-gray-900">4 series x 10 reps (80 kg)</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-600">
+                                <span>Aperturas con Mancuernas en Banco Inclinado</span>
+                                <span class="font-bold text-gray-900">3 series x 12 reps (20 kg)</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-600">
+                                <span>Copa Tríceps a dos manos</span>
+                                <span class="font-bold text-gray-900">4 series x 12 reps (25 kg)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sesión 2 -->
+                    <div
+                        class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-panda-blue transition-colors">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <span
+                                    class="text-[10px] font-bold uppercase tracking-wider text-panda-blue bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                                    Día 2 - Espalda & Bíceps
+                                </span>
+                                <p class="text-sm font-bold text-gray-900 mt-1">Hace 2 días (Martes)</p>
+                            </div>
+                            <span class="text-xs text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg font-semibold">75
+                                min</span>
+                        </div>
+                        <div class="space-y-2 border-t border-gray-100 pt-3">
+                            <div class="flex justify-between text-xs text-gray-600">
+                                <span>Jalón al pecho agarre prono</span>
+                                <span class="font-bold text-gray-900">4 series x 12 reps (60 kg)</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-600">
+                                <span>Remo con barra olímpica 45°</span>
+                                <span class="font-bold text-gray-900">4 series x 10 reps (55 kg)</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-600">
+                                <span>Curl Martillo con Mancuernas</span>
+                                <span class="font-bold text-gray-900">3 series x 15 reps (14 kg)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Antropometría & IMC -->
+                <div id="content-medidas" class="ficha-content hidden space-y-4">
+
+                    <!-- Tarjeta de IMC con los colores exactos de Panda Fitness -->
+                    <div class="bg-panda-blue text-white rounded-xl p-4 sm:p-5 shadow-sm shadow-panda-blue/20">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-medium text-blue-100">Índice de Masa Corporal (IMC)</p>
+                                <div class="flex items-baseline mt-1 gap-2">
+                                    <span class="text-3xl sm:text-4xl font-black" id="imc-result">24.5</span>
+                                    <span
+                                        class="text-xs sm:text-sm font-semibold bg-white/20 px-2.5 py-0.5 rounded-full"
+                                        id="imc-status">Peso Normal</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-blue-100">Rango Saludable</p>
+                                <p class="text-xs font-bold text-white mt-0.5">18.5 - 24.9 kg/m²</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulario de Registro de Medidas -->
+                    <form class="bg-gray-50 border border-gray-200 rounded-xl p-4 sm:p-5 space-y-4"
+                        onsubmit="event.preventDefault(); showToast('Medidas Actualizadas', 'Se registraron las nuevas medidas de antropometría.');">
+                        <h4 class="font-bold text-gray-900 text-sm border-b border-gray-200 pb-2">Registro de Medidas
+                            Físicas</h4>
+
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Peso Corporal (kg)</label>
+                                <input type="number" id="input-peso" step="0.1" value="75.5" oninput="calculateBMI()"
+                                    class="w-full bg-white border border-gray-200 rounded-lg p-2.5 text-sm font-bold text-gray-900 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Estatura (cm)</label>
+                                <input type="number" id="input-altura" value="175" oninput="calculateBMI()"
+                                    class="w-full bg-white border border-gray-200 rounded-lg p-2.5 text-sm font-bold text-gray-900 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Cintura (cm)</label>
+                                <input type="number" step="0.1" value="82.0"
+                                    class="w-full bg-white border border-gray-200 rounded-lg p-2.5 text-sm font-bold text-gray-900 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Pecho / Torso (cm)</label>
+                                <input type="number" step="0.1" value="102.5"
+                                    class="w-full bg-white border border-gray-200 rounded-lg p-2.5 text-sm font-bold text-gray-900 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-gray-900 hover:bg-black text-white font-semibold py-3 rounded-xl transition-all shadow-md active:scale-[0.98] text-sm">
+                            Guardar Nuevas Medidas
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Tab 3: Notas del Coach -->
+                <div id="content-notas" class="ficha-content hidden space-y-4">
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Anotaciones del
+                            Entrenador</label>
+                        <textarea rows="4"
+                            placeholder="Escribe aquí observaciones técnicas, historial de molestias o recomendaciones..."
+                            class="w-full bg-white border border-gray-200 rounded-xl p-3 text-sm text-gray-900 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">Priorizar calentamiento en manguito rotador derecho antes de press militar. Buena tolerancia a cargas en peso muerto rumano.</textarea>
+                        <div class="flex justify-end">
+                            <button
+                                onclick="showToast('Nota Guardada', 'La anotación se ha vinculado a la ficha del alumno.')"
+                                class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all">
+                                Guardar Anotación
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: PASE DE LISTA DE ASISTENCIA (CrossFit WOD) -->
+    <!-- ======================================================= -->
+    <div id="modal-lista"
+        class="hidden fixed inset-0 z-50 animate-fade-in bg-gray-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+
+        <div
+            class="w-full sm:max-w-md bg-white flex flex-col rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl h-[90vh] sm:h-auto sm:max-h-[85vh] border border-gray-100">
+
+            <!-- Header Modal con Estilo Dark consistente -->
+            <div
+                class="px-5 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-900 text-white flex-shrink-0">
+                <div class="flex items-center gap-3">
+                    <button onclick="closePaseLista()"
+                        class="p-1 -ml-1 text-gray-300 hover:text-white rounded-lg transition-colors">
+                        <i class="ph ph-x text-xl"></i>
+                    </button>
+                    <div>
+                        <h2 class="font-bold text-sm sm:text-base leading-tight">Pase de Lista: CrossFit WOD</h2>
+                        <p class="text-xs text-gray-400">18:00 PM • Sala Principal</p>
+                    </div>
+                </div>
+                <span class="px-2.5 py-0.5 bg-blue-500/20 text-blue-300 rounded-full text-xs font-semibold"
+                    id="asistencia-contador">
+                    16 / 18 Presentes
+                </span>
+            </div>
+
+            <!-- Buscador Rápido en Lista -->
+            <div class="p-3 bg-gray-50 border-b border-gray-200 flex-shrink-0">
+                <div class="relative">
+                    <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-gray-400"></i>
+                    <input type="text" placeholder="Filtrar alumno inscrito..."
+                        class="w-full bg-white border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                </div>
+            </div>
+
+            <!-- Lista de Asistentes con Toggle Switch exacto de panel_de_administrador -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar bg-white">
+
+                <!-- Alumno 1 -->
+                <div
+                    class="flex items-center justify-between p-3 border border-gray-200 rounded-xl hover:border-panda-blue transition-colors">
+                    <div class="flex items-center min-w-0">
+                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop"
+                            class="w-10 h-10 rounded-full object-cover flex-shrink-0" alt="Ana">
+                        <div class="ml-3 truncate">
+                            <p class="text-sm font-bold text-gray-900 truncate">Ana Lucía Ríos</p>
+                            <span
+                                class="px-2 py-0.2 bg-purple-100 text-purple-700 rounded text-[9px] font-bold uppercase tracking-wider">Membresía
+                                Activa</span>
+                        </div>
+                    </div>
+                    <div
+                        class="relative inline-block w-11 align-middle select-none transition duration-200 ease-in flex-shrink-0">
+                        <input type="checkbox" name="toggle" id="toggle-asist-1" onchange="updateAttendanceCount()"
+                            class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"
+                            checked />
+                        <label for="toggle-asist-1"
+                            class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                    </div>
+                </div>
+
+                <!-- Alumno 2 -->
+                <div
+                    class="flex items-center justify-between p-3 border border-gray-200 rounded-xl hover:border-panda-blue transition-colors">
+                    <div class="flex items-center min-w-0">
+                        <div
+                            class="w-10 h-10 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-sm flex-shrink-0 border border-blue-100">
+                            CM
+                        </div>
+                        <div class="ml-3 truncate">
+                            <p class="text-sm font-bold text-gray-900 truncate">Carlos Mendoza</p>
+                            <span
+                                class="px-2 py-0.2 bg-blue-100 text-panda-blue rounded text-[9px] font-bold uppercase tracking-wider">Plan
+                                Pro Panda</span>
+                        </div>
+                    </div>
+                    <div
+                        class="relative inline-block w-11 align-middle select-none transition duration-200 ease-in flex-shrink-0">
+                        <input type="checkbox" name="toggle" id="toggle-asist-2" onchange="updateAttendanceCount()"
+                            class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"
+                            checked />
+                        <label for="toggle-asist-2"
+                            class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                    </div>
+                </div>
+
+                <!-- Alumno 3 -->
+                <div
+                    class="flex items-center justify-between p-3 border border-gray-200 rounded-xl hover:border-panda-blue transition-colors">
+                    <div class="flex items-center min-w-0">
+                        <div
+                            class="w-10 h-10 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center font-bold text-sm flex-shrink-0 border border-orange-100">
+                            MR
+                        </div>
+                        <div class="ml-3 truncate">
+                            <p class="text-sm font-bold text-gray-900 truncate">Marta Ruiz</p>
+                            <span
+                                class="px-2 py-0.2 bg-purple-100 text-purple-700 rounded text-[9px] font-bold uppercase tracking-wider">Membresía
+                                Activa</span>
+                        </div>
+                    </div>
+                    <div
+                        class="relative inline-block w-11 align-middle select-none transition duration-200 ease-in flex-shrink-0">
+                        <input type="checkbox" name="toggle" id="toggle-asist-3" onchange="updateAttendanceCount()"
+                            class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" />
+                        <label for="toggle-asist-3"
+                            class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Guardar Asistencia -->
+            <div class="p-4 bg-gray-50 border-t border-gray-200 flex-shrink-0">
+                <button onclick="saveAttendance()"
+                    class="w-full bg-panda-blue hover:bg-panda-blueHover text-white font-semibold py-3 rounded-xl transition-all shadow-md shadow-panda-blue/20 active:scale-[0.98] text-sm">
+                    Confirmar y Guardar Asistencia
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: ESCÁNER QR SIMULADO (Mobile Viewfinder) -->
+    <!-- ======================================================= -->
+    <div id="modal-qr"
+        class="hidden fixed inset-0 z-50 animate-fade-in bg-gray-900/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div
+            class="w-full max-w-sm bg-gray-900 rounded-3xl p-6 text-white text-center border border-gray-800 shadow-2xl relative overflow-hidden">
+            <button onclick="closeQRScanner()" class="absolute top-4 right-4 text-gray-400 hover:text-white p-2">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+
+            <h3 class="text-lg font-bold">Escanear Pase / Pulsera</h3>
+            <p class="text-xs text-gray-400 mt-1 mb-6">Apunta la cámara al código QR del carnet o app del alumno.</p>
+
+            <!-- Visor del Escáner con animación de haz de luz -->
+            <div
+                class="w-56 h-56 mx-auto rounded-2xl border-2 border-panda-blue relative overflow-hidden bg-black/40 flex items-center justify-center shadow-inner">
+                <div
+                    class="absolute inset-x-2 h-0.5 bg-gradient-to-r from-transparent via-panda-red to-transparent scan-line shadow-[0_0_8px_#C1272D]">
+                </div>
+                <i class="ph ph-qr-code text-6xl text-gray-600"></i>
+            </div>
+
+            <div class="mt-6 flex flex-col gap-2">
+                <button onclick="simulateScanSuccess('Carlos Mendoza')"
+                    class="w-full bg-panda-blue hover:bg-panda-blueHover text-white py-2.5 rounded-xl text-xs font-semibold transition-all">
+                    Simular Lectura de Alumno
+                </button>
+                <button onclick="closeQRScanner()" class="text-gray-400 text-xs py-1 hover:text-white">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: CREAR NUEVO EJERCICIO -->
+    <!-- ======================================================= -->
+    <div id="modal-nuevo-ejercicio"
+        class="hidden fixed inset-0 z-50 animate-fade-in bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-blue-50 text-panda-blue flex items-center justify-center text-xl font-bold flex-shrink-0">
+                        <i class="ph ph-barbell"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900">Añadir Ejercicio</h3>
+                        <p class="text-xs text-gray-500">Registrar en biblioteca de Panda Fitness</p>
+                    </div>
+                </div>
+                <button onclick="closeNewExerciseModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleNewExerciseSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nombre del Ejercicio *</label>
+                    <input type="text" id="nuevo-ej-nombre" required placeholder="Ej: Press Francés con Mancuernas"
+                        class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Grupo Muscular *</label>
+                        <select id="nuevo-ej-grupo"
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            <option value="pecho">Pecho</option>
+                            <option value="espalda">Espalda</option>
+                            <option value="piernas">Piernas</option>
+                            <option value="hombros">Hombros</option>
+                            <option value="brazos">Brazos</option>
+                            <option value="core">Core / Cardio</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Equipamiento *</label>
+                        <input type="text" id="nuevo-ej-equipo" required placeholder="Mancuernas, Barra, Polea..."
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="closeNewExerciseModal()"
+                        class="px-4 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-md shadow-panda-blue/20">
+                        Guardar Ejercicio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: ASIGNAR RUTINA A ALUMNO -->
+    <!-- ======================================================= -->
+    <div id="modal-asignar-rutina"
+        class="hidden fixed inset-0 z-50 animate-fade-in bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-blue-50 text-panda-blue flex items-center justify-center text-xl font-bold flex-shrink-0">
+                        <i class="ph ph-check-square"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900">Asignar Rutina</h3>
+                        <p class="text-xs text-gray-500">Vincular plan de ejercicios a un alumno</p>
+                    </div>
+                </div>
+                <button onclick="closeAssignRoutineModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAssignRoutineSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Seleccionar Alumno *</label>
+                    <select id="select-alumno-rutina"
+                        class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                        <option value="Carlos Mendoza">Carlos Mendoza (Plan Pro Panda)</option>
+                        <option value="Ana Lucía Ríos">Ana Lucía Ríos (Membresía Activa)</option>
+                        <option value="Roberto Silva">Roberto Silva (Plan Pro Panda)</option>
+                        <option value="Valeria Torres">Valeria Torres (Plan Estudiante)</option>
+                        <option value="Diego Salazar">Diego Salazar (Plan Pro Panda)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nombre de la Rutina *</label>
+                    <input type="text" id="nombre-rutina-asignar" value="Fuerza & Hipertrofia Fase 2" required
+                        class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Frecuencia Semanal</label>
+                        <select
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            <option>3 Días / sem</option>
+                            <option selected>4 Días / sem</option>
+                            <option>5 Días / sem</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Vigencia</label>
+                        <select
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            <option selected>4 Semanas</option>
+                            <option>6 Semanas</option>
+                            <option>8 Semanas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="closeAssignRoutineModal()"
+                        class="px-4 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-md shadow-panda-blue/20">
+                        Confirmar y Enviar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- TOAST DE NOTIFICACIÓN FLOTANTE (Idéntico a panel_de_administrador) -->
+    <!-- ======================================================= -->
+    <div id="toast-notification"
+        class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 flex items-center px-4 py-3 bg-gray-900 text-white rounded-xl shadow-2xl space-x-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none border border-gray-800">
+        <div id="toast-icon" class="p-1.5 rounded-lg bg-green-500/20 text-green-400 flex-shrink-0">
+            <i class="ph ph-check-circle text-xl"></i>
+        </div>
+        <div>
+            <p id="toast-title" class="text-sm font-bold text-white">¡Éxito!</p>
+            <p id="toast-message" class="text-xs text-gray-300">Operación realizada con éxito.</p>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- LÓGICA JAVASCRIPT Y CONTROL DE INTERACCIÓN -->
+    <!-- ======================================================= -->
+    <script>
+        // --- 1. Control de Navegación de Vistas ---
+        const viewTitles = {
+            'buscar': 'Alumnos en Sala',
+            'rutinas': 'Biblioteca & Rutinas',
+            'agenda': 'Agenda & Clases',
+            'turno': 'Mi Turno'
+        };
+
+        function switchView(viewId) {
+            // Ocultar todas las vistas
+            document.querySelectorAll('.trainer-view').forEach(view => {
+                view.classList.add('hidden');
+                view.classList.remove('block');
+            });
+
+            // Mostrar vista seleccionada
+            const targetView = document.getElementById('view-' + viewId);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+                targetView.classList.add('block');
+            }
+
+            // Actualizar Título Desktop
+            const titleElem = document.getElementById('desktop-view-title');
+            if (titleElem && viewTitles[viewId]) {
+                titleElem.textContent = viewTitles[viewId];
+            }
+
+            // Control de visibilidad del dock de Rutina en construcción
+            const workoutBar = document.getElementById('workout-floating-bar');
+            if (workoutBar) {
+                if (viewId === 'rutinas') {
+                    workoutBar.classList.remove('hidden');
+                    workoutBar.classList.add('flex');
+                } else {
+                    workoutBar.classList.remove('flex');
+                    workoutBar.classList.add('hidden');
+                }
+            }
+
+            // Cerrar modales superpuestos al cambiar de pestaña
+            closeClientProfile();
+            closePaseLista();
+            closeQRScanner();
+
+            // Actualizar Nav Desktop
+            document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'text-panda-blue', 'font-semibold');
+                btn.classList.add('text-gray-600', 'font-medium');
+                const icon = btn.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('text-panda-blue');
+                    icon.classList.add('text-gray-400');
+                }
+            });
+
+            const activeDesktopBtn = document.getElementById('nav-' + viewId + '-desktop');
+            if (activeDesktopBtn) {
+                activeDesktopBtn.classList.remove('text-gray-600', 'font-medium');
+                activeDesktopBtn.classList.add('bg-blue-50', 'text-panda-blue', 'font-semibold');
+                const activeIcon = activeDesktopBtn.querySelector('i');
+                if (activeIcon) {
+                    activeIcon.classList.remove('text-gray-400');
+                    activeIcon.classList.add('text-panda-blue');
+                }
+            }
+
+            // Actualizar Nav Mobile
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                btn.classList.remove('text-panda-blue');
+                btn.classList.add('text-gray-400');
+                const span = btn.querySelector('span');
+                if (span) {
+                    span.classList.remove('font-semibold');
+                    span.classList.add('font-medium');
+                }
+            });
+
+            const activeMobileBtn = document.getElementById('nav-' + viewId + '-mobile');
+            if (activeMobileBtn) {
+                activeMobileBtn.classList.remove('text-gray-400');
+                activeMobileBtn.classList.add('text-panda-blue');
+                const activeSpan = activeMobileBtn.querySelector('span');
+                if (activeSpan) {
+                    activeSpan.classList.remove('font-medium');
+                    activeSpan.classList.add('font-semibold');
+                }
+            }
+        }
+
+        // --- 2. Filtros y Búsqueda de Alumnos ---
+        let currentFilter = 'todos';
+
+        function setAlumnoFilter(filterKey, buttonElem) {
+            currentFilter = filterKey;
+
+            // Actualizar estilo visual de los botones de filtro
+            document.querySelectorAll('.filter-alumno-btn').forEach(btn => {
+                btn.className = 'filter-alumno-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors';
+            });
+
+            buttonElem.className = 'filter-alumno-btn px-3.5 py-1.5 bg-panda-blue text-white rounded-full text-xs font-semibold whitespace-nowrap transition-colors shadow-sm';
+
+            applyAlumnoFilters();
+        }
+
+        function handleSearchAlumno(val) {
+            const clearBtn = document.getElementById('btn-clear-search');
+            if (val.trim().length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            applyAlumnoFilters();
+        }
+
+        function clearSearchAlumno() {
+            const input = document.getElementById('input-buscar-alumno');
+            if (input) input.value = '';
+            document.getElementById('btn-clear-search')?.classList.add('hidden');
+            applyAlumnoFilters();
+        }
+
+        function applyAlumnoFilters() {
+            const query = (document.getElementById('input-buscar-alumno')?.value || '').toLowerCase().trim();
+            const cards = document.querySelectorAll('.alumno-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const nombre = (card.dataset.nombre || '').toLowerCase();
+                const plan = (card.dataset.plan || '').toLowerCase();
+                const estado = card.dataset.estado || '';
+                const asesorado = card.dataset.asesorado || '';
+
+                const matchesQuery = !query || nombre.includes(query) || plan.includes(query);
+
+                let matchesFilter = true;
+                if (currentFilter === 'en_sala') {
+                    matchesFilter = (estado === 'en_sala');
+                } else if (currentFilter === 'mis_asesorados') {
+                    matchesFilter = (asesorado === 'si');
+                } else if (currentFilter === 'plan_pro') {
+                    matchesFilter = plan.includes('plan pro panda');
+                }
+
+                if (matchesQuery && matchesFilter) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex');
+                    visibleCount++;
+                } else {
+                    card.classList.remove('flex');
+                    card.classList.add('hidden');
+                }
+            });
+
+            const emptyState = document.getElementById('alumnos-empty-state');
+            if (emptyState) {
+                if (visibleCount === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                }
+            }
+        }
+
+        // --- 3. Perfil de Cliente / Ficha Técnica ---
+        const studentDatabase = {
+            'Carlos Mendoza': {
+                plan: 'Plan Pro Panda',
+                estado: 'En Sala Ahora',
+                peso: 75.5,
+                altura: 175,
+                cintura: 82.0,
+                pecho: 102.5
+            },
+            'Ana Lucía Ríos': {
+                plan: 'Membresía Activa',
+                estado: 'Ayer, 18:30 PM',
+                peso: 58.0,
+                altura: 164,
+                cintura: 68.0,
+                pecho: 88.0
+            },
+            'Roberto Silva': {
+                plan: 'Plan Pro Panda',
+                estado: 'En Sala Ahora',
+                peso: 88.0,
+                altura: 180,
+                cintura: 86.0,
+                pecho: 108.0
+            },
+            'Valeria Torres': {
+                plan: 'Plan Estudiante (Mañana)',
+                estado: 'En Sala Ahora',
+                peso: 54.0,
+                altura: 160,
+                cintura: 65.0,
+                pecho: 84.0
+            },
+            'Diego Salazar': {
+                plan: 'Plan Pro Panda',
+                estado: 'Hace 2 días',
+                peso: 81.0,
+                altura: 178,
+                cintura: 85.0,
+                pecho: 100.0
+            }
+        };
+
+        function openClientProfile(nombre) {
+            const data = studentDatabase[nombre] || {
+                plan: 'Plan Pro Panda',
+                estado: 'Activo',
+                peso: 75,
+                altura: 175,
+                cintura: 80,
+                pecho: 100
+            };
+
+            document.getElementById('ficha-nombre').textContent = nombre;
+            document.getElementById('ficha-plan').textContent = data.plan;
+            document.getElementById('ficha-badge-estado').textContent = data.estado;
+
+            // Iniciales
+            const inits = nombre.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('ficha-iniciales').textContent = inits;
+
+            // Medidas
+            document.getElementById('input-peso').value = data.peso;
+            document.getElementById('input-altura').value = data.altura;
+            calculateBMI();
+
+            // Resetear a pestaña de historial
+            switchFichaTab('historial');
+
+            // Abrir Drawer
+            document.getElementById('view-ficha').classList.remove('hidden');
+        }
+
+        function closeClientProfile() {
+            document.getElementById('view-ficha')?.classList.add('hidden');
+        }
+
+        function switchFichaTab(tabKey) {
+            // Ocultar contenidos
+            document.querySelectorAll('.ficha-content').forEach(c => {
+                c.classList.add('hidden');
+                c.classList.remove('block');
+            });
+
+            // Resetear estilos tabs
+            document.querySelectorAll('.ficha-tab').forEach(t => {
+                t.classList.remove('text-panda-blue', 'border-panda-blue');
+                t.classList.add('text-gray-500', 'border-transparent');
+            });
+
+            // Activar tab seleccionado
+            const content = document.getElementById('content-' + tabKey);
+            if (content) {
+                content.classList.remove('hidden');
+                content.classList.add('block');
+            }
+
+            const activeTab = document.getElementById('tab-' + tabKey);
+            if (activeTab) {
+                activeTab.classList.remove('text-gray-500', 'border-transparent');
+                activeTab.classList.add('text-panda-blue', 'border-panda-blue');
+            }
+        }
+
+        // --- 4. Cálculo de IMC Dinámico ---
+        function calculateBMI() {
+            const peso = parseFloat(document.getElementById('input-peso').value) || 0;
+            const alturaCm = parseFloat(document.getElementById('input-altura').value) || 0;
+
+            if (peso > 0 && alturaCm > 0) {
+                const alturaM = alturaCm / 100;
+                const imc = peso / (alturaM * alturaM);
+                const imcFormatted = imc.toFixed(1);
+
+                document.getElementById('imc-result').innerText = imcFormatted;
+
+                let status = "Peso Normal";
+                if (imc < 18.5) {
+                    status = "Bajo peso";
+                } else if (imc >= 18.5 && imc <= 24.9) {
+                    status = "Peso Normal";
+                } else if (imc >= 25 && imc <= 29.9) {
+                    status = "Sobrepeso";
+                } else {
+                    status = "Obesidad";
+                }
+
+                document.getElementById('imc-status').innerText = status;
+            }
+        }
+
+        // --- 5. Pase de Lista de Asistencia ---
+        function openPaseLista() {
+            document.getElementById('modal-lista').classList.remove('hidden');
+            updateAttendanceCount();
+        }
+
+        function closePaseLista() {
+            document.getElementById('modal-lista')?.classList.add('hidden');
+        }
+
+        function updateAttendanceCount() {
+            const checkboxes = document.querySelectorAll('#modal-lista .toggle-checkbox');
+            let presentCount = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) presentCount++;
+            });
+
+            const contador = document.getElementById('asistencia-contador');
+            if (contador) {
+                contador.textContent = `${presentCount} / ${checkboxes.length} Presentes`;
+            }
+        }
+
+        function saveAttendance() {
+            closePaseLista();
+            showToast('¡Asistencia Guardada!', 'Se registró el pase de lista de CrossFit WOD con éxito.');
+        }
+
+        // --- 6. Escáner QR Simulado ---
+        function openQRScanner() {
+            document.getElementById('modal-qr').classList.remove('hidden');
+        }
+
+        function closeQRScanner() {
+            document.getElementById('modal-qr')?.classList.add('hidden');
+        }
+
+        function simulateScanSuccess(studentName) {
+            closeQRScanner();
+            showToast('Pase Escaneado', `Identificado: ${studentName}. Abriendo perfil...`);
+            setTimeout(() => {
+                openClientProfile(studentName);
+            }, 600);
+        }
+
+        // --- 7. Constructor de Rutinas & Ejercicios ---
+        let routineExercises = ['Press de Banca Plano', 'Sentadilla Libre', 'Jalón al Pecho'];
+
+        function addExerciseToWorkout(nombre, grupo, btn) {
+            if (!routineExercises.includes(nombre)) {
+                routineExercises.push(nombre);
+            }
+            updateWorkoutCount();
+
+            // Efecto visual en botón
+            btn.innerHTML = '<i class="ph ph-check font-bold text-lg"></i>';
+            btn.classList.remove('text-panda-blue', 'bg-blue-50');
+            btn.classList.add('text-white', 'bg-green-600');
+
+            setTimeout(() => {
+                btn.innerHTML = '<i class="ph ph-plus font-bold text-lg"></i>';
+                btn.classList.remove('text-white', 'bg-green-600');
+                btn.classList.add('text-panda-blue', 'bg-blue-50');
+            }, 1200);
+
+            showToast('Ejercicio Añadido', `"${nombre}" fue agregado a la rutina en progreso.`);
+        }
+
+        function updateWorkoutCount() {
+            const countElem = document.getElementById('workout-count');
+            if (countElem) {
+                countElem.textContent = `${routineExercises.length} ejercicios`;
+            }
+            const summaryElem = document.getElementById('workout-summary-text');
+            if (summaryElem) {
+                if (routineExercises.length > 0) {
+                    summaryElem.textContent = routineExercises.join(', ');
+                } else {
+                    summaryElem.textContent = 'Ningún ejercicio seleccionado. Agrega con el botón +';
+                }
+            }
+        }
+
+        function clearRoutineDraft() {
+            routineExercises = [];
+            updateWorkoutCount();
+            showToast('Rutina Limpiada', 'Se vació la lista de ejercicios seleccionados.');
+        }
+
+        function filterEjercicios(grupo, btn) {
+            document.querySelectorAll('.filter-ejercicio-btn').forEach(b => {
+                b.className = 'filter-ejercicio-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors';
+            });
+            btn.className = 'filter-ejercicio-btn px-3.5 py-1.5 bg-gray-900 text-white rounded-full text-xs font-semibold whitespace-nowrap transition-colors shadow-sm';
+
+            const cards = document.querySelectorAll('.ejercicio-card');
+            cards.forEach(card => {
+                const cardGrupo = card.dataset.grupo || '';
+                if (grupo === 'todos' || cardGrupo === grupo) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex');
+                } else {
+                    card.classList.remove('flex');
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        function handleSearchEjercicio(val) {
+            const q = val.toLowerCase().trim();
+            const cards = document.querySelectorAll('.ejercicio-card');
+            cards.forEach(card => {
+                const nombre = (card.dataset.nombre || '').toLowerCase();
+                const grupo = (card.dataset.grupo || '').toLowerCase();
+                const equipo = (card.dataset.equipo || '').toLowerCase();
+
+                if (!q || nombre.includes(q) || grupo.includes(q) || equipo.includes(q)) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex');
+                } else {
+                    card.classList.remove('flex');
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Modales de Ejercicio y Asignación
+        function openNewExerciseModal() {
+            document.getElementById('modal-nuevo-ejercicio').classList.remove('hidden');
+        }
+
+        function closeNewExerciseModal() {
+            document.getElementById('modal-nuevo-ejercicio')?.classList.add('hidden');
+        }
+
+        function handleNewExerciseSubmit(event) {
+            event.preventDefault();
+            const nombre = document.getElementById('nuevo-ej-nombre').value.trim();
+            const grupo = document.getElementById('nuevo-ej-grupo').value;
+            const equipo = document.getElementById('nuevo-ej-equipo').value.trim();
+
+            if (nombre) {
+                const grid = document.getElementById('ejercicios-grid');
+                const card = document.createElement('div');
+                card.className = 'ejercicio-card bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between hover:border-panda-blue transition-all group';
+                card.dataset.nombre = nombre;
+                card.dataset.grupo = grupo;
+                card.dataset.equipo = equipo;
+                card.innerHTML = `
+                    <div class="flex items-center min-w-0">
+                        <div class="w-12 h-12 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center flex-shrink-0 border border-blue-100">
+                            <i class="ph ph-barbell text-2xl"></i>
+                        </div>
+                        <div class="ml-3 min-w-0">
+                            <h4 class="font-bold text-gray-900 text-sm group-hover:text-panda-blue transition-colors truncate">${nombre}</h4>
+                            <p class="text-xs text-gray-500 mt-0.5"><span class="font-semibold text-gray-700 capitalize">${grupo}</span> • ${equipo}</p>
+                        </div>
+                    </div>
+                    <button onclick="addExerciseToWorkout('${nombre}', '${grupo}', this)" class="text-panda-blue bg-blue-50 hover:bg-panda-blue hover:text-white w-9 h-9 rounded-lg flex items-center justify-center transition-all flex-shrink-0 active:scale-90" title="Agregar a rutina">
+                        <i class="ph ph-plus font-bold text-lg"></i>
+                    </button>
+                `;
+                grid.insertBefore(card, grid.firstChild);
+                closeNewExerciseModal();
+                showToast('¡Ejercicio Registrado!', `"${nombre}" fue añadido a la biblioteca.`);
+            }
+        }
+
+        function openAssignRoutineModal() {
+            document.getElementById('modal-asignar-rutina').classList.remove('hidden');
+        }
+
+        function closeAssignRoutineModal() {
+            document.getElementById('modal-asignar-rutina')?.classList.add('hidden');
+        }
+
+        function handleAssignRoutineSubmit(event) {
+            event.preventDefault();
+            const alumno = document.getElementById('select-alumno-rutina').value;
+            const rutina = document.getElementById('nombre-rutina-asignar').value;
+
+            closeAssignRoutineModal();
+            showToast('¡Rutina Asignada!', `Se envió la rutina "${rutina}" a ${alumno}.`);
+        }
+
+        // --- 8. Sistema de Toast Flotante idéntico a panel_de_administrador ---
+        function showToast(title, message) {
+            const toast = document.getElementById('toast-notification');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMessage = document.getElementById('toast-message');
+            if (toast && toastTitle && toastMessage) {
+                toastTitle.textContent = title;
+                toastMessage.textContent = message;
+                toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+                toast.classList.add('translate-y-0', 'opacity-100');
+
+                setTimeout(() => {
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                    toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                }, 3500);
+            }
+        }
+
+        // Inicializar cálculo de IMC inicial al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            calculateBMI();
+            updateAttendanceCount();
+            updateWorkoutCount();
+        });
+    </script>
+</body>
+
+</html>

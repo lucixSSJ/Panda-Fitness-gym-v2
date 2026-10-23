@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recepción & Mostrador | Panda Fitness Gym</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        panda: {
+                            red: '#C1272D',
+                            redHover: '#A01D22',
+                            blue: '#1F5B9B',
+                            blueHover: '#17477A',
+                            lightBg: '#F3F4F6', // Fondo gris idéntico a panel_de_administrador
+                            card: '#FFFFFF',    // Tarjetas blancas
+                            textMain: '#111827',// Texto oscuro principal
+                            textMuted: '#6B7280'// Texto secundario
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Misma fuente Inter que panel_de_administrador.html -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons para iconografía limpia y consistente -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body {
+            background-color: #F3F4F6;
+            color: #111827;
+        }
+
+        /* Ocultar scrollbar pero permitir scroll fluido */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Scrollbar delgada y estilizada idéntica a panel_de_administrador */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F3F4F6;
+            border-radius: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D1D5DB;
+            border-radius: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #9CA3AF;
+        }
+
+        /* Animación suave de cambio de vista idéntica al admin */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+
+        /* Animaciones para alertas del torniquete */
+        @keyframes flashGreen {
+            0% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 20px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
+        }
+
+        @keyframes flashRed {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 20px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .alert-green {
+            animation: flashGreen 1s ease-out;
+            border-color: #22c55e !important;
+            background-color: #f0fdf4 !important;
+        }
+
+        .alert-red {
+            animation: flashRed 1s ease-out;
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
+    </style>
+</head>
+
+<body class="antialiased flex h-screen overflow-hidden bg-gray-100 font-sans">
+
+    <!-- Backdrop para cerrar Sidebar en pantallas pequeñas -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)"
+        class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-30 hidden transition-opacity duration-300 opacity-0 lg:hidden">
+    </div>
+
+    <!-- Sidebar idéntico en estructura y estilo a panel_de_administrador.html -->
+    <aside id="sidebar"
+        class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 flex flex-col h-full flex-shrink-0 shadow-xl lg:shadow-sm transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 ease-in-out">
+
+        <!-- Logo Area -->
+        <div class="h-16 sm:h-20 flex items-center justify-between px-6 border-b border-gray-100 flex-shrink-0">
+            <div class="flex items-center">
+                <span class="text-panda-red font-black text-xl tracking-tighter uppercase">Panda</span>
+                <span class="text-panda-textMain font-black text-xl tracking-tighter uppercase ml-1">Desk</span>
+            </div>
+            <!-- Botón cerrar para móvil -->
+            <button onclick="toggleSidebar(false)"
+                class="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 focus:outline-none transition-colors"
+                aria-label="Cerrar menú lateral">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Navigation Links estilo Admin -->
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1 no-scrollbar">
+
+            <button onclick="switchView('accesos', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg bg-blue-50 text-panda-blue font-semibold transition-colors group">
+                <i class="ph ph-scan text-xl mr-3 text-panda-blue"></i>
+                <span>Monitor Accesos</span>
+            </button>
+
+            <button onclick="switchView('pos', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i
+                    class="ph ph-storefront text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span>Punto de Venta (POS)</span>
+            </button>
+
+            <div class="pt-4 pb-2">
+                <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">Gestión & Clientes</p>
+            </div>
+
+            <button onclick="switchView('crm', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i class="ph ph-users text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span>Socios (CRM)</span>
+            </button>
+
+            <button onclick="switchView('agenda', this)"
+                class="nav-btn w-full flex items-center px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium transition-colors group">
+                <i
+                    class="ph ph-calendar-check text-xl mr-3 text-gray-400 group-hover:text-panda-blue transition-colors"></i>
+                <span class="flex-1 text-left">Agenda & Clases</span>
+                <span class="w-2 h-2 rounded-full bg-panda-red"></span>
+            </button>
+        </nav>
+
+        <!-- Perfil del Recepcionista (Bottom) coincidente con Staff de panel_de_administrador -->
+        <div class="p-4 border-t border-gray-100 flex-shrink-0 bg-white">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center min-w-0">
+                    <div
+                        class="w-9 h-9 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center font-bold text-sm shadow-sm border border-purple-200 flex-shrink-0">
+                        RC
+                    </div>
+                    <div class="ml-3 truncate">
+                        <p class="text-sm font-semibold text-gray-900 truncate">Roberto Carlos</p>
+                        <p class="text-xs text-gray-500 truncate">Mañana (6am - 2pm)</p>
+                    </div>
+                </div>
+                <button onclick="openCierreCajaModal()"
+                    class="p-1.5 text-gray-400 hover:text-panda-red hover:bg-red-50 rounded-lg transition-colors flex-shrink-0 ml-1"
+                    title="Cierre de Turno / Caja">
+                    <i class="ph ph-sign-out text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative">
+
+        <!-- Header Superior con Estilo Idéntico a panel_de_administrador -->
+        <header
+            class="h-16 sm:h-20 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 flex-shrink-0 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Botón Hamburguesa Móvil/Tablet -->
+                <button onclick="toggleSidebar(true)"
+                    class="lg:hidden p-2 -ml-1 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none transition-colors"
+                    aria-label="Abrir menú">
+                    <i class="ph ph-list text-2xl"></i>
+                </button>
+                <div class="truncate">
+                    <h1 id="page-title" class="text-lg sm:text-2xl font-bold text-gray-900 truncate">Control de Accesos
+                    </h1>
+                </div>
+                <!-- Badge de Estado del Torniquete -->
+                <span
+                    class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                    Torniquete En Línea
+                </span>
+            </div>
+
+            <div class="flex items-center space-x-3 sm:space-x-5 flex-shrink-0">
+                <!-- Reloj Digital y Fecha en Tiempo Real -->
+                <div class="text-right hidden sm:block">
+                    <p class="text-base font-bold text-gray-900 font-mono tracking-tight" id="clock">10:45:00 AM</p>
+                    <p class="text-xs text-gray-500 font-medium" id="current-date">Viernes, 23 Octubre 2026</p>
+                </div>
+
+                <div class="h-8 w-px bg-gray-200 hidden sm:block"></div>
+
+                <!-- Botón de Notificaciones -->
+                <div class="relative">
+                    <button onclick="showToast('Notificaciones de Recepción', 'Sin alertas críticas en el turno.')"
+                        class="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors focus:outline-none"
+                        aria-label="Notificaciones">
+                        <i class="ph ph-bell text-xl sm:text-2xl"></i>
+                        <span
+                            class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-panda-red rounded-full border-2 border-white"></span>
+                    </button>
+                </div>
+
+                <!-- Botón de Emergencia / Apertura Manual del Torniquete -->
+                <button onclick="manualGatePulse()"
+                    class="bg-panda-red hover:bg-panda-redHover text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-red/20 active:scale-95 flex items-center">
+                    <i class="ph ph-door-open mr-1.5 text-base sm:text-lg"></i>
+                    <span class="hidden sm:inline">Apertura Manual</span>
+                    <span class="sm:hidden">Abrir</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenedor Principal con Scroll y Fondo Gris Admin -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 no-scrollbar bg-gray-50 relative">
+
+            <!-- =================================================== -->
+            <!-- VISTA 1: MONITOR DE ACCESOS (TORNIQUETE EN TIEMPO REAL) -->
+            <!-- =================================================== -->
+            <div id="view-accesos" class="rec-view space-y-6 block animate-fade-in">
+
+                <!-- KPIs de Recepción estilo Admin -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div
+                        class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs sm:text-sm font-medium text-gray-500">Ingresos Hoy</p>
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1" id="kpi-ingresos">142</h3>
+                            </div>
+                            <div class="p-2 bg-green-50 rounded-lg text-green-600">
+                                <i class="ph ph-user-check text-xl sm:text-2xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-green-600 mt-2 font-medium flex items-center">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5 animate-pulse"></span>Acceso
+                            normal
+                        </p>
+                    </div>
+
+                    <div
+                        class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs sm:text-sm font-medium text-gray-500">Aforo Actual en Sala</p>
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">42 / 80</h3>
+                            </div>
+                            <div class="p-2 bg-blue-50 rounded-lg text-panda-blue">
+                                <i class="ph ph-users text-xl sm:text-2xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2 font-medium">Capacidad al 52%</p>
+                    </div>
+
+                    <div
+                        class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs sm:text-sm font-medium text-gray-500">Rechazos / Vencidos</p>
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">4</h3>
+                            </div>
+                            <div class="p-2 bg-red-50 rounded-lg text-panda-red">
+                                <i class="ph ph-warning-circle text-xl sm:text-2xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-panda-red mt-2 font-medium">Derivados a mostrador</p>
+                    </div>
+
+                    <div
+                        class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs sm:text-sm font-medium text-gray-500">Venta Mostrador Turno</p>
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1" id="kpi-ventas-turno">S/
+                                    485.00</h3>
+                            </div>
+                            <div class="p-2 bg-purple-50 rounded-lg text-purple-600">
+                                <i class="ph ph-cash-register text-xl sm:text-2xl"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2 font-medium">Cobrado en caja activa</p>
+                    </div>
+                </div>
+
+                <!-- Contenedor Dividido: Historial Reciente (Izquierda) + Visor de Torniquete (Derecha) -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                    <!-- Columna Izquierda: Historial Reciente de Escaneos -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden">
+                        <div class="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-sm sm:text-base">Últimos Escaneos</h3>
+                                <p class="text-xs text-gray-500">Registro en tiempo real del lector</p>
+                            </div>
+                            <span class="flex h-2.5 w-2.5 relative">
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                            </span>
+                        </div>
+
+                        <div class="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar max-h-[480px]"
+                            id="scan-history">
+                            <!-- Items de Historial -->
+                            <div
+                                class="flex items-center p-3 rounded-xl bg-gray-50 border border-gray-100 hover:border-gray-200 transition-colors">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-sm flex-shrink-0 border border-blue-100">
+                                    CM
+                                </div>
+                                <div class="ml-3 flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-gray-900 truncate">Carlos Mendoza</p>
+                                    <p class="text-xs text-gray-500 flex items-center gap-1.5">
+                                        <span class="text-panda-blue font-semibold">Plan Pro</span> • Hace 2 min
+                                    </p>
+                                </div>
+                                <span class="p-1 rounded-lg bg-green-100 text-green-700 flex-shrink-0">
+                                    <i class="ph-bold ph-check text-base"></i>
+                                </span>
+                            </div>
+
+                            <div
+                                class="flex items-center p-3 rounded-xl bg-gray-50 border border-gray-100 hover:border-gray-200 transition-colors">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop"
+                                    class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-gray-200">
+                                <div class="ml-3 flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-gray-900 truncate">Ana Lucía Ríos</p>
+                                    <p class="text-xs text-gray-500 flex items-center gap-1.5">
+                                        <span class="text-purple-700 font-semibold">Membresía Activa</span> • Hace 5 min
+                                    </p>
+                                </div>
+                                <span class="p-1 rounded-lg bg-green-100 text-green-700 flex-shrink-0">
+                                    <i class="ph-bold ph-check text-base"></i>
+                                </span>
+                            </div>
+
+                            <div
+                                class="flex items-center p-3 rounded-xl bg-red-50/50 border border-red-100 hover:border-red-200 transition-colors">
+                                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop"
+                                    class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-red-200">
+                                <div class="ml-3 flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-gray-900 truncate">Laura Medina</p>
+                                    <p class="text-xs text-panda-red font-semibold">Plan Vencido (Ayer) • Hace 12 min
+                                    </p>
+                                </div>
+                                <span class="p-1 rounded-lg bg-red-100 text-panda-red flex-shrink-0">
+                                    <i class="ph-bold ph-x text-base"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha (2/3): Visor Principal de Torniquete -->
+                    <div class="lg:col-span-2 flex flex-col">
+                        <div id="live-monitor-card"
+                            class="flex-1 bg-white rounded-2xl border-2 border-gray-200 shadow-sm flex flex-col items-center justify-center p-6 sm:p-10 text-center transition-all duration-300 min-h-[440px]">
+
+                            <!-- Estado de Espera (Default) -->
+                            <div id="monitor-waiting" class="block space-y-4 max-w-md">
+                                <div
+                                    class="w-20 h-20 rounded-2xl bg-blue-50 text-panda-blue flex items-center justify-center mx-auto text-4xl shadow-sm border border-blue-100 animate-pulse">
+                                    <i class="ph ph-qr-code"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900">Esperando Escaneo de
+                                        Socio...</h2>
+                                    <p class="text-xs sm:text-sm text-gray-500 mt-1">El socio debe acercar su carnet
+                                        digital QR, código de barras o pulsera RFID al torniquete de entrada.</p>
+                                </div>
+
+                                <!-- Botones de Simulación Interactiva para Demostración -->
+                                <div class="pt-4 flex flex-wrap gap-2.5 justify-center">
+                                    <button onclick="simulateScan('success')"
+                                        class="px-4 py-2 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-lg text-xs font-semibold transition-all flex items-center shadow-sm active:scale-95">
+                                        <i class="ph ph-check-circle mr-1.5 text-base"></i> Simular Acceso Válido
+                                    </button>
+                                    <button onclick="simulateScan('error')"
+                                        class="px-4 py-2 bg-red-50 hover:bg-red-100 text-panda-red border border-red-200 rounded-lg text-xs font-semibold transition-all flex items-center shadow-sm active:scale-95">
+                                        <i class="ph ph-warning-circle mr-1.5 text-base"></i> Simular Membresía Vencida
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Estado Activo Tras Escaneo -->
+                            <div id="monitor-active" class="hidden w-full max-w-lg space-y-4">
+                                <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto">
+                                    <img id="monitor-img" src=""
+                                        class="w-full h-full rounded-full object-cover border-4 shadow-md">
+                                    <div id="monitor-icon-bg"
+                                        class="absolute bottom-0 right-0 w-10 h-10 rounded-full border-2 border-white flex items-center justify-center text-white text-xl shadow-sm">
+                                        <i id="monitor-icon" class="ph-bold"></i>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h2 id="monitor-name" class="text-2xl sm:text-3xl font-black text-gray-900">Nombre
+                                    </h2>
+                                    <p id="monitor-plan" class="text-sm font-semibold text-gray-600 mt-0.5">Plan Pro
+                                        Panda</p>
+                                </div>
+
+                                <div id="monitor-alert"
+                                    class="w-full py-3.5 px-4 rounded-xl font-bold text-base sm:text-lg uppercase tracking-wider shadow-sm">
+                                    Mensaje
+                                </div>
+
+                                <!-- Botones de Acción Rápida -->
+                                <div class="pt-2 flex flex-col sm:flex-row gap-2.5 justify-center">
+                                    <button id="monitor-action-btn" onclick="goToPosToRenew()"
+                                        class="hidden bg-gray-900 hover:bg-black text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5">
+                                        <i class="ph ph-credit-card text-lg"></i>
+                                        <span>Renovar en Mostrador (POS)</span>
+                                    </button>
+                                    <button onclick="resetMonitorToWaiting()"
+                                        class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-xl font-medium text-xs transition-colors">
+                                        Volver a Espera
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =================================================== -->
+            <!-- VISTA 2: PUNTO DE VENTA (POS / MOSTRADOR) -->
+            <!-- =================================================== -->
+            <div id="view-pos" class="rec-view space-y-6 hidden animate-fade-in">
+
+                <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+                    <!-- Catálogo de Productos y Membresías (2/3) -->
+                    <div class="w-full lg:w-2/3 space-y-4">
+
+                        <!-- Barra de Búsqueda y Código de Barras -->
+                        <div
+                            class="bg-white p-3 sm:p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-3">
+                            <div class="relative flex-1">
+                                <i class="ph ph-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-lg"></i>
+                                <input type="text" id="pos-search-input" oninput="filterPosProducts(this.value)"
+                                    placeholder="Buscar producto por nombre, SKU o código de barras..."
+                                    class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl pl-10 pr-9 py-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                                <button onclick="clearPosSearch()" id="btn-clear-pos-search"
+                                    class="hidden absolute right-3 top-2.5 text-gray-400 hover:text-gray-600">
+                                    <i class="ph ph-x-circle text-lg"></i>
+                                </button>
+                            </div>
+                            <button onclick="simulateBarcodeScan()"
+                                class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 flex-shrink-0">
+                                <i class="ph ph-barcode text-lg"></i>
+                                <span>Pistola Lector</span>
+                            </button>
+                        </div>
+
+                        <!-- Filtros por Categoría de Mostrador -->
+                        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                            <button onclick="filterPosCategory('todos', this)"
+                                class="pos-cat-btn px-3.5 py-1.5 bg-panda-blue text-white rounded-full text-xs font-semibold whitespace-nowrap transition-colors shadow-sm">Todos</button>
+                            <button onclick="filterPosCategory('membresia', this)"
+                                class="pos-cat-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Membresías</button>
+                            <button onclick="filterPosCategory('suplemento', this)"
+                                class="pos-cat-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Suplementos</button>
+                            <button onclick="filterPosCategory('bebida', this)"
+                                class="pos-cat-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Bebidas
+                                & Snacks</button>
+                            <button onclick="filterPosCategory('accesorio', this)"
+                                class="pos-cat-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors">Accesorios</button>
+                        </div>
+
+                        <!-- Grilla de Productos/Planes estilo Catálogo Admin -->
+                        <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+
+                            <!-- Producto 1: Plan Pro Panda -->
+                            <div onclick="addToCart('Plan Pro Panda (1 Mes)', 149.00, 'membresia')"
+                                class="pos-card bg-white p-4 rounded-xl border border-gray-200 shadow-sm cursor-pointer hover:border-panda-blue hover:shadow-md transition-all group flex flex-col justify-between"
+                                data-nombre="Plan Pro Panda (1 Mes)" data-cat="membresia">
+                                <div>
+                                    <div
+                                        class="h-20 bg-blue-50 rounded-lg mb-3 flex items-center justify-center text-panda-blue group-hover:scale-105 transition-transform border border-blue-100">
+                                        <i class="ph ph-ticket text-3xl"></i>
+                                    </div>
+                                    <span
+                                        class="px-2 py-0.5 bg-blue-100 text-panda-blue rounded text-[10px] font-bold uppercase tracking-wider">Plan
+                                        Oficial</span>
+                                    <h4
+                                        class="font-bold text-gray-900 text-xs sm:text-sm leading-tight mt-1 group-hover:text-panda-blue transition-colors">
+                                        Plan Pro Panda (1 Mes)</h4>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
+                                    <span class="text-panda-blue font-black text-base sm:text-lg">S/ 149.00</span>
+                                    <span
+                                        class="w-7 h-7 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center text-sm font-bold group-hover:bg-panda-blue group-hover:text-white transition-colors">+</span>
+                                </div>
+                            </div>
+
+                            <!-- Producto 2: Membresía Activa -->
+                            <div onclick="addToCart('Membresía Activa (1 Mes)', 99.00, 'membresia')"
+                                class="pos-card bg-white p-4 rounded-xl border border-gray-200 shadow-sm cursor-pointer hover:border-panda-blue hover:shadow-md transition-all group flex flex-col justify-between"
+                                data-nombre="Membresía Activa (1 Mes)" data-cat="membresia">
+                                <div>
+                                    <div
+                                        class="h-20 bg-purple-50 rounded-lg mb-3 flex items-center justify-center text-purple-700 group-hover:scale-105 transition-transform border border-purple-100">
+                                        <i class="ph ph-ticket text-3xl"></i>
+                                    </div>
+                                    <span
+                                        class="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-bold uppercase tracking-wider">Plan
+                                        Base</span>
+                                    <h4
+                                        class="font-bold text-gray-900 text-xs sm:text-sm leading-tight mt-1 group-hover:text-panda-blue transition-colors">
+                                        Membresía Activa (1 Mes)</h4>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
+                                    <span class="text-panda-blue font-black text-base sm:text-lg">S/ 99.00</span>
+                                    <span
+                                        class="w-7 h-7 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center text-sm font-bold group-hover:bg-panda-blue group-hover:text-white transition-colors">+</span>
+                                </div>
+                            </div>
+
+                            <!-- Producto 3: Proteína Whey 2kg (del inventario de admin) -->
+                            <div onclick="addToCart('Proteína Whey 2kg (NutriCorp)', 180.00, 'suplemento')"
+                                class="pos-card bg-white p-4 rounded-xl border border-gray-200 shadow-sm cursor-pointer hover:border-panda-blue hover:shadow-md transition-all group flex flex-col justify-between"
+                                data-nombre="Proteína Whey 2kg" data-cat="suplemento">
+                                <div>
+                                    <div
+                                        class="h-20 bg-amber-50 rounded-lg mb-3 flex items-center justify-center text-amber-700 group-hover:scale-105 transition-transform border border-amber-100">
+                                        <i class="ph ph-package text-3xl"></i>
+                                    </div>
+                                    <span
+                                        class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-[10px] font-bold uppercase tracking-wider">Stock:
+                                        18</span>
+                                    <h4
+                                        class="font-bold text-gray-900 text-xs sm:text-sm leading-tight mt-1 group-hover:text-panda-blue transition-colors">
+                                        Proteína Whey 2kg</h4>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
+                                    <span class="text-panda-blue font-black text-base sm:text-lg">S/ 180.00</span>
+                                    <span
+                                        class="w-7 h-7 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center text-sm font-bold group-hover:bg-panda-blue group-hover:text-white transition-colors">+</span>
+                                </div>
+                            </div>
+
+                            <!-- Producto 4: Creatina Monohidratada -->
+                            <div onclick="addToCart('Creatina Monohidratada 300g', 95.00, 'suplemento')"
+                                class="pos-card bg-white p-4 rounded-xl border border-gray-200 shadow-sm cursor-pointer hover:border-panda-blue hover:shadow-md transition-all group flex flex-col justify-between"
+                                data-nombre="Creatina Monohidratada" data-cat="suplemento">
+                                <div>
+                                    <div
+                                        class="h-20 bg-amber-50 rounded-lg mb-3 flex items-center justify-center text-amber-700 group-hover:scale-105 transition-transform border border-amber-100">
+                                        <i class="ph ph-lightning text-3xl"></i>
+                                    </div>
+                                    <span
+                                        class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded text-[10px] font-bold uppercase tracking-wider">Stock:
+                                        4 (Bajo)</span>
+                                    <h4
+                                        class="font-bold text-gray-900 text-xs sm:text-sm leading-tight mt-1 group-hover:text-panda-blue transition-colors">
+                                        Creatina Monohidratada 300g</h4>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
+                                    <span class="text-panda-blue font-black text-base sm:text-lg">S/ 95.00</span>
+                                    <span
+                                        class="w-7 h-7 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center text-sm font-bold group-hover:bg-panda-blue group-hover:text-white transition-colors">+</span>
+                                </div>
+                            </div>
+
+                            <!-- Producto 5: Bebida Isotónica -->
+                            <div onclick="addToCart('Bebida Isotónica 500ml', 5.00, 'bebida')"
+                                class="pos-card bg-white p-4 rounded-xl border border-gray-200 shadow-sm cursor-pointer hover:border-panda-blue hover:shadow-md transition-all group flex flex-col justify-between"
+                                data-nombre="Bebida Isotónica" data-cat="bebida">
+                                <div>
+                                    <div
+                                        class="h-20 bg-blue-50 rounded-lg mb-3 flex items-center justify-center text-panda-blue group-hover:scale-105 transition-transform border border-blue-100">
+                                        <i class="ph ph-drop text-3xl"></i>
+                                    </div>
+                                    <span
+                                        class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-[10px] font-bold uppercase tracking-wider">Stock:
+                                        45</span>
+                                    <h4
+                                        class="font-bold text-gray-900 text-xs sm:text-sm leading-tight mt-1 group-hover:text-panda-blue transition-colors">
+                                        Bebida Isotónica 500ml</h4>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
+                                    <span class="text-panda-blue font-black text-base sm:text-lg">S/ 5.00</span>
+                                    <span
+                                        class="w-7 h-7 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center text-sm font-bold group-hover:bg-panda-blue group-hover:text-white transition-colors">+</span>
+                                </div>
+                            </div>
+
+                            <!-- Producto 6: Barra de Proteína -->
+                            <div onclick="addToCart('Barra Proteína Choco', 8.50, 'bebida')"
+                                class="pos-card bg-white p-4 rounded-xl border border-gray-200 shadow-sm cursor-pointer hover:border-panda-blue hover:shadow-md transition-all group flex flex-col justify-between"
+                                data-nombre="Barra Proteína Choco" data-cat="bebida">
+                                <div>
+                                    <div
+                                        class="h-20 bg-orange-50 rounded-lg mb-3 flex items-center justify-center text-orange-600 group-hover:scale-105 transition-transform border border-orange-100">
+                                        <i class="ph ph-cookie text-3xl"></i>
+                                    </div>
+                                    <span
+                                        class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-[10px] font-bold uppercase tracking-wider">Stock:
+                                        30</span>
+                                    <h4
+                                        class="font-bold text-gray-900 text-xs sm:text-sm leading-tight mt-1 group-hover:text-panda-blue transition-colors">
+                                        Barra Proteína Choco</h4>
+                                </div>
+                                <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
+                                    <span class="text-panda-blue font-black text-base sm:text-lg">S/ 8.50</span>
+                                    <span
+                                        class="w-7 h-7 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center text-sm font-bold group-hover:bg-panda-blue group-hover:text-white transition-colors">+</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Carrito / Ticket de Venta (1/3) -->
+                    <div
+                        class="w-full lg:w-1/3 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden">
+
+                        <!-- Header del Ticket -->
+                        <div class="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-sm sm:text-base">Ticket de Venta</h3>
+                                <p class="text-xs text-gray-500" id="ticket-number">Ticket #REC-1042</p>
+                            </div>
+                            <button onclick="clearCart()"
+                                class="text-xs font-semibold text-gray-400 hover:text-panda-red transition-colors flex items-center gap-1"
+                                title="Vaciar Carrito">
+                                <i class="ph ph-trash text-base"></i>
+                                <span>Vaciar</span>
+                            </button>
+                        </div>
+
+                        <!-- Selector de Socio Vinculado -->
+                        <div class="p-3 bg-blue-50/50 border-b border-gray-100 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i class="ph ph-user text-panda-blue text-base"></i>
+                                <span class="text-xs text-gray-700 font-medium truncate" id="pos-socio-label">Cliente
+                                    General / Mostrador</span>
+                            </div>
+                            <button onclick="openSelectSocioModal()"
+                                class="text-xs text-panda-blue font-bold hover:underline flex-shrink-0">
+                                Cambiar
+                            </button>
+                        </div>
+
+                        <!-- Lista de Ítems en Carrito -->
+                        <div id="cart-items" class="p-4 space-y-3 overflow-y-auto no-scrollbar max-h-64 min-h-[140px]">
+                            <div class="text-center text-gray-400 py-8 text-xs italic" id="empty-cart-msg">
+                                <i class="ph ph-shopping-bag text-3xl mb-1 text-gray-300 block"></i>
+                                El ticket está vacío. Haz clic en un producto o plan para agregar.
+                            </div>
+                        </div>
+
+                        <!-- Resumen y Cobro -->
+                        <div class="p-4 border-t border-gray-100 bg-gray-50 space-y-3">
+                            <div class="space-y-1.5 text-xs text-gray-600">
+                                <div class="flex justify-between">
+                                    <span>Subtotal</span>
+                                    <span id="cart-subtotal" class="font-semibold text-gray-900">S/ 0.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>I.G.V. (18% Incluido)</span>
+                                    <span id="cart-igv" class="font-semibold text-gray-900">S/ 0.00</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 border-t border-gray-200 flex justify-between items-baseline">
+                                <span class="text-sm font-bold text-gray-900">Total a Cobrar</span>
+                                <span id="cart-total" class="text-2xl font-black text-panda-blue">S/ 0.00</span>
+                            </div>
+
+                            <!-- Métodos de Pago con Estilo idéntico a formularios Admin -->
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Método
+                                    de Pago</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button onclick="setPaymentMethod('efectivo', this)"
+                                        class="pay-method-btn active py-2 border-2 border-panda-blue bg-blue-50 text-panda-blue rounded-xl font-bold text-xs flex flex-col items-center justify-center gap-1 transition-all">
+                                        <i class="ph ph-money text-lg"></i> Efectivo
+                                    </button>
+                                    <button onclick="setPaymentMethod('tarjeta', this)"
+                                        class="pay-method-btn py-2 border border-gray-200 text-gray-600 rounded-xl font-semibold text-xs flex flex-col items-center justify-center gap-1 hover:bg-gray-100 transition-all">
+                                        <i class="ph ph-credit-card text-lg"></i> Tarjeta POS
+                                    </button>
+                                    <button onclick="setPaymentMethod('digital', this)"
+                                        class="pay-method-btn py-2 border border-gray-200 text-gray-600 rounded-xl font-semibold text-xs flex flex-col items-center justify-center gap-1 hover:bg-gray-100 transition-all">
+                                        <i class="ph ph-device-mobile text-lg"></i> Yape / Plin
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Botón Principal Cobrar -->
+                            <button onclick="processPayment()"
+                                class="w-full bg-panda-blue hover:bg-panda-blueHover text-white py-3 rounded-xl font-bold text-sm shadow-md shadow-panda-blue/20 active:scale-[0.98] transition-all flex justify-center items-center gap-2">
+                                <i class="ph ph-check-bold text-base"></i>
+                                <span>Confirmar Cobro e Imprimir</span>
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =================================================== -->
+            <!-- VISTA 3: GESTIÓN DE SOCIOS (CRM DE MOSTRADOR) -->
+            <!-- =================================================== -->
+            <div id="view-crm" class="rec-view space-y-6 hidden animate-fade-in">
+
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 sm:hidden">Socios Registrados</h2>
+                        <p class="text-xs sm:text-sm text-gray-500">Gestión de membresías, estado de pagos y datos de
+                            contacto de socios.</p>
+                    </div>
+                    <button onclick="openNuevoSocioModal()"
+                        class="w-full sm:w-auto bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center shadow-md shadow-panda-blue/20">
+                        <i class="ph ph-user-plus font-bold mr-2"></i> Nuevo Socio
+                    </button>
+                </div>
+
+                <!-- Buscador y Filtros estilo Admin -->
+                <div
+                    class="bg-white p-3 sm:p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="ph ph-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-lg"></i>
+                        <input type="text" id="crm-search-input" oninput="filterCrmTable(this.value)"
+                            placeholder="Buscar por DNI, nombres o plan..."
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-10 pr-4 py-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                        <button onclick="filterCrmStatus('todos', this)"
+                            class="crm-status-filter px-3.5 py-1.5 bg-panda-blue text-white rounded-full text-xs font-semibold whitespace-nowrap shadow-sm">Todos</button>
+                        <button onclick="filterCrmStatus('Activo', this)"
+                            class="crm-status-filter px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50">Activos</button>
+                        <button onclick="filterCrmStatus('Vencido', this)"
+                            class="crm-status-filter px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50">Vencidos</button>
+                    </div>
+                </div>
+
+                <!-- Tabla de Socios con Estilo Idéntico a Planes en panel_de_administrador -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse min-w-[650px]">
+                            <thead>
+                                <tr
+                                    class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                                    <th class="p-4 font-semibold">Socio / DNI</th>
+                                    <th class="p-4 font-semibold">Plan Actual</th>
+                                    <th class="p-4 font-semibold">Fecha Vencimiento</th>
+                                    <th class="p-4 font-semibold">Estado</th>
+                                    <th class="p-4 font-semibold text-right">Acciones de Mostrador</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crm-table-body" class="text-sm divide-y divide-gray-100">
+
+                                <!-- Fila 1: Carlos Mendoza -->
+                                <tr class="hover:bg-gray-50 transition-colors crm-row" data-nombre="Carlos Mendoza"
+                                    data-dni="71234567" data-plan="Plan Pro Panda" data-estado="Activo">
+                                    <td class="p-4">
+                                        <div class="flex items-center">
+                                            <div
+                                                class="w-10 h-10 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-sm border border-blue-100 flex-shrink-0">
+                                                CM</div>
+                                            <div class="ml-3">
+                                                <p class="font-bold text-gray-900">Carlos Mendoza</p>
+                                                <p class="text-xs text-gray-500">DNI: 71234567 • 981 234 567</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4 font-medium text-gray-900">
+                                        <span
+                                            class="px-2 py-0.5 bg-blue-100 text-panda-blue rounded text-[10px] font-bold uppercase tracking-wider">Plan
+                                            Pro Panda</span>
+                                    </td>
+                                    <td class="p-4 text-gray-600">15 Nov 2026</td>
+                                    <td class="p-4">
+                                        <span
+                                            class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Activo</span>
+                                    </td>
+                                    <td class="p-4 text-right space-x-1">
+                                        <button
+                                            onclick="openCobroSocioPOS('Carlos Mendoza', 'Plan Pro Panda (1 Mes)', 149.00)"
+                                            class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                                            title="Cobro en POS">
+                                            Cobrar POS
+                                        </button>
+                                        <button
+                                            onclick="showToast('Socio Congelado', 'Se aplicó congelamiento temporal a Carlos Mendoza.')"
+                                            class="p-1.5 text-gray-400 hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-colors"
+                                            title="Congelar días">
+                                            <i class="ph ph-snowflake text-lg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Fila 2: Ana Lucía Ríos -->
+                                <tr class="hover:bg-gray-50 transition-colors crm-row" data-nombre="Ana Lucía Ríos"
+                                    data-dni="74581290" data-plan="Membresía Activa" data-estado="Activo">
+                                    <td class="p-4">
+                                        <div class="flex items-center">
+                                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop"
+                                                class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-gray-200">
+                                            <div class="ml-3">
+                                                <p class="font-bold text-gray-900">Ana Lucía Ríos</p>
+                                                <p class="text-xs text-gray-500">DNI: 74581290 • 987 654 321</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4 font-medium text-gray-900">
+                                        <span
+                                            class="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-bold uppercase tracking-wider">Membresía
+                                            Activa</span>
+                                    </td>
+                                    <td class="p-4 text-gray-600">30 Nov 2026</td>
+                                    <td class="p-4">
+                                        <span
+                                            class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Activo</span>
+                                    </td>
+                                    <td class="p-4 text-right space-x-1">
+                                        <button
+                                            onclick="openCobroSocioPOS('Ana Lucía Ríos', 'Membresía Activa (1 Mes)', 99.00)"
+                                            class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                                            title="Cobro en POS">
+                                            Cobrar POS
+                                        </button>
+                                        <button
+                                            onclick="showToast('Socio Congelado', 'Se aplicó congelamiento temporal a Ana Lucía Ríos.')"
+                                            class="p-1.5 text-gray-400 hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-colors"
+                                            title="Congelar días">
+                                            <i class="ph ph-snowflake text-lg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Fila 3: Laura Medina (Vencida) -->
+                                <tr class="hover:bg-gray-50 transition-colors bg-red-50/40 crm-row"
+                                    data-nombre="Laura Medina" data-dni="45678912" data-plan="Membresía Activa"
+                                    data-estado="Vencido">
+                                    <td class="p-4">
+                                        <div class="flex items-center">
+                                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop"
+                                                class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-red-200">
+                                            <div class="ml-3">
+                                                <p class="font-bold text-gray-900">Laura Medina</p>
+                                                <p class="text-xs text-gray-500">DNI: 45678912 • 999 888 777</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4 font-medium text-gray-900">
+                                        <span
+                                            class="px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-bold uppercase tracking-wider">Membresía
+                                            Activa</span>
+                                    </td>
+                                    <td class="p-4 text-panda-red font-bold">Ayer (Vencida)</td>
+                                    <td class="p-4">
+                                        <span
+                                            class="px-2.5 py-1 bg-red-100 text-panda-red rounded-full text-xs font-bold">Vencido</span>
+                                    </td>
+                                    <td class="p-4 text-right space-x-1">
+                                        <button
+                                            onclick="openCobroSocioPOS('Laura Medina', 'Membresía Activa (1 Mes)', 99.00)"
+                                            class="bg-panda-blue hover:bg-panda-blueHover text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm"
+                                            title="Renovar ahora en POS">
+                                            Renovar Plan
+                                        </button>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- =================================================== -->
+            <!-- VISTA 4: AGENDA & CLASES GRUPALES -->
+            <!-- =================================================== -->
+            <div id="view-agenda" class="rec-view space-y-6 hidden animate-fade-in max-w-4xl mx-auto">
+
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-gray-900">Horario y Asistencia a Clases</h2>
+                        <p class="text-xs sm:text-sm text-gray-500">Consulta de aforo en tiempo real e inscripción de
+                            socios desde recepción.</p>
+                    </div>
+                    <div
+                        class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-gray-200 text-xs sm:text-sm font-medium text-gray-700 shadow-sm">
+                        <i class="ph ph-calendar text-panda-blue text-base"></i>
+                        <span>Viernes, 23 Octubre</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+
+                    <!-- Clase 1: Pasada -->
+                    <div
+                        class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 opacity-70 hover:opacity-100 transition-opacity">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-md">07:00 AM
+                                - 08:00 AM</span>
+                            <span
+                                class="px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Finalizada</span>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-base sm:text-lg">Entrenamiento Funcional</h3>
+                        <p class="text-xs text-gray-500 mt-1 flex items-center gap-3">
+                            <span><i class="ph ph-user mr-1 text-gray-400"></i> Coach Valeria Torres</span>
+                            <span><i class="ph ph-users mr-1 text-gray-400"></i> 12/15 Asistentes Marcados</span>
+                        </p>
+                    </div>
+
+                    <!-- Clase 2: En Vivo / Próxima -->
+                    <div
+                        class="bg-white rounded-xl border-2 border-panda-blue p-4 sm:p-5 shadow-md shadow-panda-blue/10 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1.5 h-full bg-panda-blue"></div>
+                        <div class="flex justify-between items-center mb-2 pl-2">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="text-xs font-bold text-panda-blue bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">18:00
+                                    PM - 19:00 PM</span>
+                                <span
+                                    class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> En Curso
+                                </span>
+                            </div>
+                            <span class="text-xs font-semibold text-panda-blue">Sala Principal</span>
+                        </div>
+                        <div class="pl-2">
+                            <h3 class="font-bold text-gray-900 text-lg sm:text-xl">CrossFit WOD de Potencia</h3>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-1 mb-4 flex items-center gap-3">
+                                <span><i class="ph ph-user mr-1 text-panda-blue font-bold"></i> Coach Luis Gómez</span>
+                                <span><i class="ph ph-users mr-1 text-panda-blue font-bold"></i> <strong>18/20
+                                        Inscritos</strong> (90% aforo)</span>
+                            </p>
+                            <div class="flex gap-2">
+                                <button onclick="openInscribirClaseModal('CrossFit WOD', '18:00 PM')"
+                                    class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-blue/20">
+                                    Inscribir Socio (2 Cupos)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clase 3: Zumba Masterclass -->
+                    <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-0.5 rounded-md">20:00 PM
+                                - 21:00 PM</span>
+                            <span
+                                class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs font-semibold">Últimos
+                                Cupos</span>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-base sm:text-lg">Zumba Masterclass</h3>
+                        <p class="text-xs text-gray-500 mt-1 mb-3 flex items-center gap-3">
+                            <span><i class="ph ph-map-pin mr-1 text-gray-400"></i> Salón de Baile A</span>
+                            <span><i class="ph ph-users mr-1 text-gray-400"></i> 23/25 Inscritos</span>
+                        </p>
+                        <button onclick="openInscribirClaseModal('Zumba Masterclass', '20:00 PM')"
+                            class="bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-sm">
+                            Inscribir Socio a Zumba
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: ALTA DE NUEVO SOCIO -->
+    <!-- ======================================================= -->
+    <div id="modal-nuevo-socio"
+        class="hidden fixed inset-0 z-50 animate-fade-in bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+            class="bg-white rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh] border border-gray-100">
+
+            <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-xl font-bold flex-shrink-0">
+                        <i class="ph ph-user-plus"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-base sm:text-lg">Alta de Nuevo Socio</h3>
+                        <p class="text-xs text-gray-500">Registra los datos personales y asigna su membresía</p>
+                    </div>
+                </div>
+                <button onclick="closeNuevoSocioModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto no-scrollbar">
+                <form id="form-nuevo-socio" class="space-y-5" onsubmit="handleNuevoSocioSubmit(event)">
+
+                    <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+                        <!-- Foto / Cámara Web -->
+                        <div class="w-full sm:w-1/3 flex flex-col items-center gap-2">
+                            <div class="w-28 h-28 rounded-full bg-gray-50 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 relative overflow-hidden group hover:border-panda-blue transition-colors cursor-pointer"
+                                onclick="showToast('Cámara Web', 'Simulando captura de foto de socio...')">
+                                <i class="ph ph-camera text-3xl mb-1 text-gray-400 group-hover:text-panda-blue"></i>
+                                <span
+                                    class="text-[10px] font-bold uppercase tracking-wider text-gray-500 group-hover:text-panda-blue">Tomar
+                                    Foto</span>
+                            </div>
+                            <p class="text-[11px] text-gray-400 text-center">Foto para verificación en torniquete</p>
+                        </div>
+
+                        <div class="w-full sm:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Nombres y Apellidos
+                                    *</label>
+                                <input type="text" id="socio-nombre" required placeholder="Ej: Diego Salazar Rivera"
+                                    class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">DNI / Documento *</label>
+                                <input type="text" id="socio-dni" required placeholder="8 dígitos"
+                                    class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Teléfono *</label>
+                                <input type="tel" id="socio-telefono" required placeholder="987 654 321"
+                                    class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Correo Electrónico</label>
+                                <input type="email" id="socio-email" placeholder="diego.salazar@correo.com"
+                                    class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selección de Plan Inicial -->
+                    <div class="border-t border-gray-100 pt-4">
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2.5">Plan o
+                            Membresía Inicial</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label
+                                class="border-2 border-panda-blue bg-blue-50/50 p-3 rounded-xl flex items-center cursor-pointer transition-all">
+                                <input type="radio" name="plan-inicial" value="Plan Pro Panda" checked
+                                    class="text-panda-blue focus:ring-panda-blue mr-3">
+                                <div>
+                                    <p class="text-sm font-bold text-gray-900">Plan Pro Panda</p>
+                                    <p class="text-xs text-gray-500">S/ 149.00 / mes • Acceso Total</p>
+                                </div>
+                            </label>
+
+                            <label
+                                class="border border-gray-200 p-3 rounded-xl flex items-center cursor-pointer hover:bg-gray-50 transition-all">
+                                <input type="radio" name="plan-inicial" value="Membresía Activa"
+                                    class="text-panda-blue focus:ring-panda-blue mr-3">
+                                <div>
+                                    <p class="text-sm font-bold text-gray-900">Membresía Activa</p>
+                                    <p class="text-xs text-gray-500">S/ 99.00 / mes • Sala Musculación</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
+                        <button type="button" onclick="closeNuevoSocioModal()"
+                            class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                            class="bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-blue/20">
+                            Registrar y Pasar a Caja
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: CIERRE DE TURNO DE CAJA -->
+    <!-- ======================================================= -->
+    <div id="modal-cierre-caja"
+        class="hidden fixed inset-0 z-50 animate-fade-in bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-gray-100">
+            <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-xl font-bold flex-shrink-0">
+                        <i class="ph ph-wallet"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-base">Cierre de Turno de Caja</h3>
+                        <p class="text-xs text-gray-500">Arqueo de mostrador • Turno Mañana</p>
+                    </div>
+                </div>
+                <button onclick="closeCierreCajaModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Fondo Inicial de Caja:</span>
+                        <span class="font-bold text-gray-900">S/ 150.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Cobrado en Efectivo:</span>
+                        <span class="font-bold text-green-600">+ S/ 285.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Cobrado con Tarjeta / Digital:</span>
+                        <span class="font-bold text-blue-600">+ S/ 200.00</span>
+                    </div>
+                    <div class="pt-2 border-t border-gray-200 flex justify-between text-sm">
+                        <span class="font-bold text-gray-900">Total en Efectivo a Entregar:</span>
+                        <span class="font-black text-panda-blue">S/ 435.00</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Observaciones o Descuadres</label>
+                    <textarea rows="2" placeholder="Sin novedades en el turno de caja..."
+                        class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-xs rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeCierreCajaModal()"
+                        class="px-4 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100">
+                        Cancelar
+                    </button>
+                    <button type="button" onclick="confirmarCierreCaja()"
+                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-md shadow-panda-blue/20">
+                        Confirmar y Cerrar Turno
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: INSCRIBIR SOCIO A CLASE GRUPAL -->
+    <!-- ======================================================= -->
+    <div id="modal-inscribir-clase"
+        class="hidden fixed inset-0 z-50 animate-fade-in bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-gray-100">
+            <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-blue-50 text-panda-blue flex items-center justify-center text-xl font-bold flex-shrink-0">
+                        <i class="ph ph-calendar-plus"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-base" id="modal-clase-titulo">Inscribir Socio</h3>
+                        <p class="text-xs text-gray-500" id="modal-clase-subtitulo">Clase grupal</p>
+                    </div>
+                </div>
+                <button onclick="closeInscribirClaseModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleInscribirClaseSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Seleccionar Socio *</label>
+                    <select id="select-socio-clase"
+                        class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                        <option value="Carlos Mendoza">Carlos Mendoza (Plan Pro Panda - Habilitado)</option>
+                        <option value="Ana Lucía Ríos">Ana Lucía Ríos (Membresía Activa - Habilitada)</option>
+                        <option value="Valeria Torres">Valeria Torres (Plan Estudiante)</option>
+                    </select>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeInscribirClaseModal()"
+                        class="px-4 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-md shadow-panda-blue/20">
+                        Confirmar Reserva
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- TOAST DE NOTIFICACIÓN FLOTANTE (Idéntico a panel_de_administrador) -->
+    <!-- ======================================================= -->
+    <div id="toast-notification"
+        class="fixed bottom-6 right-6 z-50 flex items-center px-4 py-3 bg-gray-900 text-white rounded-xl shadow-2xl space-x-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none border border-gray-800">
+        <div id="toast-icon" class="p-1.5 rounded-lg bg-green-500/20 text-green-400 flex-shrink-0">
+            <i class="ph ph-check-circle text-xl"></i>
+        </div>
+        <div>
+            <p id="toast-title" class="text-sm font-bold text-white">¡Éxito!</p>
+            <p id="toast-message" class="text-xs text-gray-300">Operación realizada con éxito.</p>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- LÓGICA JAVASCRIPT DEL PANEL DE RECEPCIÓN -->
+    <!-- ======================================================= -->
+    <script>
+        // --- 1. Control del Sidebar Responsivo (Drawer Móvil) ---
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+
+        function toggleSidebar(open) {
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+                setTimeout(() => {
+                    backdrop.classList.remove('opacity-0');
+                    backdrop.classList.add('opacity-100');
+                }, 10);
+                document.body.classList.add('overflow-hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.remove('opacity-100');
+                backdrop.classList.add('opacity-0');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 300);
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        // --- 2. Reloj y Fecha en Tiempo Real ---
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+
+            const clockEl = document.getElementById('clock');
+            if (clockEl) {
+                clockEl.textContent = hours + ':' + minutes + ':' + seconds + ' ' + ampm;
+            }
+
+            // Fecha en español
+            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            const dateStr = now.toLocaleDateString('es-ES', options);
+            const dateEl = document.getElementById('current-date');
+            if (dateEl) {
+                // Capitalizar primera letra
+                dateEl.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+            }
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- 3. Navegación Principal entre Vistas ---
+        const viewTitles = {
+            'accesos': 'Control de Accesos',
+            'pos': 'Punto de Venta (POS)',
+            'crm': 'Gestión de Socios',
+            'agenda': 'Agenda & Clases'
+        };
+
+        function switchView(viewId, btnElement) {
+            // Ocultar todas las vistas
+            document.querySelectorAll('.rec-view').forEach(view => {
+                view.classList.add('hidden');
+                view.classList.remove('block');
+            });
+
+            // Mostrar vista seleccionada
+            const targetView = document.getElementById('view-' + viewId);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+                targetView.classList.add('block');
+            }
+
+            // Actualizar título superior
+            if (viewTitles[viewId]) {
+                document.getElementById('page-title').textContent = viewTitles[viewId];
+            }
+
+            // Actualizar estilos de navegación sidebar
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'text-panda-blue', 'font-semibold');
+                btn.classList.add('text-gray-600', 'font-medium');
+                const icon = btn.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('text-panda-blue');
+                    icon.classList.add('text-gray-400');
+                }
+            });
+
+            if (btnElement) {
+                btnElement.classList.remove('text-gray-600', 'font-medium');
+                btnElement.classList.add('bg-blue-50', 'text-panda-blue', 'font-semibold');
+                const activeIcon = btnElement.querySelector('i');
+                if (activeIcon) {
+                    activeIcon.classList.remove('text-gray-400');
+                    activeIcon.classList.add('text-panda-blue');
+                }
+            }
+
+            // Cerrar sidebar en pantallas pequeñas tras navegar
+            toggleSidebar(false);
+        }
+
+        // --- 4. Simulación de Torniquete / Lector de Accesos ---
+        let dailyScansCount = 142;
+
+        function simulateScan(type) {
+            const waiting = document.getElementById('monitor-waiting');
+            const active = document.getElementById('monitor-active');
+            const card = document.getElementById('live-monitor-card');
+
+            const img = document.getElementById('monitor-img');
+            const iconBg = document.getElementById('monitor-icon-bg');
+            const icon = document.getElementById('monitor-icon');
+            const name = document.getElementById('monitor-name');
+            const plan = document.getElementById('monitor-plan');
+            const alertBox = document.getElementById('monitor-alert');
+            const actionBtn = document.getElementById('monitor-action-btn');
+
+            // Reset de clases previas
+            card.className = "flex-1 bg-white rounded-2xl border-2 shadow-sm flex flex-col items-center justify-center p-6 sm:p-10 text-center transition-all duration-300 min-h-[440px]";
+
+            if (type === 'success') {
+                img.src = "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400&auto=format&fit=crop";
+                img.style.borderColor = "#22c55e";
+                iconBg.className = "absolute bottom-0 right-0 w-10 h-10 rounded-full bg-green-500 border-2 border-white flex items-center justify-center text-white text-xl shadow-sm";
+                icon.className = "ph-bold ph-check";
+                name.textContent = "Miguel Rojas Salazar";
+                plan.textContent = "Plan Pro Panda • Vigente hasta 15 Nov 2026";
+
+                alertBox.textContent = "ACCESO PERMITIDO - BIENVENIDO";
+                alertBox.className = "w-full py-3.5 px-4 rounded-xl font-bold text-base sm:text-lg uppercase tracking-wider bg-green-100 text-green-700 border border-green-200 shadow-sm";
+
+                card.classList.add('alert-green');
+                actionBtn.classList.add('hidden');
+
+                // Incrementar KPI
+                dailyScansCount++;
+                document.getElementById('kpi-ingresos').textContent = dailyScansCount;
+
+                // Agregar al historial visual
+                addHistoryItem("Miguel Rojas", img.src, true, "Plan Pro");
+                showToast('Pase Permitido', 'Torniquete 1 desbloqueado para Miguel Rojas.');
+
+            } else {
+                img.src = "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop";
+                img.style.borderColor = "#ef4444";
+                iconBg.className = "absolute bottom-0 right-0 w-10 h-10 rounded-full bg-panda-red border-2 border-white flex items-center justify-center text-white text-xl shadow-sm";
+                icon.className = "ph-bold ph-x";
+                name.textContent = "Laura Medina Prado";
+                plan.textContent = "Membresía Activa • Vencida Ayer";
+
+                alertBox.textContent = "ACCESO DENEGADO - MEMBRESÍA VENCIDA";
+                alertBox.className = "w-full py-3.5 px-4 rounded-xl font-bold text-base sm:text-lg uppercase tracking-wider bg-red-100 text-panda-red border border-red-200 shadow-sm";
+
+                card.classList.add('alert-red');
+                actionBtn.classList.remove('hidden');
+
+                addHistoryItem("Laura Medina", img.src, false, "Plan Vencido");
+                showToast('Acceso Denegado', 'Socio con membresía vencida. Derivado a mostrador.');
+            }
+
+            waiting.classList.add('hidden');
+            active.classList.remove('hidden');
+
+            // Volver automáticamente a estado de espera tras 6 segundos si fue exitoso
+            if (type === 'success') {
+                setTimeout(() => {
+                    resetMonitorToWaiting();
+                }, 6000);
+            }
+        }
+
+        function resetMonitorToWaiting() {
+            const waiting = document.getElementById('monitor-waiting');
+            const active = document.getElementById('monitor-active');
+            const card = document.getElementById('live-monitor-card');
+
+            if (waiting && active && card) {
+                active.classList.add('hidden');
+                waiting.classList.remove('hidden');
+                card.className = "flex-1 bg-white rounded-2xl border-2 border-gray-200 shadow-sm flex flex-col items-center justify-center p-6 sm:p-10 text-center transition-all duration-300 min-h-[440px]";
+            }
+        }
+
+        function addHistoryItem(name, imgSrc, success, planText) {
+            const historyContainer = document.getElementById('scan-history');
+            const iconHtml = success
+                ? '<span class="p-1 rounded-lg bg-green-100 text-green-700 flex-shrink-0"><i class="ph-bold ph-check text-base"></i></span>'
+                : '<span class="p-1 rounded-lg bg-red-100 text-panda-red flex-shrink-0"><i class="ph-bold ph-x text-base"></i></span>';
+
+            const newItem = document.createElement('div');
+            newItem.className = `flex items-center p-3 rounded-xl border transition-colors ${success ? 'bg-gray-50 border-gray-100 hover:border-gray-200' : 'bg-red-50/50 border-red-100 hover:border-red-200'} animate-fade-in`;
+            newItem.innerHTML = `
+                <img src="${imgSrc}" class="w-10 h-10 rounded-full object-cover flex-shrink-0 border ${success ? 'border-gray-200' : 'border-red-200'}">
+                <div class="ml-3 flex-1 min-w-0">
+                    <p class="text-sm font-bold text-gray-900 truncate">${name}</p>
+                    <p class="text-xs ${success ? 'text-gray-500' : 'text-panda-red font-semibold'} truncate">${planText} • Ahora mismo</p>
+                </div>
+                ${iconHtml}
+            `;
+            historyContainer.prepend(newItem);
+        }
+
+        function manualGatePulse() {
+            showToast('Pulso de Apertura Enviado', 'Torniquete liberado manualmente por 5 segundos.');
+        }
+
+        function goToPosToRenew() {
+            const navPosBtn = document.querySelectorAll('.nav-btn')[1];
+            switchView('pos', navPosBtn);
+            // Pre-cargar a Laura Medina en el carrito
+            setClientInPOS('Laura Medina');
+            addToCart('Membresía Activa (1 Mes)', 99.00, 'membresia');
+            showToast('Socio en Mostrador', 'Se preparó la renovación para Laura Medina en el POS.');
+        }
+
+        // --- 5. Lógica del Punto de Venta (POS) ---
+        let cart = [];
+        let selectedClient = "Cliente General / Mostrador";
+        let currentPaymentMethod = "efectivo";
+
+        function addToCart(name, price, category) {
+            // Verificar si ya existe en el carrito para incrementar cantidad
+            const existingIndex = cart.findIndex(item => item.name === name);
+            if (existingIndex > -1) {
+                cart[existingIndex].quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1, category });
+            }
+            renderCart();
+            showToast('Producto Añadido', `"${name}" agregado al ticket.`);
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const msg = document.getElementById('empty-cart-msg');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const igvEl = document.getElementById('cart-igv');
+            const totalEl = document.getElementById('cart-total');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-gray-400 py-8 text-xs italic" id="empty-cart-msg">
+                        <i class="ph ph-shopping-bag text-3xl mb-1 text-gray-300 block"></i>
+                        El ticket está vacío. Haz clic en un producto o plan para agregar.
+                    </div>
+                `;
+                subtotalEl.textContent = 'S/ 0.00';
+                igvEl.textContent = 'S/ 0.00';
+                totalEl.textContent = 'S/ 0.00';
+                return;
+            }
+
+            container.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center py-2.5 border-b border-gray-100 animate-fade-in";
+                div.innerHTML = `
+                    <div class="flex-1 min-w-0 pr-2">
+                        <p class="text-xs sm:text-sm font-bold text-gray-900 truncate">${item.name}</p>
+                        <p class="text-[11px] text-gray-500">S/ ${item.price.toFixed(2)} c/u</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <div class="flex items-center border border-gray-200 rounded-lg bg-gray-50">
+                            <button onclick="changeItemQty(${index}, -1)" class="w-6 h-6 flex items-center justify-center text-xs font-bold text-gray-600 hover:bg-gray-200 rounded-l-lg">-</button>
+                            <span class="w-6 text-center text-xs font-bold text-gray-900">${item.quantity}</span>
+                            <button onclick="changeItemQty(${index}, 1)" class="w-6 h-6 flex items-center justify-center text-xs font-bold text-gray-600 hover:bg-gray-200 rounded-r-lg">+</button>
+                        </div>
+                        <p class="font-bold text-xs sm:text-sm text-gray-900 w-16 text-right">S/ ${itemTotal.toFixed(2)}</p>
+                        <button onclick="removeFromCart(${index})" class="text-gray-400 hover:text-panda-red transition-colors ml-1" title="Eliminar ítem">
+                            <i class="ph ph-trash text-base"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            const subtotal = total / 1.18;
+            const igv = total - subtotal;
+
+            subtotalEl.textContent = `S/ ${subtotal.toFixed(2)}`;
+            igvEl.textContent = `S/ ${igv.toFixed(2)}`;
+            totalEl.textContent = `S/ ${total.toFixed(2)}`;
+        }
+
+        function changeItemQty(index, delta) {
+            if (cart[index]) {
+                cart[index].quantity += delta;
+                if (cart[index].quantity <= 0) {
+                    cart.splice(index, 1);
+                }
+                renderCart();
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function clearCart() {
+            if (cart.length > 0) {
+                cart = [];
+                renderCart();
+                showToast('Ticket Vaciado', 'Se eliminaron todos los ítems de la venta actual.');
+            }
+        }
+
+        function setPaymentMethod(method, btn) {
+            currentPaymentMethod = method;
+            document.querySelectorAll('.pay-method-btn').forEach(b => {
+                b.className = 'pay-method-btn py-2 border border-gray-200 text-gray-600 rounded-xl font-semibold text-xs flex flex-col items-center justify-center gap-1 hover:bg-gray-100 transition-all';
+            });
+            btn.className = 'pay-method-btn active py-2 border-2 border-panda-blue bg-blue-50 text-panda-blue rounded-xl font-bold text-xs flex flex-col items-center justify-center gap-1 transition-all';
+        }
+
+        function processPayment() {
+            if (cart.length === 0) {
+                showToast('Ticket Vacío', 'Agrega al menos un producto o plan antes de cobrar.');
+                return;
+            }
+
+            const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            const ticketId = Math.floor(1000 + Math.random() * 9000);
+
+            showToast('¡Cobro Exitoso!', `Ticket #${ticketId} por S/ ${total.toFixed(2)} pagado con ${currentPaymentMethod}. Recibo impreso.`);
+
+            // Limpiar carrito tras cobro
+            cart = [];
+            selectedClient = "Cliente General / Mostrador";
+            document.getElementById('pos-socio-label').textContent = selectedClient;
+            renderCart();
+            document.getElementById('ticket-number').textContent = `Ticket #REC-${ticketId + 1}`;
+        }
+
+        function filterPosCategory(category, btn) {
+            document.querySelectorAll('.pos-cat-btn').forEach(b => {
+                b.className = 'pos-cat-btn px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50 transition-colors';
+            });
+            btn.className = 'pos-cat-btn px-3.5 py-1.5 bg-panda-blue text-white rounded-full text-xs font-semibold whitespace-nowrap transition-colors shadow-sm';
+
+            const cards = document.querySelectorAll('.pos-card');
+            cards.forEach(card => {
+                const cardCat = card.dataset.cat || '';
+                if (category === 'todos' || cardCat === category) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex');
+                } else {
+                    card.classList.remove('flex');
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        function filterPosProducts(query) {
+            const q = query.toLowerCase().trim();
+            const clearBtn = document.getElementById('btn-clear-pos-search');
+            if (q.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const cards = document.querySelectorAll('.pos-card');
+            cards.forEach(card => {
+                const nombre = (card.dataset.nombre || '').toLowerCase();
+                if (!q || nombre.includes(q)) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex');
+                } else {
+                    card.classList.remove('flex');
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        function clearPosSearch() {
+            const input = document.getElementById('pos-search-input');
+            if (input) input.value = '';
+            document.getElementById('btn-clear-pos-search')?.classList.add('hidden');
+            filterPosProducts('');
+        }
+
+        function simulateBarcodeScan() {
+            showToast('Lector de Barras', 'Escaneado: SKU-SUP-WH-001 (Proteína Whey)');
+            addToCart('Proteína Whey 2kg (NutriCorp)', 180.00, 'suplemento');
+        }
+
+        function openCobroSocioPOS(socioNombre, planNombre, precio) {
+            const navPosBtn = document.querySelectorAll('.nav-btn')[1];
+            switchView('pos', navPosBtn);
+            setClientInPOS(socioNombre);
+            addToCart(planNombre, precio, 'membresia');
+            showToast('Cobro Preparado', `Cargando cobro de "${planNombre}" para ${socioNombre}.`);
+        }
+
+        function setClientInPOS(name) {
+            selectedClient = name;
+            const label = document.getElementById('pos-socio-label');
+            if (label) label.textContent = name;
+        }
+
+        function openSelectSocioModal() {
+            const nuevoNombre = prompt("Ingresa el nombre o DNI del socio para este ticket:", "Carlos Mendoza");
+            if (nuevoNombre) {
+                setClientInPOS(nuevoNombre);
+                showToast('Socio Asignado', `Venta vinculada a: ${nuevoNombre}`);
+            }
+        }
+
+        // --- 6. CRM de Socios y Filtros ---
+        function filterCrmTable(query) {
+            const q = query.toLowerCase().trim();
+            const rows = document.querySelectorAll('.crm-row');
+            rows.forEach(row => {
+                const nombre = (row.dataset.nombre || '').toLowerCase();
+                const dni = (row.dataset.dni || '').toLowerCase();
+                const plan = (row.dataset.plan || '').toLowerCase();
+                if (!q || nombre.includes(q) || dni.includes(q) || plan.includes(q)) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        function filterCrmStatus(status, btn) {
+            document.querySelectorAll('.crm-status-filter').forEach(b => {
+                b.className = 'crm-status-filter px-3.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-semibold whitespace-nowrap hover:bg-gray-50';
+            });
+            btn.className = 'crm-status-filter px-3.5 py-1.5 bg-panda-blue text-white rounded-full text-xs font-semibold whitespace-nowrap shadow-sm';
+
+            const rows = document.querySelectorAll('.crm-row');
+            rows.forEach(row => {
+                const rowStatus = row.dataset.estado || '';
+                if (status === 'todos' || rowStatus === status) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- 7. Modales de Nuevo Socio y Cierre de Caja ---
+        function openNuevoSocioModal() {
+            document.getElementById('modal-nuevo-socio').classList.remove('hidden');
+        }
+
+        function closeNuevoSocioModal() {
+            document.getElementById('modal-nuevo-socio').classList.add('hidden');
+            document.getElementById('form-nuevo-socio')?.reset();
+        }
+
+        function handleNuevoSocioSubmit(event) {
+            event.preventDefault();
+            const nombre = document.getElementById('socio-nombre').value.trim();
+            const dni = document.getElementById('socio-dni').value.trim();
+            const telefono = document.getElementById('socio-telefono').value.trim();
+            const planRadio = document.querySelector('input[name="plan-inicial"]:checked');
+            const plan = planRadio ? planRadio.value : 'Plan Pro Panda';
+            const precio = plan === 'Plan Pro Panda' ? 149.00 : 99.00;
+
+            if (nombre && dni) {
+                // Agregar fila a la tabla CRM
+                const tbody = document.getElementById('crm-table-body');
+                const inits = nombre.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50 transition-colors crm-row bg-blue-50/40 animate-fade-in';
+                tr.dataset.nombre = nombre;
+                tr.dataset.dni = dni;
+                tr.dataset.plan = plan;
+                tr.dataset.estado = 'Activo';
+                tr.innerHTML = `
+                    <td class="p-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-sm border border-blue-100 flex-shrink-0">${inits}</div>
+                            <div class="ml-3">
+                                <p class="font-bold text-gray-900">${nombre}</p>
+                                <p class="text-xs text-gray-500">DNI: ${dni} • ${telefono}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4 font-medium text-gray-900">
+                        <span class="px-2 py-0.5 ${plan === 'Plan Pro Panda' ? 'bg-blue-100 text-panda-blue' : 'bg-purple-100 text-purple-700'} rounded text-[10px] font-bold uppercase tracking-wider">${plan}</span>
+                    </td>
+                    <td class="p-4 text-gray-600">30 Días (Nuevo)</td>
+                    <td class="p-4">
+                        <span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Activo</span>
+                    </td>
+                    <td class="p-4 text-right space-x-1">
+                        <button onclick="openCobroSocioPOS('${nombre}', '${plan} (1 Mes)', ${precio})" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors" title="Cobro en POS">
+                            Cobrar POS
+                        </button>
+                    </td>
+                `;
+                tbody.insertBefore(tr, tbody.firstChild);
+
+                closeNuevoSocioModal();
+                showToast('¡Socio Registrado!', `"${nombre}" fue dado de alta con ${plan}.`);
+
+                // Redirigir al POS para cobrar
+                setTimeout(() => {
+                    openCobroSocioPOS(nombre, `${plan} (1 Mes)`, precio);
+                }, 600);
+            }
+        }
+
+        function openCierreCajaModal() {
+            document.getElementById('modal-cierre-caja').classList.remove('hidden');
+        }
+
+        function closeCierreCajaModal() {
+            document.getElementById('modal-cierre-caja').classList.add('hidden');
+        }
+
+        function confirmarCierreCaja() {
+            closeCierreCajaModal();
+            showToast('Turno Cerrado', 'Se generó el reporte Z y el arqueo de caja con éxito.');
+        }
+
+        function openInscribirClaseModal(claseNombre, horario) {
+            document.getElementById('modal-clase-titulo').textContent = `Inscribir a: ${claseNombre}`;
+            document.getElementById('modal-clase-subtitulo').textContent = `Horario: ${horario} • Recepción`;
+            document.getElementById('modal-inscribir-clase').classList.remove('hidden');
+        }
+
+        function closeInscribirClaseModal() {
+            document.getElementById('modal-inscribir-clase').classList.add('hidden');
+        }
+
+        function handleInscribirClaseSubmit(event) {
+            event.preventDefault();
+            const socio = document.getElementById('select-socio-clase').value;
+            closeInscribirClaseModal();
+            showToast('Socio Inscrito', `Se confirmó el cupo para ${socio}.`);
+        }
+
+        // --- 8. Sistema de Toast Flotante Idéntico a panel_de_administrador ---
+        function showToast(title, message) {
+            const toast = document.getElementById('toast-notification');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMessage = document.getElementById('toast-message');
+            if (toast && toastTitle && toastMessage) {
+                toastTitle.textContent = title;
+                toastMessage.textContent = message;
+                toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+                toast.classList.add('translate-y-0', 'opacity-100');
+
+                setTimeout(() => {
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                    toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                }, 3500);
+            }
+        }
+    </script>
+</body>
+
+</html>
