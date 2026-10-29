@@ -5,10 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recepción & Mostrador | Panda Fitness Gym</title>
+    <link rel="icon" type="image/png" href="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -41,6 +43,253 @@
         body {
             background-color: #F3F4F6;
             color: #111827;
+        }
+
+        /* Transiciones suaves entre Modo Claro y Oscuro */
+        body,
+        aside,
+        header,
+        main,
+        nav,
+        .rec-view div,
+        input,
+        select,
+        textarea,
+        button {
+            transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+        }
+
+        /* ========================================= */
+        /* REGLAS DE MODO OSCURO (DARK MODE TEMA)   */
+        /* ========================================= */
+        html.dark body {
+            background-color: #0F0F10 !important;
+            color: #F3F4F6 !important;
+        }
+
+        html.dark main,
+        html.dark .bg-gray-50,
+        html.dark .bg-gray-100 {
+            background-color: #121214 !important;
+        }
+
+        html.dark aside {
+            background-color: #18181B !important;
+            border-color: #27272A !important;
+        }
+
+        html.dark aside .border-b,
+        html.dark aside .border-t,
+        html.dark aside .border-gray-100,
+        html.dark aside .border-gray-200 {
+            border-color: #27272A !important;
+        }
+
+        html.dark aside .text-gray-900,
+        html.dark aside .text-panda-textMain {
+            color: #FFFFFF !important;
+        }
+
+        html.dark aside .bg-white {
+            background-color: #18181B !important;
+        }
+
+        html.dark aside .nav-btn {
+            color: #A1A1AA !important;
+        }
+
+        html.dark aside .nav-btn:hover {
+            background-color: #222226 !important;
+            color: #FFFFFF !important;
+        }
+
+        html.dark aside .nav-btn.bg-blue-50 {
+            background-color: rgba(31, 91, 155, 0.22) !important;
+            color: #60A5FA !important;
+        }
+
+        html.dark header {
+            background-color: #18181B !important;
+            border-color: #27272A !important;
+        }
+
+        html.dark header .text-gray-900,
+        html.dark header .text-panda-textMain {
+            color: #FFFFFF !important;
+        }
+
+        html.dark header .bg-gray-100,
+        html.dark header .bg-gray-200 {
+            background-color: #27272A !important;
+            color: #D4D4D8 !important;
+        }
+
+        html.dark header .hover\:bg-gray-100:hover,
+        html.dark header .hover\:bg-gray-200:hover {
+            background-color: #333338 !important;
+        }
+
+        /* Tarjetas y Contenedores */
+        html.dark .bg-white {
+            background-color: #1A1A1E !important;
+            border-color: #2C2C30 !important;
+            color: #F3F4F6 !important;
+        }
+
+        html.dark .text-gray-900 {
+            color: #FFFFFF !important;
+        }
+
+        html.dark .text-gray-800 {
+            color: #F4F4F5 !important;
+        }
+
+        html.dark .text-gray-700 {
+            color: #E4E4E7 !important;
+        }
+
+        html.dark .text-gray-600,
+        html.dark .text-gray-500 {
+            color: #A1A1AA !important;
+        }
+
+        html.dark .text-gray-400 {
+            color: #71717A !important;
+        }
+
+        html.dark .border-gray-100,
+        html.dark .border-gray-200 {
+            border-color: #2C2C30 !important;
+        }
+
+        html.dark .border-gray-300 {
+            border-color: #3F3F46 !important;
+        }
+
+        /* Modales */
+        html.dark [id^="modal-"] .bg-white {
+            background-color: #18181B !important;
+            border-color: #2C2C30 !important;
+            color: #F3F4F6 !important;
+        }
+
+        html.dark [id^="modal-"] .border-b,
+        html.dark [id^="modal-"] .border-t,
+        html.dark [id^="modal-"] .bg-gray-50 {
+            background-color: #151518 !important;
+            border-color: #27272A !important;
+        }
+
+        /* Inputs, Selects, Textareas */
+        html.dark input:not([type="checkbox"]):not([type="radio"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #141416 !important;
+            border-color: #333338 !important;
+            color: #FFFFFF !important;
+        }
+
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #71717A !important;
+        }
+
+        html.dark input:focus,
+        html.dark select:focus,
+        html.dark textarea:focus {
+            border-color: #1F5B9B !important;
+        }
+
+        /* Tablas */
+        html.dark table thead th {
+            background-color: #151518 !important;
+            color: #A1A1AA !important;
+            border-color: #2C2C30 !important;
+        }
+
+        html.dark table tbody tr {
+            border-color: #26262B !important;
+        }
+
+        html.dark table tbody tr:hover {
+            background-color: #222226 !important;
+        }
+
+        /* Badges y fondos suaves */
+        html.dark .bg-gray-50 {
+            background-color: #151518 !important;
+        }
+
+        html.dark .bg-gray-100 {
+            background-color: #242428 !important;
+            color: #D4D4D8 !important;
+        }
+
+        html.dark .bg-gray-200 {
+            background-color: #2C2C32 !important;
+            color: #E4E4E7 !important;
+        }
+
+        html.dark .bg-blue-50,
+        html.dark .bg-blue-50\/40 {
+            background-color: rgba(31, 91, 155, 0.16) !important;
+            border-color: rgba(31, 91, 155, 0.35) !important;
+            color: #93C5FD !important;
+        }
+
+        html.dark .bg-red-50 {
+            background-color: rgba(193, 39, 45, 0.14) !important;
+            border-color: rgba(193, 39, 45, 0.3) !important;
+            color: #FCA5A5 !important;
+        }
+
+        html.dark .bg-green-50 {
+            background-color: rgba(34, 197, 94, 0.14) !important;
+            border-color: rgba(34, 197, 94, 0.28) !important;
+            color: #86EFAC !important;
+        }
+
+        html.dark .alert-green {
+            background-color: rgba(34, 197, 94, 0.22) !important;
+            border-color: #22c55e !important;
+        }
+
+        html.dark .alert-red {
+            background-color: rgba(239, 68, 68, 0.22) !important;
+            border-color: #ef4444 !important;
+        }
+
+        /* Panel de consulta por DNI / Reserva */
+        html.dark #panel-reserva-display {
+            background-color: #151518 !important;
+            border-color: #27272A !important;
+        }
+
+        html.dark #panel-reserva-display h4 {
+            color: #FFFFFF !important;
+        }
+
+        html.dark #panel-reserva-display p {
+            color: #A1A1AA !important;
+        }
+
+        html.dark #input-dni-search {
+            background-color: #141416 !important;
+            border-color: #333338 !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Custom scrollbar */
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #18181B;
+        }
+
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3F3F46;
+        }
+
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #52525B;
         }
 
         /* Ocultar scrollbar pero permitir scroll fluido */
@@ -146,9 +395,17 @@
 
         <!-- Logo Area -->
         <div class="h-16 sm:h-20 flex items-center justify-between px-6 border-b border-gray-100 flex-shrink-0">
-            <div class="flex items-center">
-                <span class="text-panda-red font-black text-xl tracking-tighter uppercase">Panda</span>
-                <span class="text-panda-textMain font-black text-xl tracking-tighter uppercase ml-1">Desk</span>
+            <div class="flex items-center gap-2.5">
+                <img src="imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png"
+                    onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png'"
+                    alt="Panda Fitness"
+                    class="h-10 sm:h-12 w-auto object-contain dark:hidden transition-all duration-200">
+                <img src="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+                    onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'"
+                    alt="Panda Fitness"
+                    class="h-10 sm:h-12 w-auto object-contain hidden dark:block transition-all duration-200">
+                <span
+                    class="text-panda-textMain dark:text-white font-black text-xl tracking-tighter uppercase">Recepción</span>
             </div>
             <!-- Botón cerrar para móvil -->
             <button onclick="toggleSidebar(false)"
@@ -232,12 +489,6 @@
                     <h1 id="page-title" class="text-lg sm:text-2xl font-bold text-gray-900 truncate">Control de Accesos
                     </h1>
                 </div>
-                <!-- Badge de Estado del Torniquete -->
-                <span
-                    class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                    Torniquete En Línea
-                </span>
             </div>
 
             <div class="flex items-center space-x-3 sm:space-x-5 flex-shrink-0">
@@ -249,6 +500,13 @@
 
                 <div class="h-8 w-px bg-gray-200 hidden sm:block"></div>
 
+                <!-- Botón Modo Oscuro / Claro -->
+                <button onclick="toggleTheme()"
+                    class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors flex items-center justify-center focus:outline-none"
+                    title="Cambiar Tema (Claro / Oscuro)">
+                    <i class="ph ph-sun text-xl sm:text-2xl text-amber-500" id="header-theme-icon-desktop"></i>
+                </button>
+
                 <!-- Botón de Notificaciones -->
                 <div class="relative">
                     <button onclick="showToast('Notificaciones de Recepción', 'Sin alertas críticas en el turno.')"
@@ -259,14 +517,6 @@
                             class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-panda-red rounded-full border-2 border-white"></span>
                     </button>
                 </div>
-
-                <!-- Botón de Emergencia / Apertura Manual del Torniquete -->
-                <button onclick="manualGatePulse()"
-                    class="bg-panda-red hover:bg-panda-redHover text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-red/20 active:scale-95 flex items-center">
-                    <i class="ph ph-door-open mr-1.5 text-base sm:text-lg"></i>
-                    <span class="hidden sm:inline">Apertura Manual</span>
-                    <span class="sm:hidden">Abrir</span>
-                </button>
             </div>
         </header>
 
@@ -338,6 +588,129 @@
                             </div>
                         </div>
                         <p class="text-xs text-gray-500 mt-2 font-medium">Cobrado en caja activa</p>
+                    </div>
+                </div>
+
+                <!-- =================================================== -->
+                <!-- MÓDULO DE ACCESO MANUAL: BÚSQUEDA POR DNI O NOMBRE (CONSULTAR RESERVA) -->
+                <!-- =================================================== -->
+                <div
+                    class="bg-white dark:bg-[#18181B] rounded-2xl border border-gray-200 dark:border-[#27272A] shadow-sm p-4 sm:p-5 transition-all">
+                    <!-- Layout idéntico a la imagen de referencia (Input + Panel con franja verde) -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+                        <!-- Columna Izquierda: Input y Botón Consultar Reserva -->
+                        <div class="md:col-span-5 lg:col-span-4 flex flex-col justify-between space-y-3">
+                            <div>
+                                <label for="input-dni-search"
+                                    class="block font-bold text-gray-900 dark:text-white text-sm sm:text-base mb-2">
+                                    Escanear DNI o nombre
+                                </label>
+                                <div class="relative">
+                                    <input type="text" id="input-dni-search" placeholder="DNI o nombre completo"
+                                        autocomplete="off"
+                                        class="w-full bg-white dark:bg-[#141416] border border-gray-300 dark:border-[#333338] text-gray-900 dark:text-white text-sm rounded-xl pl-3.5 pr-8 py-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all shadow-sm"
+                                        onkeydown="if(event.key === 'Enter') handleDniSearchSubmit()"
+                                        oninput="handleDniSearchInput(this.value)">
+                                    <button id="btn-clear-dni-input" onclick="clearDniSearchInput()"
+                                        class="hidden absolute right-2.5 top-2.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-0.5">
+                                        <i class="ph ph-x-circle text-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button onclick="handleDniSearchSubmit()"
+                                class="w-full bg-[#3F444E] hover:bg-[#2F333B] dark:bg-[#2D3139] dark:hover:bg-[#383D47] text-white py-2.5 sm:py-3 rounded-xl font-bold text-sm shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                                <i class="ph ph-magnifying-glass font-bold text-base"></i>
+                                <span>Consultar</span>
+                            </button>
+                        </div>
+
+                        <!-- Columna Derecha: Panel con borde izquierdo verde idéntico a la imagen de referencia -->
+                        <div id="panel-reserva-display"
+                            class="md:col-span-7 lg:col-span-8 bg-gray-50/70 dark:bg-[#151518] rounded-xl border border-gray-200/80 dark:border-[#27272A] border-l-4 border-l-[#008060] p-4 sm:p-5 flex flex-col justify-center min-h-[140px] transition-all relative">
+
+                            <!-- Estado 1: Vacío / Inicial (Exacto a la imagen de referencia) -->
+                            <div id="reserva-state-empty" class="block space-y-1.5">
+                                <h4 class="font-bold text-gray-900 dark:text-white text-sm sm:text-base">No hay datos
+                                    cargados.</h4>
+                                <div class="h-px bg-gray-200 dark:bg-[#27272A] w-full my-2"></div>
+                                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">Busca un socio por DNI o
+                                    nombre.</p>
+                            </div>
+
+                            <!-- Estado 2: Socio Encontrado (Detalle + Botón Permitir Acceso) -->
+                            <div id="reserva-state-found" class="hidden animate-fade-in w-full">
+                                <div
+                                    class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                    <div class="flex items-center gap-3.5 min-w-0">
+                                        <img id="reserva-found-img" src=""
+                                            class="w-13 h-13 sm:w-14 sm:h-14 rounded-full object-cover border-2 flex-shrink-0 shadow-sm"
+                                            alt="Socio">
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <h4 id="reserva-found-name"
+                                                    class="font-bold text-gray-900 dark:text-white text-sm sm:text-base truncate">
+                                                </h4>
+                                                <span id="reserva-found-badge"
+                                                    class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider"></span>
+                                            </div>
+                                            <p id="reserva-found-info"
+                                                class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate"></p>
+                                            <div id="reserva-found-turno-box"
+                                                class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
+                                                <i class="ph ph-calendar-check text-sm"></i>
+                                                <span id="reserva-found-turno"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Acciones para el socio -->
+                                    <div
+                                        class="flex flex-wrap items-center gap-2 flex-shrink-0 w-full sm:w-auto pt-2 sm:pt-0">
+                                        <button id="btn-reserva-dar-acceso" onclick="autorizarAccesoPorDni()"
+                                            class="flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-green-600/20 active:scale-95 transition-all flex items-center justify-center gap-2">
+                                            <i class="ph ph-door-open font-bold text-base"></i>
+                                            <span>Permitir Acceso</span>
+                                        </button>
+                                        <button id="btn-reserva-renovar-pos" onclick="renovarSocioDesdeDni()"
+                                            class="hidden flex-1 sm:flex-none bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                                            <i class="ph ph-credit-card text-base"></i>
+                                            <span>Renovar POS</span>
+                                        </button>
+                                        <button onclick="resetDniSearchToEmpty()"
+                                            class="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-[#27272A] dark:hover:bg-[#333338] text-gray-600 dark:text-gray-300 transition-colors"
+                                            title="Limpiar consulta y volver a inicio">
+                                            <i class="ph ph-arrow-counter-clockwise text-base"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Estado 3: No Encontrado -->
+                            <div id="reserva-state-notfound" class="hidden animate-fade-in space-y-2.5">
+                                <div class="flex items-center gap-2 text-panda-red">
+                                    <i class="ph ph-warning-circle text-xl flex-shrink-0"></i>
+                                    <h4 class="font-bold text-sm sm:text-base">No se encontró ningún socio registrado
+                                    </h4>
+                                </div>
+                                <div class="h-px bg-gray-200 dark:bg-[#27272A] w-full"></div>
+                                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                                    El DNI o nombre ingresado no coincide con ningún registro activo o vencido.
+                                </p>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <button onclick="openNuevoSocioModalWithPreFill()"
+                                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5">
+                                        <i class="ph ph-user-plus text-sm"></i>
+                                        <span>Registrar como Nuevo Socio</span>
+                                    </button>
+                                    <button onclick="resetDniSearchToEmpty()"
+                                        class="bg-gray-100 hover:bg-gray-200 dark:bg-[#27272A] dark:hover:bg-[#333338] text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">
+                                        Limpiar
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
                     </div>
                 </div>
 
@@ -1048,7 +1421,7 @@
                         <i class="ph ph-user-plus"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-gray-900 text-base sm:text-lg">Alta de Nuevo Socio</h3>
+                        <h3 class="font-bold text-gray-900 text-base sm:text-lg">Nuevo Socio</h3>
                         <p class="text-xs text-gray-500">Registra los datos personales y asigna su membresía</p>
                     </div>
                 </div>
@@ -1060,6 +1433,7 @@
             <div class="p-6 overflow-y-auto no-scrollbar">
                 <form id="form-nuevo-socio" class="space-y-5" onsubmit="handleNuevoSocioSubmit(event)">
 
+                    <!-- Fila superior: Foto + DNI, Nombres y Apellidos -->
                     <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
                         <!-- Foto / Cámara Web -->
                         <div class="w-full sm:w-1/3 flex flex-col items-center gap-2">
@@ -1073,35 +1447,55 @@
                             <p class="text-[11px] text-gray-400 text-center">Foto para verificación en torniquete</p>
                         </div>
 
+                        <!-- DNI, Nombres y Apellidos al lado de la foto -->
                         <div class="w-full sm:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div class="sm:col-span-2">
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">Nombres y Apellidos
-                                    *</label>
-                                <input type="text" id="socio-nombre" required placeholder="Ej: Diego Salazar Rivera"
-                                    class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">
+                                    DNI / Documento *
+                                </label>
+                                <div class="flex items-center gap-3">
+                                    <input type="text" id="socio-dni" required placeholder="8 dígitos"
+                                        class="flex-1 bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                                    <button type="button"
+                                        class="h-11 whitespace-nowrap bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-blue/20">
+                                        Consultar DNI
+                                    </button>
+                                </div>
                             </div>
+
                             <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">DNI / Documento *</label>
-                                <input type="text" id="socio-dni" required placeholder="8 dígitos"
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Nombres*</label>
+                                <input type="text" id="socio-nombre" required placeholder="Ej: Diego"
                                     class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                             </div>
+
                             <div>
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">Teléfono *</label>
-                                <input type="tel" id="socio-telefono" required placeholder="987 654 321"
-                                    class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label class="block text-xs font-semibold text-gray-700 mb-1">Correo Electrónico</label>
-                                <input type="email" id="socio-email" placeholder="diego.salazar@correo.com"
+                                <label class="block text-xs font-semibold text-gray-700 mb-1">Apellidos*</label>
+                                <input type="text" id="socio-apellido" required placeholder="Ej: Salazar Rivera"
                                     class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                             </div>
                         </div>
                     </div>
 
+                    <!-- Fila completa: Teléfono y Correo Electrónico (50% cada uno) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Teléfono *</label>
+                            <input type="tel" id="socio-telefono" required placeholder="987 654 321"
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Correo Electrónico</label>
+                            <input type="email" id="socio-email" placeholder="diego.salazar@correo.com"
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                        </div>
+                    </div>
+
                     <!-- Selección de Plan Inicial -->
                     <div class="border-t border-gray-100 pt-4">
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2.5">Plan o
-                            Membresía Inicial</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2.5">
+                            Plan o Membresía Inicial
+                        </label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label
                                 class="border-2 border-panda-blue bg-blue-50/50 p-3 rounded-xl flex items-center cursor-pointer transition-all">
@@ -1125,6 +1519,7 @@
                         </div>
                     </div>
 
+                    <!-- Acciones -->
                     <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
                         <button type="button" onclick="closeNuevoSocioModal()"
                             class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
@@ -1319,6 +1714,7 @@
         }
         setInterval(updateClock, 1000);
         updateClock();
+        initTheme();
 
         // --- 3. Navegación Principal entre Vistas ---
         const viewTitles = {
@@ -1473,10 +1869,6 @@
             historyContainer.prepend(newItem);
         }
 
-        function manualGatePulse() {
-            showToast('Pulso de Apertura Enviado', 'Torniquete liberado manualmente por 5 segundos.');
-        }
-
         function goToPosToRenew() {
             const navPosBtn = document.querySelectorAll('.nav-btn')[1];
             switchView('pos', navPosBtn);
@@ -1484,6 +1876,293 @@
             setClientInPOS('Laura Medina');
             addToCart('Membresía Activa (1 Mes)', 99.00, 'membresia');
             showToast('Socio en Mostrador', 'Se preparó la renovación para Laura Medina en el POS.');
+        }
+
+        // =======================================================
+        // BASE DE DATOS DE SOCIOS & CONTROL DE ACCESO MANUAL POR DNI / NOMBRE
+        // =======================================================
+        const sociosDatabase = [
+            {
+                dni: '71234567',
+                nombre: 'Carlos Mendoza',
+                plan: 'Plan Pro Panda',
+                estado: 'Activo',
+                vencimiento: '15 Nov 2026',
+                telefono: '981 234 567',
+                foto: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop',
+                reserva: 'Turno Tarde • Musculación & Cardio (Confirmada)'
+            },
+            {
+                dni: '45678901',
+                nombre: 'Ana Lucía Ríos',
+                plan: 'Membresía Activa',
+                estado: 'Activo',
+                vencimiento: '28 Oct 2026',
+                telefono: '976 543 210',
+                foto: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&auto=format&fit=crop',
+                reserva: 'Clase Spinning 17:30 hrs • Bicicleta #08'
+            },
+            {
+                dni: '43210987',
+                nombre: 'Laura Medina Prado',
+                plan: 'Plan Mensual Estándar',
+                estado: 'Vencido',
+                vencimiento: 'Venció Ayer (23 Oct 2026)',
+                telefono: '992 112 334',
+                foto: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop',
+                reserva: 'Sin reserva activa (Membresía Vencida)'
+            },
+            {
+                dni: '72345678',
+                nombre: 'Roberto Silva Ruiz',
+                plan: 'Plan Pro Panda',
+                estado: 'Activo',
+                vencimiento: '05 Dic 2026',
+                telefono: '983 456 789',
+                foto: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop',
+                reserva: 'CrossFit WOD 18:00 hrs • Box 1'
+            },
+            {
+                dni: '73456789',
+                nombre: 'Valeria Torres Paz',
+                plan: 'Plan Estudiante',
+                estado: 'Activo',
+                vencimiento: '10 Nov 2026',
+                telefono: '965 432 198',
+                foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop',
+                reserva: 'Acceso Sala General • Turno Tarde'
+            },
+            {
+                dni: '78901234',
+                nombre: 'Miguel Rojas Salazar',
+                plan: 'Plan Pro Panda',
+                estado: 'Activo',
+                vencimiento: '15 Nov 2026',
+                telefono: '945 678 123',
+                foto: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&auto=format&fit=crop',
+                reserva: 'Pase Libre Diario • Rutina Hipertrofia Día 1'
+            },
+            {
+                dni: '74567890',
+                nombre: 'Diego Salazar Campos',
+                plan: 'Plan Pro Panda',
+                estado: 'Activo',
+                vencimiento: '22 Nov 2026',
+                telefono: '951 890 234',
+                foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop',
+                reserva: 'Entrenamiento Personalizado Coach Luis'
+            }
+        ];
+
+        let currentFoundSocio = null;
+
+        function handleDniSearchInput(val) {
+            const clearBtn = document.getElementById('btn-clear-dni-input');
+            if (clearBtn) {
+                if (val && val.trim().length > 0) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        function clearDniSearchInput() {
+            const input = document.getElementById('input-dni-search');
+            if (input) input.value = '';
+            document.getElementById('btn-clear-dni-input')?.classList.add('hidden');
+            resetDniSearchToEmpty();
+        }
+
+        function quickSelectSocioDni(dni) {
+            const input = document.getElementById('input-dni-search');
+            if (input) {
+                input.value = dni;
+                handleDniSearchInput(dni);
+                handleDniSearchSubmit();
+            }
+        }
+
+        function handleDniSearchSubmit() {
+            const input = document.getElementById('input-dni-search');
+            const q = (input?.value || '').toLowerCase().trim();
+
+            if (!q) {
+                showToast('Consulta de Acceso', 'Por favor ingresa un número de DNI o nombre del socio.');
+                input?.focus();
+                return;
+            }
+
+            // Buscar en sociosDatabase por DNI o coincidencia de nombre
+            const match = sociosDatabase.find(s =>
+                s.dni.toLowerCase() === q ||
+                s.dni.toLowerCase().includes(q) ||
+                s.nombre.toLowerCase().includes(q)
+            );
+
+            const panelDisplay = document.getElementById('panel-reserva-display');
+            const emptyState = document.getElementById('reserva-state-empty');
+            const foundState = document.getElementById('reserva-state-found');
+            const notfoundState = document.getElementById('reserva-state-notfound');
+
+            if (match) {
+                currentFoundSocio = match;
+                emptyState?.classList.add('hidden');
+                notfoundState?.classList.add('hidden');
+                foundState?.classList.remove('hidden');
+
+                // Llenar datos
+                const imgEl = document.getElementById('reserva-found-img');
+                if (imgEl) {
+                    imgEl.src = match.foto;
+                    imgEl.style.borderColor = (match.estado === 'Activo') ? '#22c55e' : '#ef4444';
+                }
+
+                document.getElementById('reserva-found-name').textContent = match.nombre;
+                document.getElementById('reserva-found-info').textContent = `DNI: ${match.dni} • ${match.plan} • Vence: ${match.vencimiento}`;
+
+                const badge = document.getElementById('reserva-found-badge');
+                const turnoBox = document.getElementById('reserva-found-turno-box');
+                const turnoText = document.getElementById('reserva-found-turno');
+                const btnAcceso = document.getElementById('btn-reserva-dar-acceso');
+                const btnRenovar = document.getElementById('btn-reserva-renovar-pos');
+
+                if (match.estado === 'Activo') {
+                    panelDisplay.classList.remove('border-l-panda-red');
+                    panelDisplay.classList.add('border-l-[#008060]');
+
+                    badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-green-100 dark:bg-green-950/60 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/40';
+                    badge.textContent = 'Membresía Activa';
+
+                    turnoBox.className = 'mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40';
+                    turnoText.textContent = match.reserva;
+
+                    btnAcceso?.classList.remove('hidden');
+                    btnRenovar?.classList.add('hidden');
+                } else {
+                    panelDisplay.classList.remove('border-l-[#008060]');
+                    panelDisplay.classList.add('border-l-panda-red');
+
+                    badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-100 dark:bg-red-950/60 text-panda-red dark:text-red-400 border border-red-200 dark:border-red-800/40';
+                    badge.textContent = 'Membresía Vencida';
+
+                    turnoBox.className = 'mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-red-50 dark:bg-red-950/40 text-panda-red dark:text-red-400 border border-red-200 dark:border-red-800/40';
+                    turnoText.textContent = 'Acceso Restringido • Membresía no regularizada';
+
+                    btnAcceso?.classList.add('hidden');
+                    btnRenovar?.classList.remove('hidden');
+                }
+
+                showToast('Socio Identificado', `${match.nombre} (${match.estado === 'Activo' ? 'Activo' : 'Vencido'}).`);
+            } else {
+                currentFoundSocio = null;
+                emptyState?.classList.add('hidden');
+                foundState?.classList.add('hidden');
+                notfoundState?.classList.remove('hidden');
+
+                panelDisplay.classList.remove('border-l-[#008060]');
+                panelDisplay.classList.add('border-l-panda-red');
+
+                showToast('No Encontrado', `No se hallaron registros para "${q}".`);
+            }
+        }
+
+        function autorizarAccesoPorDni() {
+            if (!currentFoundSocio) return;
+
+            // Actualizar el visor grande del torniquete en tiempo real
+            const waiting = document.getElementById('monitor-waiting');
+            const active = document.getElementById('monitor-active');
+            const card = document.getElementById('live-monitor-card');
+
+            const img = document.getElementById('monitor-img');
+            const iconBg = document.getElementById('monitor-icon-bg');
+            const icon = document.getElementById('monitor-icon');
+            const name = document.getElementById('monitor-name');
+            const plan = document.getElementById('monitor-plan');
+            const alertBox = document.getElementById('monitor-alert');
+            const actionBtn = document.getElementById('monitor-action-btn');
+
+            card.className = "flex-1 bg-white dark:bg-[#18181B] rounded-2xl border-2 shadow-sm flex flex-col items-center justify-center p-6 sm:p-10 text-center transition-all duration-300 min-h-[440px]";
+
+            img.src = currentFoundSocio.foto;
+            img.style.borderColor = "#22c55e";
+            iconBg.className = "absolute bottom-0 right-0 w-10 h-10 rounded-full bg-green-500 border-2 border-white flex items-center justify-center text-white text-xl shadow-sm";
+            icon.className = "ph-bold ph-check";
+            name.textContent = currentFoundSocio.nombre;
+            plan.textContent = `${currentFoundSocio.plan} • DNI ${currentFoundSocio.dni} (Ingreso Manual)`;
+
+            alertBox.textContent = `ACCESO PERMITIDO - DNI: ${currentFoundSocio.dni}`;
+            alertBox.className = "w-full py-3.5 px-4 rounded-xl font-bold text-base sm:text-lg uppercase tracking-wider bg-green-100 dark:bg-green-950/60 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/40 shadow-sm";
+
+            card.classList.add('alert-green');
+            actionBtn.classList.add('hidden');
+
+            waiting.classList.add('hidden');
+            active.classList.remove('hidden');
+
+            // Incrementar KPI de ingresos
+            dailyScansCount++;
+            const kpiIngresos = document.getElementById('kpi-ingresos');
+            if (kpiIngresos) kpiIngresos.textContent = dailyScansCount;
+
+            // Agregar al historial de escaneos
+            addHistoryItem(currentFoundSocio.nombre, currentFoundSocio.foto, true, `${currentFoundSocio.plan} • DNI ${currentFoundSocio.dni}`);
+
+            // Feedback visual en el botón
+            const btnAcceso = document.getElementById('btn-reserva-dar-acceso');
+            if (btnAcceso) {
+                const originalHtml = btnAcceso.innerHTML;
+                btnAcceso.innerHTML = '<i class="ph ph-check-circle font-bold text-lg"></i><span>¡Ingreso Concedido!</span>';
+                btnAcceso.classList.remove('bg-green-600', 'hover:bg-green-700');
+                btnAcceso.classList.add('bg-emerald-800');
+                setTimeout(() => {
+                    btnAcceso.innerHTML = originalHtml;
+                    btnAcceso.classList.remove('bg-emerald-800');
+                    btnAcceso.classList.add('bg-green-600', 'hover:bg-green-700');
+                }, 2500);
+            }
+
+            showToast('Torniquete Habilitado', `Acceso registrado por DNI para ${currentFoundSocio.nombre}.`);
+
+            // Auto-retorno tras 6 segundos
+            setTimeout(() => {
+                resetMonitorToWaiting();
+            }, 6000);
+        }
+
+        function renovarSocioDesdeDni() {
+            if (!currentFoundSocio) return;
+            const navPosBtn = document.querySelectorAll('.nav-btn')[1];
+            switchView('pos', navPosBtn);
+            setClientInPOS(currentFoundSocio.nombre);
+            addToCart('Membresía Activa (1 Mes)', 99.00, 'membresia');
+            showToast('Socio en Mostrador', `Se preparó la renovación para ${currentFoundSocio.nombre} en el POS.`);
+        }
+
+        function resetDniSearchToEmpty() {
+            currentFoundSocio = null;
+            const panelDisplay = document.getElementById('panel-reserva-display');
+            if (panelDisplay) {
+                panelDisplay.classList.remove('border-l-panda-red');
+                panelDisplay.classList.add('border-l-[#008060]');
+            }
+
+            document.getElementById('reserva-state-empty')?.classList.remove('hidden');
+            document.getElementById('reserva-state-found')?.classList.add('hidden');
+            document.getElementById('reserva-state-notfound')?.classList.add('hidden');
+        }
+
+        function openNuevoSocioModalWithPreFill() {
+            const inputVal = (document.getElementById('input-dni-search')?.value || '').trim();
+            openNuevoSocioModal();
+            if (/^\d+$/.test(inputVal)) {
+                const dniField = document.getElementById('socio-dni');
+                if (dniField) dniField.value = inputVal;
+            } else if (inputVal.length > 0) {
+                const nameField = document.getElementById('socio-nombre');
+                if (nameField) nameField.value = inputVal;
+            }
         }
 
         // --- 5. Lógica del Punto de Venta (POS) ---
@@ -1773,6 +2452,18 @@
                 `;
                 tbody.insertBefore(tr, tbody.firstChild);
 
+                // Agregar a base de datos de búsqueda DNI / Nombre
+                sociosDatabase.unshift({
+                    dni: dni,
+                    nombre: nombre,
+                    plan: plan,
+                    estado: 'Activo',
+                    vencimiento: '30 Días (Nuevo)',
+                    telefono: telefono || 'Sin registrar',
+                    foto: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop',
+                    reserva: 'Acceso General • Alta Reciente en Mostrador'
+                });
+
                 closeNuevoSocioModal();
                 showToast('¡Socio Registrado!', `"${nombre}" fue dado de alta con ${plan}.`);
 
@@ -1829,6 +2520,46 @@
                     toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
                 }, 3500);
             }
+        }
+
+        // =======================================================
+        // CONTROL Y PERSISTENCIA DE TEMA (CLARO / OSCURO)
+        // =======================================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('panda_theme_recepcion') || localStorage.getItem('panda_theme') || 'light';
+            setTheme(savedTheme, false);
+        }
+
+        function setTheme(theme, showToastNotification = true) {
+            const isDark = (theme === 'dark');
+            const html = document.documentElement;
+
+            if (isDark) {
+                html.classList.add('dark');
+                localStorage.setItem('panda_theme_recepcion', 'dark');
+                localStorage.setItem('panda_theme', 'dark');
+            } else {
+                html.classList.remove('dark');
+                localStorage.setItem('panda_theme_recepcion', 'light');
+                localStorage.setItem('panda_theme', 'light');
+            }
+
+            const iconDesktop = document.getElementById('header-theme-icon-desktop');
+            if (iconDesktop) {
+                iconDesktop.className = isDark ? 'ph-fill ph-moon text-xl sm:text-2xl text-blue-400' : 'ph ph-sun text-xl sm:text-2xl text-amber-500';
+            }
+
+            if (showToastNotification) {
+                showToast(
+                    'Apariencia Actualizada',
+                    isDark ? 'Modo Oscuro activado en Recepción. 🌙' : 'Modo Claro activado en Recepción. ☀️'
+                );
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            setTheme(isDark ? 'light' : 'dark', true);
         }
     </script>
 </body>

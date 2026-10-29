@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Panda Fitness App | Socio</title>
+    <link rel="icon" type="image/png" href="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -384,9 +385,16 @@
 
         <!-- Logo Area idéntica a panel_de_administrador.html -->
         <div class="h-16 sm:h-20 flex items-center justify-between px-6 border-b border-gray-100 flex-shrink-0">
-            <div class="flex items-center">
-                <span class="text-panda-red font-black text-xl tracking-tighter uppercase">Panda</span>
-                <span class="text-panda-textMain font-black text-xl tracking-tighter uppercase ml-1">Socio</span>
+            <div class="flex items-center gap-2.5">
+                <img src="imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png"
+                    onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png'"
+                    alt="Panda Fitness"
+                    class="h-10 sm:h-12 w-auto object-contain dark:hidden transition-all duration-200">
+                <img src="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+                    onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'"
+                    alt="Panda Fitness"
+                    class="h-10 sm:h-12 w-auto object-contain hidden dark:block transition-all duration-200">
+                <span class="text-panda-textMain dark:text-white font-black text-xl tracking-tighter uppercase">Socio</span>
             </div>
         </div>
 
@@ -479,9 +487,16 @@
                     MR
                 </div>
                 <div class="truncate">
-                    <div class="flex items-center gap-1">
-                        <span class="text-panda-red font-black text-sm tracking-tight uppercase">Panda</span>
-                        <span class="text-panda-textMain font-black text-sm tracking-tight uppercase">Member</span>
+                    <div class="flex items-center gap-1.5">
+                        <img src="imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png"
+                            onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png'"
+                            alt="Panda Fitness"
+                            class="h-7 w-auto object-contain dark:hidden transition-all duration-200">
+                        <img src="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+                            onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'"
+                            alt="Panda Fitness"
+                            class="h-7 w-auto object-contain hidden dark:block transition-all duration-200">
+                        <span class="text-panda-textMain dark:text-white font-black text-sm tracking-tight uppercase">Member</span>
                     </div>
                     <p class="text-[11px] text-gray-500 font-medium truncate">Hola, Miguel Rojas 👋</p>
                 </div>

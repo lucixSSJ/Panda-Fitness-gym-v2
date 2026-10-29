@@ -5,10 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Trainer App | Panda Fitness Gym</title>
+    <link rel="icon" type="image/png" href="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -42,6 +44,281 @@
             background-color: #F3F4F6;
             color: #111827;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Transiciones suaves entre Modo Claro y Oscuro */
+        body,
+        aside,
+        header,
+        main,
+        nav,
+        .trainer-view div,
+        input,
+        select,
+        textarea,
+        button {
+            transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+        }
+
+        /* ========================================= */
+        /* REGLAS DE MODO OSCURO (DARK MODE TEMA)   */
+        /* ========================================= */
+        html.dark body {
+            background-color: #0F0F10 !important;
+            color: #F3F4F6 !important;
+        }
+
+        html.dark main,
+        html.dark .bg-gray-100,
+        html.dark .bg-gray-50 {
+            background-color: #121214 !important;
+        }
+
+        html.dark aside {
+            background-color: #18181B !important;
+            border-color: #27272A !important;
+        }
+
+        html.dark aside .border-b,
+        html.dark aside .border-t,
+        html.dark aside .border-gray-100,
+        html.dark aside .border-gray-200 {
+            border-color: #27272A !important;
+        }
+
+        html.dark aside .text-gray-900,
+        html.dark aside .text-panda-textMain {
+            color: #FFFFFF !important;
+        }
+
+        html.dark aside .bg-white {
+            background-color: #18181B !important;
+        }
+
+        html.dark aside .nav-btn-desktop {
+            color: #A1A1AA !important;
+        }
+
+        html.dark aside .nav-btn-desktop:hover {
+            background-color: #222226 !important;
+            color: #FFFFFF !important;
+        }
+
+        html.dark aside .nav-btn-desktop.bg-blue-50 {
+            background-color: rgba(31, 91, 155, 0.22) !important;
+            color: #60A5FA !important;
+        }
+
+        html.dark header {
+            background-color: #18181B !important;
+            border-color: #27272A !important;
+        }
+
+        html.dark header .text-gray-900,
+        html.dark header .text-panda-textMain {
+            color: #FFFFFF !important;
+        }
+
+        html.dark header .bg-gray-100,
+        html.dark header .bg-gray-200 {
+            background-color: #27272A !important;
+            color: #D4D4D8 !important;
+        }
+
+        html.dark header .hover\:bg-gray-100:hover,
+        html.dark header .hover\:bg-gray-200:hover {
+            background-color: #333338 !important;
+        }
+
+        /* Tarjetas y Contenedores */
+        html.dark .bg-white {
+            background-color: #1A1A1E !important;
+            border-color: #2C2C30 !important;
+            color: #F3F4F6 !important;
+        }
+
+        html.dark .text-gray-900 {
+            color: #FFFFFF !important;
+        }
+
+        html.dark .text-gray-800 {
+            color: #F4F4F5 !important;
+        }
+
+        html.dark .text-gray-700 {
+            color: #E4E4E7 !important;
+        }
+
+        html.dark .text-gray-600,
+        html.dark .text-gray-500 {
+            color: #A1A1AA !important;
+        }
+
+        html.dark .text-gray-400 {
+            color: #71717A !important;
+        }
+
+        html.dark .border-gray-100,
+        html.dark .border-gray-200 {
+            border-color: #2C2C30 !important;
+        }
+
+        html.dark .border-gray-300 {
+            border-color: #3F3F46 !important;
+        }
+
+        /* Modales */
+        html.dark [id^="modal-"] .bg-white,
+        html.dark #qr-scanner-modal .bg-white {
+            background-color: #18181B !important;
+            border-color: #2C2C30 !important;
+            color: #F3F4F6 !important;
+        }
+
+        html.dark [id^="modal-"] .border-b,
+        html.dark [id^="modal-"] .border-t,
+        html.dark [id^="modal-"] .bg-gray-50 {
+            background-color: #151518 !important;
+            border-color: #27272A !important;
+        }
+
+        /* Inputs, Selects, Textareas */
+        html.dark input:not([type="checkbox"]):not([type="radio"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #141416 !important;
+            border-color: #333338 !important;
+            color: #FFFFFF !important;
+        }
+
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #71717A !important;
+        }
+
+        html.dark input:focus,
+        html.dark select:focus,
+        html.dark textarea:focus {
+            border-color: #1F5B9B !important;
+        }
+
+        /* Tablas */
+        html.dark table thead th {
+            background-color: #151518 !important;
+            color: #A1A1AA !important;
+            border-color: #2C2C30 !important;
+        }
+
+        html.dark table tbody tr {
+            border-color: #26262B !important;
+        }
+
+        html.dark table tbody tr:hover {
+            background-color: #222226 !important;
+        }
+
+        /* Badges y fondos suaves */
+        html.dark .bg-gray-50 {
+            background-color: #151518 !important;
+        }
+
+        html.dark .bg-gray-100 {
+            background-color: #242428 !important;
+            color: #D4D4D8 !important;
+        }
+
+        html.dark .bg-gray-200 {
+            background-color: #2C2C32 !important;
+            color: #E4E4E7 !important;
+        }
+
+        html.dark .bg-blue-50 {
+            background-color: rgba(31, 91, 155, 0.16) !important;
+            border-color: rgba(31, 91, 155, 0.35) !important;
+            color: #93C5FD !important;
+        }
+
+        html.dark .bg-red-50 {
+            background-color: rgba(193, 39, 45, 0.14) !important;
+            border-color: rgba(193, 39, 45, 0.3) !important;
+            color: #FCA5A5 !important;
+        }
+
+        html.dark .bg-green-50 {
+            background-color: rgba(34, 197, 94, 0.14) !important;
+            border-color: rgba(34, 197, 94, 0.28) !important;
+            color: #86EFAC !important;
+        }
+
+        html.dark .bg-purple-50 {
+            background-color: rgba(168, 85, 247, 0.14) !important;
+            border-color: rgba(168, 85, 247, 0.3) !important;
+            color: #D8B4FE !important;
+        }
+
+        html.dark .bg-orange-50 {
+            background-color: rgba(249, 115, 22, 0.14) !important;
+            border-color: rgba(249, 115, 22, 0.3) !important;
+            color: #FDBA74 !important;
+        }
+
+        /* Bottom Nav Móvil */
+        html.dark nav.md\:hidden {
+            background-color: #18181B !important;
+            border-color: #27272A !important;
+        }
+
+        html.dark nav.md\:hidden .nav-btn-mobile {
+            color: #A1A1AA !important;
+        }
+
+        /* Dock Flotante de Rutina en Construcción */
+        html.dark #workout-floating-bar,
+        html.dark .bg-white\/95 {
+            background-color: rgba(24, 24, 27, 0.96) !important;
+            border-color: #27272A !important;
+            box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        html.dark #workout-floating-bar h4 {
+            color: #FFFFFF !important;
+        }
+
+        html.dark #workout-floating-bar #workout-count {
+            background-color: rgba(30, 58, 138, 0.4) !important;
+            color: #93C5FD !important;
+            border: 1px solid rgba(59, 130, 246, 0.35) !important;
+        }
+
+        html.dark #workout-floating-bar #workout-summary-text {
+            color: #A1A1AA !important;
+        }
+
+        html.dark #workout-floating-bar .bg-blue-50 {
+            background-color: rgba(30, 58, 138, 0.28) !important;
+            border-color: rgba(30, 58, 138, 0.45) !important;
+            color: #60A5FA !important;
+        }
+
+        html.dark #workout-floating-bar button:not(.bg-panda-blue) {
+            color: #9CA3AF !important;
+        }
+
+        html.dark #workout-floating-bar button:not(.bg-panda-blue):hover {
+            color: #F87171 !important;
+        }
+
+        /* Custom scrollbar */
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #18181B;
+        }
+
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3F3F46;
+        }
+
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #52525B;
         }
 
         /* Ocultar scrollbar pero permitir scroll fluido */
@@ -134,9 +411,16 @@
 
         <!-- Logo Area idéntica a panel_de_administrador.html -->
         <div class="h-16 sm:h-20 flex items-center justify-between px-6 border-b border-gray-100 flex-shrink-0">
-            <div class="flex items-center">
-                <span class="text-panda-red font-black text-xl tracking-tighter uppercase">Panda</span>
-                <span class="text-panda-textMain font-black text-xl tracking-tighter uppercase ml-1">Trainer</span>
+            <div class="flex items-center gap-2.5">
+                <img src="imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png"
+                    onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png'"
+                    alt="Panda Fitness"
+                    class="h-10 sm:h-12 w-auto object-contain dark:hidden transition-all duration-200">
+                <img src="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+                    onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'"
+                    alt="Panda Fitness"
+                    class="h-10 sm:h-12 w-auto object-contain hidden dark:block transition-all duration-200">
+                <span class="text-panda-textMain dark:text-white font-black text-xl tracking-tighter uppercase">Entrenador</span>
             </div>
         </div>
 
@@ -200,8 +484,15 @@
                 </div>
                 <div class="truncate">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-panda-red font-black text-base tracking-tighter uppercase">Panda</span>
-                        <span class="text-panda-textMain font-black text-base tracking-tighter uppercase">Trainer</span>
+                        <img src="imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png"
+                            onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png'"
+                            alt="Panda Fitness"
+                            class="h-7 w-auto object-contain dark:hidden transition-all duration-200">
+                        <img src="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+                            onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'"
+                            alt="Panda Fitness"
+                            class="h-7 w-auto object-contain hidden dark:block transition-all duration-200">
+                        <span class="text-panda-textMain dark:text-white font-black text-base tracking-tighter uppercase">Entrenador</span>
                     </div>
                     <p class="text-[11px] text-gray-500 flex items-center gap-1 font-medium truncate">
                         <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Coach Luis • Turno
@@ -212,6 +503,12 @@
 
             <!-- Acciones Rápidas en Móvil -->
             <div class="flex items-center gap-1.5 flex-shrink-0">
+                <!-- Botón Modo Oscuro / Claro en Móvil -->
+                <button onclick="toggleTheme()"
+                    class="p-2 rounded-xl text-gray-700 bg-gray-100 hover:bg-gray-200 active:scale-95 transition-all shadow-sm"
+                    aria-label="Cambiar tema" title="Cambiar Tema (Claro / Oscuro)">
+                    <i class="ph ph-sun text-xl text-amber-500" id="header-theme-icon-mobile"></i>
+                </button>
                 <!-- Botón Escáner QR de Alumno -->
                 <button onclick="openQRScanner()"
                     class="p-2 rounded-xl text-gray-700 bg-gray-100 hover:bg-gray-200 active:scale-95 transition-all shadow-sm"
@@ -241,6 +538,12 @@
             </div>
 
             <div class="flex items-center space-x-3">
+                <!-- Botón Modo Oscuro / Claro en Escritorio -->
+                <button onclick="toggleTheme()"
+                    class="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors flex items-center justify-center focus:outline-none"
+                    title="Cambiar Tema (Claro / Oscuro)">
+                    <i class="ph ph-sun text-xl text-amber-500" id="header-theme-icon-desktop"></i>
+                </button>
                 <button onclick="openQRScanner()"
                     class="bg-gray-900 hover:bg-black text-white px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center shadow-sm active:scale-95">
                     <i class="ph ph-qr-code mr-2 text-lg"></i>
@@ -1019,21 +1322,21 @@
 
         <!-- BARRA INFERIOR / DOCK: Rutina en Construcción (Solo visible en Rutinas) -->
         <div id="workout-floating-bar"
-            class="hidden absolute bottom-16 md:bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 sm:px-8 py-3.5 z-20 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] items-center justify-between gap-4 transition-all">
+            class="hidden absolute bottom-16 md:bottom-0 inset-x-0 bg-white/95 dark:bg-[#18181B]/95 backdrop-blur-md border-t border-gray-200 dark:border-[#27272A] px-4 sm:px-8 py-3.5 z-20 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_25px_rgba(0,0,0,0.55)] items-center justify-between gap-4 transition-all">
             <div class="flex items-center gap-3.5 min-w-0">
                 <div
-                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-panda-blue border border-blue-100 flex items-center justify-center font-bold text-lg sm:text-xl flex-shrink-0 shadow-sm">
+                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-panda-blue dark:text-blue-400 border border-blue-100 dark:border-blue-800/40 flex items-center justify-center font-bold text-lg sm:text-xl flex-shrink-0 shadow-sm">
                     <i class="ph ph-barbell"></i>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h4 class="text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wide">Rutina en
+                        <h4 class="text-xs sm:text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wide">Rutina en
                             Construcción</h4>
                         <span id="workout-count"
-                            class="px-2.5 py-0.5 bg-blue-100 text-panda-blue rounded-full text-xs font-bold">3
+                            class="px-2.5 py-0.5 bg-blue-100 dark:bg-blue-900/40 text-panda-blue dark:text-blue-300 dark:border dark:border-blue-800/40 rounded-full text-xs font-bold">3
                             ejercicios</span>
                     </div>
-                    <p id="workout-summary-text" class="text-xs text-gray-500 truncate hidden sm:block">
+                    <p id="workout-summary-text" class="text-xs text-gray-500 dark:text-gray-400 truncate hidden sm:block">
                         Press de Banca Plano, Sentadilla Libre, Jalón al Pecho
                     </p>
                 </div>
@@ -1041,7 +1344,7 @@
 
             <div class="flex items-center gap-2 flex-shrink-0">
                 <button onclick="clearRoutineDraft()"
-                    class="text-xs font-semibold text-gray-500 hover:text-panda-red px-3 py-2 rounded-lg transition-colors hidden sm:inline-flex items-center gap-1.5"
+                    class="text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-panda-red dark:hover:text-red-400 px-3 py-2 rounded-lg transition-colors hidden sm:inline-flex items-center gap-1.5"
                     title="Limpiar lista de ejercicios">
                     <i class="ph ph-trash text-sm"></i>
                     <span>Limpiar</span>
@@ -2108,8 +2411,53 @@
             }
         }
 
-        // Inicializar cálculo de IMC inicial al cargar
+        // =======================================================
+        // CONTROL Y PERSISTENCIA DE TEMA (CLARO / OSCURO)
+        // =======================================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('panda_theme_trainer') || localStorage.getItem('panda_theme') || 'light';
+            setTheme(savedTheme, false);
+        }
+
+        function setTheme(theme, showToastNotification = true) {
+            const isDark = (theme === 'dark');
+            const html = document.documentElement;
+
+            if (isDark) {
+                html.classList.add('dark');
+                localStorage.setItem('panda_theme_trainer', 'dark');
+                localStorage.setItem('panda_theme', 'dark');
+            } else {
+                html.classList.remove('dark');
+                localStorage.setItem('panda_theme_trainer', 'light');
+                localStorage.setItem('panda_theme', 'light');
+            }
+
+            const iconDesktop = document.getElementById('header-theme-icon-desktop');
+            const iconMobile = document.getElementById('header-theme-icon-mobile');
+            if (iconDesktop) {
+                iconDesktop.className = isDark ? 'ph-fill ph-moon text-xl text-blue-400' : 'ph ph-sun text-xl text-amber-500';
+            }
+            if (iconMobile) {
+                iconMobile.className = isDark ? 'ph-fill ph-moon text-xl text-blue-400' : 'ph ph-sun text-xl text-amber-500';
+            }
+
+            if (showToastNotification) {
+                showToast(
+                    'Apariencia Actualizada',
+                    isDark ? 'Modo Oscuro activado para el entrenador. 🌙' : 'Modo Claro activado para el entrenador. ☀️'
+                );
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            setTheme(isDark ? 'light' : 'dark', true);
+        }
+
+        // Inicializar cálculo de IMC y tema al cargar
         document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
             calculateBMI();
             updateAttendanceCount();
             updateWorkoutCount();

@@ -5,10 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel | Panda Fitness Gym</title>
+    <link rel="icon" type="image/png" href="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -42,6 +44,313 @@
         body {
             background-color: #F3F4F6;
             color: #111827;
+        }
+
+        /* Transiciones suaves entre Modo Claro y Oscuro */
+        body,
+        aside,
+        header,
+        main,
+        nav,
+        .admin-view div,
+        input,
+        select,
+        textarea,
+        button {
+            transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+        }
+
+        /* ========================================= */
+        /* REGLAS DE MODO OSCURO (DARK MODE TEMA)   */
+        /* ========================================= */
+        html.dark body {
+            background-color: #0F0F10 !important;
+            color: #F3F4F6 !important;
+        }
+
+        html.dark main,
+        html.dark .bg-gray-50,
+        html.dark .bg-gray-100 {
+            background-color: #121214 !important;
+        }
+
+        html.dark aside {
+            background-color: #18181B !important;
+            border-color: #27272A !important;
+        }
+
+        html.dark aside .border-b,
+        html.dark aside .border-t,
+        html.dark aside .border-gray-100,
+        html.dark aside .border-gray-200 {
+            border-color: #27272A !important;
+        }
+
+        html.dark aside .text-gray-900,
+        html.dark aside .text-panda-textMain {
+            color: #FFFFFF !important;
+        }
+
+        html.dark aside .bg-white {
+            background-color: #18181B !important;
+        }
+
+        html.dark aside .nav-btn {
+            color: #A1A1AA !important;
+        }
+
+        html.dark aside .nav-btn:hover {
+            background-color: #222226 !important;
+            color: #FFFFFF !important;
+        }
+
+        html.dark aside .nav-btn.bg-blue-50 {
+            background-color: rgba(31, 91, 155, 0.22) !important;
+            color: #60A5FA !important;
+        }
+
+        html.dark header {
+            background-color: #18181B !important;
+            border-color: #27272A !important;
+        }
+
+        html.dark header .text-gray-900,
+        html.dark header .text-panda-textMain {
+            color: #FFFFFF !important;
+        }
+
+        html.dark header .bg-gray-100,
+        html.dark header .bg-gray-200 {
+            background-color: #27272A !important;
+            color: #D4D4D8 !important;
+        }
+
+        html.dark header .hover\:bg-gray-100:hover,
+        html.dark header .hover\:bg-gray-200:hover {
+            background-color: #333338 !important;
+        }
+
+        /* Tarjetas y Contenedores */
+        html.dark .bg-white {
+            background-color: #1A1A1E !important;
+            border-color: #2C2C30 !important;
+            color: #F3F4F6 !important;
+        }
+
+        html.dark .text-gray-900 {
+            color: #FFFFFF !important;
+        }
+
+        html.dark .text-gray-800 {
+            color: #F4F4F5 !important;
+        }
+
+        html.dark .text-gray-700 {
+            color: #E4E4E7 !important;
+        }
+
+        html.dark .text-gray-600,
+        html.dark .text-gray-500 {
+            color: #A1A1AA !important;
+        }
+
+        html.dark .text-gray-400 {
+            color: #71717A !important;
+        }
+
+        html.dark .border-gray-100,
+        html.dark .border-gray-200 {
+            border-color: #2C2C30 !important;
+        }
+
+        html.dark .border-gray-300 {
+            border-color: #3F3F46 !important;
+        }
+
+        /* Modales */
+        html.dark [id^="modal-"] .bg-white {
+            background-color: #18181B !important;
+            border-color: #27272A !important;
+            color: #F3F4F6 !important;
+        }
+
+        html.dark [id^="modal-"] .bg-gradient-to-r,
+        html.dark [id^="modal-"] [class*="from-gray-50"],
+        html.dark [id^="modal-"] [class*="to-white"] {
+            background-image: none !important;
+            background-color: #18181B !important;
+        }
+
+        html.dark [id^="modal-"] .border-b,
+        html.dark [id^="modal-"] .border-t,
+        html.dark [id^="modal-"] .bg-gray-50 {
+            background-color: #151518 !important;
+            border-color: #27272A !important;
+        }
+
+        html.dark [id^="modal-"] .border-gray-100,
+        html.dark [id^="modal-"] .border-gray-200 {
+            border-color: #27272A !important;
+        }
+
+        html.dark [id^="modal-"] .text-gray-900 {
+            color: #FFFFFF !important;
+        }
+
+        html.dark [id^="modal-"] .text-gray-700 {
+            color: #E4E4E7 !important;
+        }
+
+        html.dark [id^="modal-"] .text-gray-600 {
+            color: #A1A1AA !important;
+        }
+
+        html.dark [id^="modal-"] .text-gray-500 {
+            color: #A1A1AA !important;
+        }
+
+        html.dark [id^="modal-"] .text-gray-400 {
+            color: #71717A !important;
+        }
+
+        html.dark [id^="modal-"] .hover\:bg-gray-100:hover,
+        html.dark [id^="modal-"] .hover\:bg-gray-200:hover {
+            background-color: #27272A !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Inputs, Selects, Textareas */
+        html.dark input:not([type="checkbox"]):not([type="radio"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #141416 !important;
+            border-color: #333338 !important;
+            color: #FFFFFF !important;
+        }
+
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #71717A !important;
+        }
+
+        html.dark input:focus,
+        html.dark select:focus,
+        html.dark textarea:focus {
+            border-color: #1F5B9B !important;
+        }
+
+        /* Tablas */
+        html.dark table thead th {
+            background-color: #151518 !important;
+            color: #A1A1AA !important;
+            border-color: #2C2C30 !important;
+        }
+
+        html.dark table tbody tr {
+            border-color: #26262B !important;
+        }
+
+        html.dark table tbody tr:hover {
+            background-color: #222226 !important;
+        }
+
+        /* Badges y fondos suaves */
+        html.dark .bg-gray-50 {
+            background-color: #151518 !important;
+        }
+
+        html.dark .bg-gray-100 {
+            background-color: #242428 !important;
+            color: #D4D4D8 !important;
+        }
+
+        html.dark .bg-gray-200 {
+            background-color: #2C2C32 !important;
+            color: #E4E4E7 !important;
+        }
+
+        html.dark .bg-blue-50 {
+            background-color: rgba(31, 91, 155, 0.16) !important;
+            border-color: rgba(31, 91, 155, 0.35) !important;
+            color: #93C5FD !important;
+        }
+
+        html.dark .bg-blue-100 {
+            background-color: rgba(31, 91, 155, 0.22) !important;
+            color: #93C5FD !important;
+        }
+
+        html.dark .bg-red-50 {
+            background-color: rgba(193, 39, 45, 0.14) !important;
+            border-color: rgba(193, 39, 45, 0.3) !important;
+            color: #FCA5A5 !important;
+        }
+
+        html.dark .bg-red-100 {
+            background-color: rgba(193, 39, 45, 0.2) !important;
+            color: #FCA5A5 !important;
+        }
+
+        html.dark .bg-green-50 {
+            background-color: rgba(34, 197, 94, 0.14) !important;
+            border-color: rgba(34, 197, 94, 0.28) !important;
+            color: #86EFAC !important;
+        }
+
+        html.dark .bg-green-100 {
+            background-color: rgba(34, 197, 94, 0.2) !important;
+            color: #86EFAC !important;
+        }
+
+        html.dark .bg-purple-50 {
+            background-color: rgba(168, 85, 247, 0.14) !important;
+            border-color: rgba(168, 85, 247, 0.3) !important;
+            color: #D8B4FE !important;
+        }
+
+        html.dark .bg-purple-100 {
+            background-color: rgba(168, 85, 247, 0.2) !important;
+            color: #D8B4FE !important;
+        }
+
+        html.dark .bg-orange-50 {
+            background-color: rgba(249, 115, 22, 0.14) !important;
+            border-color: rgba(249, 115, 22, 0.3) !important;
+            color: #FDBA74 !important;
+        }
+
+        html.dark .bg-orange-100 {
+            background-color: rgba(249, 115, 22, 0.2) !important;
+            color: #FDBA74 !important;
+        }
+
+        html.dark .bg-orange-50\/30 {
+            background-color: rgba(249, 115, 22, 0.08) !important;
+        }
+
+        html.dark .bg-blue-50\/40 {
+            background-color: rgba(31, 91, 155, 0.12) !important;
+        }
+
+        html.dark .bg-red-50\/20 {
+            background-color: rgba(193, 39, 45, 0.08) !important;
+        }
+
+        html.dark .bg-gray-50\/50 {
+            background-color: rgba(255, 255, 255, 0.03) !important;
+        }
+
+        /* Custom scrollbar */
+        html.dark .custom-scrollbar::-webkit-scrollbar-track {
+            background: #18181B;
+        }
+
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3F3F46;
+        }
+
+        html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #52525B;
         }
 
         /* Ocultar scrollbar pero permitir scroll */
@@ -116,9 +425,16 @@
 
         <!-- Logo Area -->
         <div class="h-16 sm:h-20 flex items-center justify-between px-6 border-b border-gray-100 flex-shrink-0">
-            <div class="flex items-center">
-                <span class="text-panda-red font-black text-xl tracking-tighter uppercase">Panda</span>
-                <span class="text-panda-textMain font-black text-xl tracking-tighter uppercase ml-1">Admin</span>
+            <div class="flex items-center gap-2.5">
+                <img src="imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png"
+                    onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png'"
+                    alt="Panda Fitness"
+                    class="h-10 sm:h-12 w-auto object-contain dark:hidden transition-all duration-200">
+                <img src="imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+                    onerror="this.onerror=null; this.src='../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'"
+                    alt="Panda Fitness"
+                    class="h-10 sm:h-12 w-auto object-contain hidden dark:block transition-all duration-200">
+                <span class="text-panda-textMain dark:text-white font-black text-xl tracking-tighter uppercase">Admin</span>
             </div>
             <!-- Botón cerrar exclusivo para móvil/tablet -->
             <button onclick="toggleSidebar(false)"
@@ -209,6 +525,12 @@
             </div>
 
             <div class="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
+                <!-- Botón Modo Oscuro / Claro -->
+                <button onclick="toggleTheme()"
+                    class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors flex items-center justify-center focus:outline-none"
+                    title="Cambiar Tema (Claro / Oscuro)">
+                    <i class="ph ph-sun text-xl sm:text-2xl text-amber-500" id="header-theme-icon-desktop"></i>
+                </button>
                 <!-- Botón de notificaciones -->
                 <div class="relative">
                     <button
@@ -426,7 +748,8 @@
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                     <div>
                         <h2 class="text-lg font-bold text-gray-900 sm:hidden">Personal y Permisos</h2>
-                        <p class="text-xs sm:text-sm text-gray-500">Gestión de accesos, roles y horarios de staff (Recepcionistas, Entrenadores y Administradores).</p>
+                        <p class="text-xs sm:text-sm text-gray-500">Gestión de accesos, roles y horarios de staff
+                            (Recepcionistas, Entrenadores y Administradores).</p>
                     </div>
                     <button onclick="openPersonalModal()"
                         class="w-full sm:w-auto bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center shadow-md shadow-panda-blue/20">
@@ -437,39 +760,46 @@
                 <div id="personal-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                     <!-- Tarjeta de Staff 1: Recepcionista -->
                     <div class="personal-card bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-                         data-nombre="Roberto Carlos"
-                         data-rol="Recepcionista"
-                         data-turno="Mañana (6:00 AM - 2:00 PM)"
-                         data-email="roberto.carlos@pandafitness.pe"
-                         data-telefono="981 234 567"
-                         data-dni="71234567"
-                         data-especialidad="Atención al cliente, membresías y caja"
-                         data-estado="Activo"
-                         data-acceso="Hoy, 05:45 AM">
+                        data-nombre="Roberto Carlos" data-rol="Recepcionista" data-turno="Mañana (6:00 AM - 2:00 PM)"
+                        data-email="roberto.carlos@pandafitness.pe" data-telefono="981 234 567" data-dni="71234567"
+                        data-especialidad="Atención al cliente, membresías y caja" data-estado="Activo"
+                        data-acceso="Hoy, 05:45 AM">
                         <div>
                             <div class="flex justify-between items-start mb-4">
                                 <div class="flex items-center min-w-0">
-                                    <div class="card-avatar w-11 h-11 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
+                                    <div
+                                        class="card-avatar w-11 h-11 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
                                         <i class="ph ph-user"></i>
                                     </div>
                                     <div class="ml-3 min-w-0">
                                         <h4 class="card-nombre font-bold text-gray-900 truncate">Roberto Carlos</h4>
-                                        <span class="card-rol px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-bold uppercase tracking-wider">Recepcionista</span>
+                                        <span
+                                            class="card-rol px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-bold uppercase tracking-wider">Recepcionista</span>
                                     </div>
                                 </div>
-                                <span class="card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold">Activo</span>
+                                <span
+                                    class="card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold">Activo</span>
                             </div>
-                            <div class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
-                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">Mañana (6:00 AM - 2:00 PM)</span></p>
-                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">981 234 567</span></p>
-                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong> <span class="card-acceso">Hoy, 05:45 AM</span></p>
+                            <div
+                                class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">Mañana (6:00
+                                        AM - 2:00 PM)</span></p>
+                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">981 234
+                                        567</span></p>
+                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong>
+                                    <span class="card-acceso">Hoy, 05:45 AM</span>
+                                </p>
                             </div>
                         </div>
                         <div class="flex gap-2 pt-2 border-t border-gray-100">
-                            <button onclick="viewPersonalDetails(this)" class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Ver detalles completos">
+                            <button onclick="viewPersonalDetails(this)"
+                                class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors"
+                                title="Ver detalles completos">
                                 <i class="ph ph-eye mr-1.5 text-base"></i> Ver Más
                             </button>
-                            <button onclick="editPersonal(this)" class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Editar información">
+                            <button onclick="editPersonal(this)"
+                                class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors"
+                                title="Editar información">
                                 <i class="ph ph-pencil-simple mr-1.5 text-base"></i> Editar
                             </button>
                         </div>
@@ -477,39 +807,46 @@
 
                     <!-- Tarjeta de Staff 2: Entrenador -->
                     <div class="personal-card bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-                         data-nombre="Luis Gómez"
-                         data-rol="Entrenador"
-                         data-turno="Tarde (2:00 PM - 10:00 PM)"
-                         data-email="luis.gomez@pandafitness.pe"
-                         data-telefono="987 654 321"
-                         data-dni="70891234"
-                         data-especialidad="Musculación, hipertrofia y acondicionamiento físico"
-                         data-estado="Activo"
-                         data-acceso="Ayer, 01:50 PM">
+                        data-nombre="Luis Gómez" data-rol="Entrenador" data-turno="Tarde (2:00 PM - 10:00 PM)"
+                        data-email="luis.gomez@pandafitness.pe" data-telefono="987 654 321" data-dni="70891234"
+                        data-especialidad="Musculación, hipertrofia y acondicionamiento físico" data-estado="Activo"
+                        data-acceso="Ayer, 01:50 PM">
                         <div>
                             <div class="flex justify-between items-start mb-4">
                                 <div class="flex items-center min-w-0">
-                                    <div class="card-avatar w-11 h-11 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
+                                    <div
+                                        class="card-avatar w-11 h-11 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
                                         <i class="ph ph-barbell"></i>
                                     </div>
                                     <div class="ml-3 min-w-0">
                                         <h4 class="card-nombre font-bold text-gray-900 truncate">Luis Gómez</h4>
-                                        <span class="card-rol px-2 py-0.5 bg-orange-100 text-orange-700 rounded text-[10px] font-bold uppercase tracking-wider">Entrenador</span>
+                                        <span
+                                            class="card-rol px-2 py-0.5 bg-orange-100 text-orange-700 rounded text-[10px] font-bold uppercase tracking-wider">Entrenador</span>
                                     </div>
                                 </div>
-                                <span class="card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold">Activo</span>
+                                <span
+                                    class="card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold">Activo</span>
                             </div>
-                            <div class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
-                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">Tarde (2:00 PM - 10:00 PM)</span></p>
-                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">987 654 321</span></p>
-                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong> <span class="card-acceso">Ayer, 01:50 PM</span></p>
+                            <div
+                                class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">Tarde (2:00 PM
+                                        - 10:00 PM)</span></p>
+                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">987 654
+                                        321</span></p>
+                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong>
+                                    <span class="card-acceso">Ayer, 01:50 PM</span>
+                                </p>
                             </div>
                         </div>
                         <div class="flex gap-2 pt-2 border-t border-gray-100">
-                            <button onclick="viewPersonalDetails(this)" class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Ver detalles completos">
+                            <button onclick="viewPersonalDetails(this)"
+                                class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors"
+                                title="Ver detalles completos">
                                 <i class="ph ph-eye mr-1.5 text-base"></i> Ver Más
                             </button>
-                            <button onclick="editPersonal(this)" class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Editar información">
+                            <button onclick="editPersonal(this)"
+                                class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors"
+                                title="Editar información">
                                 <i class="ph ph-pencil-simple mr-1.5 text-base"></i> Editar
                             </button>
                         </div>
@@ -517,39 +854,46 @@
 
                     <!-- Tarjeta de Staff 3: Administrador -->
                     <div class="personal-card bg-white border border-gray-200 rounded-xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-                         data-nombre="Carlos Mendoza"
-                         data-rol="Administrador"
-                         data-turno="Completo (8:00 AM - 5:00 PM)"
-                         data-email="carlos.mendoza@pandafitness.pe"
-                         data-telefono="999 888 777"
-                         data-dni="45678912"
-                         data-especialidad="Gestión general, finanzas y auditoría de cajas"
-                         data-estado="Activo"
-                         data-acceso="Hoy, 08:15 AM">
+                        data-nombre="Carlos Mendoza" data-rol="Administrador" data-turno="Completo (8:00 AM - 5:00 PM)"
+                        data-email="carlos.mendoza@pandafitness.pe" data-telefono="999 888 777" data-dni="45678912"
+                        data-especialidad="Gestión general, finanzas y auditoría de cajas" data-estado="Activo"
+                        data-acceso="Hoy, 08:15 AM">
                         <div>
                             <div class="flex justify-between items-start mb-4">
                                 <div class="flex items-center min-w-0">
-                                    <div class="card-avatar w-11 h-11 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-lg flex-shrink-0">
+                                    <div
+                                        class="card-avatar w-11 h-11 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-lg flex-shrink-0">
                                         <i class="ph ph-shield-check"></i>
                                     </div>
                                     <div class="ml-3 min-w-0">
                                         <h4 class="card-nombre font-bold text-gray-900 truncate">Carlos Mendoza</h4>
-                                        <span class="card-rol px-2 py-0.5 bg-blue-100 text-panda-blue rounded text-[10px] font-bold uppercase tracking-wider">Administrador</span>
+                                        <span
+                                            class="card-rol px-2 py-0.5 bg-blue-100 text-panda-blue rounded text-[10px] font-bold uppercase tracking-wider">Administrador</span>
                                     </div>
                                 </div>
-                                <span class="card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold">Activo</span>
+                                <span
+                                    class="card-estado-badge px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-semibold">Activo</span>
                             </div>
-                            <div class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
-                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">Completo (8:00 AM - 5:00 PM)</span></p>
-                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">999 888 777</span></p>
-                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong> <span class="card-acceso">Hoy, 08:15 AM</span></p>
+                            <div
+                                class="text-xs sm:text-sm text-gray-500 space-y-1.5 mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <p><strong class="text-gray-700">Turno:</strong> <span class="card-turno">Completo (8:00
+                                        AM - 5:00 PM)</span></p>
+                                <p><strong class="text-gray-700">Teléfono:</strong> <span class="card-telefono">999 888
+                                        777</span></p>
+                                <p class="text-[11px] text-gray-400"><strong class="text-gray-500">Acceso:</strong>
+                                    <span class="card-acceso">Hoy, 08:15 AM</span>
+                                </p>
                             </div>
                         </div>
                         <div class="flex gap-2 pt-2 border-t border-gray-100">
-                            <button onclick="viewPersonalDetails(this)" class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Ver detalles completos">
+                            <button onclick="viewPersonalDetails(this)"
+                                class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors"
+                                title="Ver detalles completos">
                                 <i class="ph ph-eye mr-1.5 text-base"></i> Ver Más
                             </button>
-                            <button onclick="editPersonal(this)" class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors" title="Editar información">
+                            <button onclick="editPersonal(this)"
+                                class="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors"
+                                title="Editar información">
                                 <i class="ph ph-pencil-simple mr-1.5 text-base"></i> Editar
                             </button>
                         </div>
@@ -560,24 +904,36 @@
             <!-- VISTA 4: INVENTARIO AVANZADO -->
             <div id="view-inventario" class="admin-view space-y-6 hidden animate-fade-in">
 
+                <!-- Header de Inventario y Botón Nuevo Producto -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 sm:hidden">Control de Inventario</h2>
+                        <p class="text-xs sm:text-sm text-gray-500">Supervisión de stock, costos de compra, precios de venta y reposición de suplementos y bebidas.</p>
+                    </div>
+                    <button onclick="openProductoModal()"
+                        class="w-full sm:w-auto bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center shadow-md shadow-panda-blue/20">
+                        <i class="ph ph-plus font-bold mr-2"></i> Nuevo Producto
+                    </button>
+                </div>
+
                 <!-- Buscador y Alertas Responsivos -->
                 <div
                     class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
                     <div class="relative flex-1 max-w-md">
                         <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-lg"></i>
-                        <input type="text" placeholder="Buscar producto, código o proveedor..."
+                        <input type="text" id="inventario-search-input" placeholder="Buscar producto, código o proveedor..."
                             class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-10 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                     </div>
-                    <div
+                    <div id="inventario-stock-alert-container"
                         class="flex items-center justify-center sm:justify-start text-xs sm:text-sm font-medium text-orange-600 bg-orange-50 border border-orange-100 px-3.5 py-2.5 rounded-lg">
                         <i class="ph ph-warning mr-2 text-base flex-shrink-0"></i>
-                        <span>2 Productos con stock bajo</span>
+                        <span id="inventario-stock-alert-text">2 Productos con stock bajo</span>
                     </div>
                 </div>
 
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                     <div class="overflow-x-auto custom-scrollbar">
-                        <table class="w-full text-left border-collapse min-w-[650px]">
+                        <table class="w-full text-left border-collapse min-w-[700px]">
                             <thead>
                                 <tr
                                     class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
@@ -587,11 +943,20 @@
                                     <th class="p-4 font-semibold">Precio Venta</th>
                                     <th class="p-4 font-semibold">Stock / Barra</th>
                                     <th class="p-4 font-semibold">Estado</th>
+                                    <th class="p-4 font-semibold text-right">Acciones</th>
                                 </tr>
                             </thead>
-                            <tbody class="text-sm divide-y divide-gray-100">
+                            <tbody id="inventario-table-body" class="text-sm divide-y divide-gray-100">
                                 <!-- Fila 1 -->
-                                <tr class="hover:bg-gray-50 transition-colors">
+                                <tr class="hover:bg-gray-50 transition-colors"
+                                    data-nombre="Proteína Whey 2kg"
+                                    data-sku="SUP-WH-001"
+                                    data-proveedor="NutriCorp Perú"
+                                    data-costo="120.00"
+                                    data-precio="180.00"
+                                    data-stock="45"
+                                    data-minstock="10"
+                                    data-estado="Óptimo">
                                     <td class="p-4">
                                         <p class="font-bold text-gray-900">Proteína Whey 2kg</p>
                                         <p class="text-xs text-gray-400">SKU: SUP-WH-001</p>
@@ -611,9 +976,36 @@
                                     <td class="p-4"><span
                                             class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Óptimo</span>
                                     </td>
+                                    <td class="p-4 text-right">
+                                        <div class="flex items-center justify-end space-x-1">
+                                            <button onclick="editProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
+                                                title="Editar producto">
+                                                <i class="ph ph-pencil-simple text-lg"></i>
+                                            </button>
+                                            <button onclick="toggleArchiveProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors btn-archive-producto"
+                                                title="Archivar producto">
+                                                <i class="ph ph-archive text-lg"></i>
+                                            </button>
+                                            <button onclick="deleteProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-panda-red hover:bg-red-50 rounded-lg transition-colors"
+                                                title="Eliminar producto">
+                                                <i class="ph ph-trash text-lg"></i>
+                                            </button>
+                                        </div>
+                                    </td>
                                 </tr>
                                 <!-- Fila 2 (Alerta) -->
-                                <tr class="hover:bg-gray-50 transition-colors bg-orange-50/30">
+                                <tr class="hover:bg-gray-50 transition-colors bg-orange-50/30"
+                                    data-nombre="Botella Agua 600ml"
+                                    data-sku="BEB-AG-005"
+                                    data-proveedor="Distribuidora San Luis"
+                                    data-costo="1.20"
+                                    data-precio="3.00"
+                                    data-stock="12"
+                                    data-minstock="20"
+                                    data-estado="Stock Bajo">
                                     <td class="p-4">
                                         <p class="font-bold text-gray-900">Botella Agua 600ml</p>
                                         <p class="text-xs text-gray-400">SKU: BEB-AG-005</p>
@@ -633,6 +1025,123 @@
                                     <td class="p-4"><span
                                             class="px-2.5 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">Stock
                                             Bajo</span></td>
+                                    <td class="p-4 text-right">
+                                        <div class="flex items-center justify-end space-x-1">
+                                            <button onclick="editProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
+                                                title="Editar producto">
+                                                <i class="ph ph-pencil-simple text-lg"></i>
+                                            </button>
+                                            <button onclick="toggleArchiveProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors btn-archive-producto"
+                                                title="Archivar producto">
+                                                <i class="ph ph-archive text-lg"></i>
+                                            </button>
+                                            <button onclick="deleteProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-panda-red hover:bg-red-50 rounded-lg transition-colors"
+                                                title="Eliminar producto">
+                                                <i class="ph ph-trash text-lg"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- Fila 3 -->
+                                <tr class="hover:bg-gray-50 transition-colors"
+                                    data-nombre="Creatina Monohidratada 300g"
+                                    data-sku="SUP-CR-002"
+                                    data-proveedor="Universal Nutrition"
+                                    data-costo="75.00"
+                                    data-precio="115.00"
+                                    data-stock="28"
+                                    data-minstock="10"
+                                    data-estado="Óptimo">
+                                    <td class="p-4">
+                                        <p class="font-bold text-gray-900">Creatina Monohidratada 300g</p>
+                                        <p class="text-xs text-gray-400">SKU: SUP-CR-002</p>
+                                    </td>
+                                    <td class="p-4 text-gray-600">Universal Nutrition</td>
+                                    <td class="p-4 text-gray-600">S/ 75.00</td>
+                                    <td class="p-4 font-medium text-gray-900">S/ 115.00</td>
+                                    <td class="p-4">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-xs font-bold text-gray-700">28 uds</span>
+                                            <span class="text-[10px] text-gray-400">Min: 10</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                            <div class="bg-green-500 h-1.5 rounded-full" style="width: 60%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4"><span
+                                            class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Óptimo</span>
+                                    </td>
+                                    <td class="p-4 text-right">
+                                        <div class="flex items-center justify-end space-x-1">
+                                            <button onclick="editProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
+                                                title="Editar producto">
+                                                <i class="ph ph-pencil-simple text-lg"></i>
+                                            </button>
+                                            <button onclick="toggleArchiveProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors btn-archive-producto"
+                                                title="Archivar producto">
+                                                <i class="ph ph-archive text-lg"></i>
+                                            </button>
+                                            <button onclick="deleteProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-panda-red hover:bg-red-50 rounded-lg transition-colors"
+                                                title="Eliminar producto">
+                                                <i class="ph ph-trash text-lg"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- Fila 4 (Alerta) -->
+                                <tr class="hover:bg-gray-50 transition-colors bg-orange-50/30"
+                                    data-nombre="Bebida Isotónica 500ml"
+                                    data-sku="BEB-GA-012"
+                                    data-proveedor="Pepsico Bebidas"
+                                    data-costo="2.50"
+                                    data-precio="4.50"
+                                    data-stock="6"
+                                    data-minstock="15"
+                                    data-estado="Stock Bajo">
+                                    <td class="p-4">
+                                        <p class="font-bold text-gray-900">Bebida Isotónica 500ml</p>
+                                        <p class="text-xs text-gray-400">SKU: BEB-GA-012</p>
+                                    </td>
+                                    <td class="p-4 text-gray-600">Pepsico Bebidas</td>
+                                    <td class="p-4 text-gray-600">S/ 2.50</td>
+                                    <td class="p-4 font-medium text-gray-900">S/ 4.50</td>
+                                    <td class="p-4">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-xs font-bold text-orange-600">6 uds</span>
+                                            <span class="text-[10px] text-gray-400">Min: 15</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                            <div class="bg-orange-500 h-1.5 rounded-full" style="width: 20%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4"><span
+                                            class="px-2.5 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">Stock
+                                            Bajo</span></td>
+                                    <td class="p-4 text-right">
+                                        <div class="flex items-center justify-end space-x-1">
+                                            <button onclick="editProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
+                                                title="Editar producto">
+                                                <i class="ph ph-pencil-simple text-lg"></i>
+                                            </button>
+                                            <button onclick="toggleArchiveProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors btn-archive-producto"
+                                                title="Archivar producto">
+                                                <i class="ph ph-archive text-lg"></i>
+                                            </button>
+                                            <button onclick="deleteProducto(this)"
+                                                class="p-1.5 text-gray-400 hover:text-panda-red hover:bg-red-50 rounded-lg transition-colors"
+                                                title="Eliminar producto">
+                                                <i class="ph ph-trash text-lg"></i>
+                                            </button>
+                                        </div>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -708,12 +1217,41 @@
             <div id="view-ajustes" class="admin-view space-y-6 hidden animate-fade-in">
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Tarjeta Tema y Apariencia -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-6 lg:col-span-2">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xl mr-3" id="admin-theme-icon-box">
+                                    <i class="ph ph-sun text-2xl" id="admin-theme-card-icon"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-base sm:text-lg font-bold text-gray-900">Tema y Apariencia del Sistema</h3>
+                                    <p class="text-xs text-gray-500">Alterna la interfaz entre Modo Claro y Modo Oscuro</p>
+                                </div>
+                            </div>
+                            <span id="admin-theme-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Modo Claro</span>
+                        </div>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="setTheme('light')" id="admin-btn-light"
+                                class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 border border-gray-200 transition-all bg-panda-blue text-white shadow-sm">
+                                <i class="ph ph-sun text-lg"></i>
+                                <span>Modo Claro</span>
+                            </button>
+                            <button onclick="setTheme('dark')" id="admin-btn-dark"
+                                class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border border-gray-200 text-gray-600 hover:bg-gray-50 transition-all">
+                                <i class="ph ph-moon text-lg"></i>
+                                <span>Modo Oscuro</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Tarjeta APIs Pagos -->
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-6">
                         <div class="flex items-center mb-5">
                             <div
                                 class="w-10 h-10 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center text-xl mr-3">
-                                <i class="ph ph-credit-card"></i></div>
+                                <i class="ph ph-credit-card"></i>
+                            </div>
                             <h3 class="text-base sm:text-lg font-bold text-gray-900">Pasarelas de Pago</h3>
                         </div>
 
@@ -743,7 +1281,8 @@
                         <div class="flex items-center mb-5">
                             <div
                                 class="w-10 h-10 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center text-xl mr-3">
-                                <i class="ph ph-door"></i></div>
+                                <i class="ph ph-door"></i>
+                            </div>
                             <h3 class="text-base sm:text-lg font-bold text-gray-900">Hardware & Torniquetes</h3>
                         </div>
 
@@ -784,7 +1323,8 @@
                         <div class="flex items-center mb-5">
                             <div
                                 class="w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center text-xl mr-3">
-                                <i class="ph ph-whatsapp-logo"></i></div>
+                                <i class="ph ph-whatsapp-logo"></i>
+                            </div>
                             <h3 class="text-base sm:text-lg font-bold text-gray-900">Automatización WhatsApp / Email
                             </h3>
                         </div>
@@ -824,52 +1364,65 @@
     </main>
 
     <!-- Modal Formulario de Nuevo / Editar Plan -->
-    <div id="modal-nuevo-plan" class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col max-h-[90vh] transform transition-all">
+    <div id="modal-nuevo-plan"
+        class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
+        <div
+            class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col max-h-[90vh] transform transition-all">
             <!-- Header Modal -->
-            <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white flex-shrink-0">
+            <div
+                class="px-6 py-5 border-b border-gray-100 dark:border-zinc-800 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white dark:from-[#18181B] dark:to-[#18181B] dark:bg-[#18181B] flex-shrink-0">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-panda-blue flex items-center justify-center text-xl font-bold flex-shrink-0">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-blue-50 text-panda-blue dark:bg-blue-900/30 dark:text-blue-400 flex items-center justify-center text-xl font-bold flex-shrink-0">
                         <i class="ph ph-ticket"></i>
                     </div>
                     <div>
-                        <h3 id="modal-plan-titulo" class="text-base sm:text-lg font-bold text-gray-900">Crear Nuevo Plan</h3>
-                        <p id="modal-plan-subtitulo" class="text-xs text-gray-500">Configura la membresía para el catálogo de clientes</p>
+                        <h3 id="modal-plan-titulo" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Crear Nuevo Plan
+                        </h3>
+                        <p id="modal-plan-subtitulo" class="text-xs text-gray-500 dark:text-zinc-400">Configura la membresía para el
+                            catálogo de clientes</p>
                     </div>
                 </div>
-                <button type="button" onclick="closePlanModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Cerrar modal">
+                <button type="button" onclick="closePlanModal()"
+                    class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:text-white dark:hover:bg-zinc-800 transition-colors"
+                    aria-label="Cerrar modal">
                     <i class="ph ph-x text-xl"></i>
                 </button>
             </div>
 
             <!-- Formulario -->
-            <form id="form-nuevo-plan" onsubmit="handlePlanFormSubmit(event)" class="overflow-y-auto p-6 space-y-4 no-scrollbar">
+            <form id="form-nuevo-plan" onsubmit="handlePlanFormSubmit(event)"
+                class="overflow-y-auto p-6 space-y-4 no-scrollbar">
                 <!-- Nombre del plan -->
                 <div>
-                    <label for="plan-nombre" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="plan-nombre"
+                        class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                         Nombre de la Membresía / Plan <span class="text-panda-red">*</span>
                     </label>
                     <input type="text" id="plan-nombre" required placeholder="Ej. Plan Pro Panda Anual"
-                           class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                        class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                 </div>
 
                 <!-- Precio y Frecuencia -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="plan-precio" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="plan-precio"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Precio Base (S/) <span class="text-panda-red">*</span>
                         </label>
                         <div class="relative">
                             <span class="absolute left-3 top-2.5 text-xs font-bold text-gray-400">S/</span>
                             <input type="number" id="plan-precio" step="0.50" min="1" required placeholder="129.00"
-                                   class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-8 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-8 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                         </div>
                     </div>
                     <div>
-                        <label for="plan-frecuencia" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="plan-frecuencia"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Modalidad de Cobro
                         </label>
-                        <select id="plan-frecuencia" class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                        <select id="plan-frecuencia"
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
                             <option value=" / mes">Mensual (/ mes)</option>
                             <option value=" / trimestre">Trimestral (/ trimestre)</option>
                             <option value=" / año">Anual (/ año)</option>
@@ -881,20 +1434,25 @@
                 <!-- Duración en días (SOLO NÚMEROS) y Estado -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="plan-duracion" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="plan-duracion"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Duración (en días) <span class="text-panda-red">*</span>
                         </label>
                         <div class="relative">
-                            <input type="number" id="plan-duracion" min="1" step="1" required placeholder="Ej. 15, 30, 90"
-                                   class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pr-14 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
-                            <span class="absolute right-3.5 top-2.5 text-xs font-semibold text-gray-400 select-none pointer-events-none">Días</span>
+                            <input type="number" id="plan-duracion" min="1" step="1" required
+                                placeholder="Ej. 15, 30, 90"
+                                class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pr-14 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            <span
+                                class="absolute right-3.5 top-2.5 text-xs font-semibold text-gray-400 select-none pointer-events-none">Días</span>
                         </div>
                     </div>
                     <div>
-                        <label for="plan-estado" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="plan-estado"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Estado Inicial
                         </label>
-                        <select id="plan-estado" class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                        <select id="plan-estado"
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
                             <option value="Activo">Activo</option>
                             <option value="Inactivo">Inactivo</option>
                         </select>
@@ -903,22 +1461,25 @@
 
                 <!-- Restricciones / Beneficios -->
                 <div>
-                    <label for="plan-restricciones" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="plan-restricciones"
+                        class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                         Restricciones o Beneficios <span class="text-gray-400 font-normal lowercase">(opcional)</span>
                     </label>
-                    <input type="text" id="plan-restricciones" placeholder="Ej. Acceso total 24/7, Clases grupales y sauna incluidos"
-                           class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    <input type="text" id="plan-restricciones"
+                        placeholder="Ej. Acceso total 24/7, Clases grupales y sauna incluidos"
+                        class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                 </div>
 
                 <!-- Footer Acciones -->
                 <div class="pt-4 border-t border-gray-100 flex items-center justify-end space-x-3">
                     <button type="button" onclick="closePlanModal()"
-                            class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
+                        class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
                         Cancelar
                     </button>
                     <button type="submit" id="btn-submit-plan"
-                            class="bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
-                        <i class="ph ph-check font-bold mr-2"></i> <span id="btn-submit-plan-text">Confirmar y Guardar</span>
+                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
+                        <i class="ph ph-check font-bold mr-2"></i> <span id="btn-submit-plan-text">Confirmar y
+                            Guardar</span>
                     </button>
                 </div>
             </form>
@@ -926,40 +1487,56 @@
     </div>
 
     <!-- Modal Formulario Añadir / Editar Personal -->
-    <div id="modal-personal" class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col max-h-[90vh] transform transition-all">
+    <div id="modal-personal"
+        class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
+        <div
+            class="bg-white dark:bg-[#18181B] rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 dark:border-zinc-800 flex flex-col max-h-[90vh] transform transition-all">
             <!-- Header Modal -->
-            <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white flex-shrink-0">
+            <div
+                class="px-6 py-5 border-b border-gray-100 dark:border-zinc-800 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white dark:from-[#18181B] dark:to-[#18181B] dark:bg-[#18181B] flex-shrink-0">
                 <div class="flex items-center space-x-3">
-                    <div id="modal-personal-icon-container" class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-xl font-bold flex-shrink-0">
+                    <div id="modal-personal-icon-container"
+                        class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 flex items-center justify-center text-xl font-bold flex-shrink-0">
                         <i id="modal-personal-icon" class="ph ph-user-plus"></i>
                     </div>
                     <div>
-                        <h3 id="modal-personal-titulo" class="text-base sm:text-lg font-bold text-gray-900">Añadir Nuevo Personal</h3>
-                        <p id="modal-personal-subtitulo" class="text-xs text-gray-500">Registra staff para recepcionistas, entrenadores o administradores</p>
+                        <h3 id="modal-personal-titulo" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Añadir Nuevo
+                            Personal</h3>
+                        <p id="modal-personal-subtitulo" class="text-xs text-gray-500 dark:text-zinc-400">Registra staff para
+                            recepcionistas, entrenadores o administradores</p>
                     </div>
                 </div>
-                <button type="button" onclick="closePersonalModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Cerrar modal">
+                <button type="button" onclick="closePersonalModal()"
+                    class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:text-white dark:hover:bg-zinc-800 transition-colors"
+                    aria-label="Cerrar modal">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+                    aria-label="Cerrar modal">
                     <i class="ph ph-x text-xl"></i>
                 </button>
             </div>
 
             <!-- Formulario Personal -->
-            <form id="form-personal" onsubmit="handlePersonalFormSubmit(event)" class="overflow-y-auto p-6 space-y-4 no-scrollbar">
+            <form id="form-personal" onsubmit="handlePersonalFormSubmit(event)"
+                class="overflow-y-auto p-6 space-y-4 no-scrollbar">
                 <!-- Nombre y Rol -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="staff-nombre" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="staff-nombre"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Nombre Completo <span class="text-panda-red">*</span>
                         </label>
                         <input type="text" id="staff-nombre" required placeholder="Ej. Mariana Torres"
-                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                     </div>
                     <div>
-                        <label for="staff-rol" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="staff-rol"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Rol / Cargo <span class="text-panda-red">*</span>
                         </label>
-                        <select id="staff-rol" required class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                        <select id="staff-rol" required
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
                             <option value="Recepcionista">Recepcionista</option>
                             <option value="Entrenador">Entrenador</option>
                             <option value="Administrador">Administrador</option>
@@ -970,10 +1547,12 @@
                 <!-- Turno y Estado -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="staff-turno" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="staff-turno"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Turno / Horario <span class="text-panda-red">*</span>
                         </label>
-                        <select id="staff-turno" required class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                        <select id="staff-turno" required
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
                             <option value="Mañana (6:00 AM - 2:00 PM)">Mañana (6:00 AM - 2:00 PM)</option>
                             <option value="Tarde (2:00 PM - 10:00 PM)">Tarde (2:00 PM - 10:00 PM)</option>
                             <option value="Noche (10:00 PM - 6:00 AM)">Noche (10:00 PM - 6:00 AM)</option>
@@ -982,10 +1561,12 @@
                         </select>
                     </div>
                     <div>
-                        <label for="staff-estado" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="staff-estado"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Estado
                         </label>
-                        <select id="staff-estado" class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                        <select id="staff-estado"
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
                             <option value="Activo">Activo</option>
                             <option value="Inactivo">Inactivo</option>
                             <option value="Vacaciones">Vacaciones</option>
@@ -996,48 +1577,53 @@
                 <!-- Correo y Teléfono -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="staff-email" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="staff-email"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Correo Corporativo <span class="text-panda-red">*</span>
                         </label>
                         <input type="email" id="staff-email" required placeholder="nombre@pandafitness.pe"
-                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                     </div>
                     <div>
-                        <label for="staff-telefono" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="staff-telefono"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Teléfono / WhatsApp <span class="text-panda-red">*</span>
                         </label>
                         <input type="text" id="staff-telefono" required placeholder="987 654 321"
-                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                     </div>
                 </div>
 
                 <!-- DNI y Especialidad -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="staff-dni" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="staff-dni"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             DNI / Documento <span class="text-panda-red">*</span>
                         </label>
                         <input type="text" id="staff-dni" required maxlength="12" placeholder="72345678"
-                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                     </div>
                     <div>
-                        <label for="staff-especialidad" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label for="staff-especialidad"
+                            class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                             Especialidad o Área
                         </label>
                         <input type="text" id="staff-especialidad" placeholder="Ej. Crossfit, Caja, etc."
-                               class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                            class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
                     </div>
                 </div>
 
                 <!-- Footer Acciones -->
                 <div class="pt-4 border-t border-gray-100 flex items-center justify-end space-x-3">
                     <button type="button" onclick="closePersonalModal()"
-                            class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
+                        class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">
                         Cancelar
                     </button>
                     <button type="submit" id="btn-submit-personal"
-                            class="bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
-                        <i class="ph ph-check font-bold mr-2"></i> <span id="btn-submit-personal-text">Guardar Personal</span>
+                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
+                        <i class="ph ph-check font-bold mr-2"></i> <span id="btn-submit-personal-text">Guardar
+                            Personal</span>
                     </button>
                 </div>
             </form>
@@ -1045,26 +1631,39 @@
     </div>
 
     <!-- Modal Ver Más: Detalle del Personal -->
-    <div id="modal-detalle-personal" class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col max-h-[90vh] transform transition-all">
+    <div id="modal-detalle-personal"
+        class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
+        <div
+            class="bg-white dark:bg-[#18181B] rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 dark:border-zinc-800 flex flex-col max-h-[90vh] transform transition-all">
             <!-- Header Modal con Avatar -->
-            <div class="px-6 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white flex items-center justify-between flex-shrink-0">
+            <div
+                class="px-6 py-6 border-b border-gray-100 dark:border-zinc-800 bg-gradient-to-r from-gray-50 to-white dark:from-[#18181B] dark:to-[#18181B] dark:bg-[#18181B] flex items-center justify-between flex-shrink-0">
                 <div class="flex items-center space-x-4 min-w-0">
-                    <div id="detail-avatar" class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-2xl flex-shrink-0 bg-purple-50 text-purple-700 shadow-sm">
+                    <div id="detail-avatar"
+                        class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-2xl flex-shrink-0 bg-purple-50 text-purple-700 shadow-sm">
                         <i class="ph ph-user"></i>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center space-x-2">
-                            <h3 id="detail-nombre" class="text-lg font-bold text-gray-900 truncate">Nombre del Personal</h3>
-                            <span id="detail-estado" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700">Activo</span>
+                            <h3 id="detail-nombre" class="text-lg font-bold text-gray-900 dark:text-white truncate">Nombre del Personal
+                            </h3>
+                            <span id="detail-estado"
+                                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700">Activo</span>
                         </div>
                         <div class="flex items-center space-x-2 mt-1">
-                            <span id="detail-rol" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-purple-700">Recepcionista</span>
+                            <span id="detail-rol"
+                                class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-purple-700">Recepcionista</span>
                             <span id="detail-acceso" class="text-xs text-gray-400">Último acceso: Hoy</span>
                         </div>
                     </div>
                 </div>
-                <button type="button" onclick="closePersonalDetailsModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors" aria-label="Cerrar modal">
+                <button type="button" onclick="closePersonalDetailsModal()"
+                    class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:text-white dark:hover:bg-zinc-800 transition-colors"
+                    aria-label="Cerrar modal">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+                    aria-label="Cerrar modal">
                     <i class="ph ph-x text-xl"></i>
                 </button>
             </div>
@@ -1081,18 +1680,22 @@
                         <p id="detail-turno" class="text-sm font-bold text-gray-900 mt-0.5">Mañana (6AM - 2PM)</p>
                     </div>
                     <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
-                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Correo Electrónico</p>
-                        <p id="detail-email" class="text-sm font-semibold text-gray-800 mt-0.5 truncate">usuario@pandafitness.pe</p>
+                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Correo Electrónico
+                        </p>
+                        <p id="detail-email" class="text-sm font-semibold text-gray-800 mt-0.5 truncate">
+                            usuario@pandafitness.pe</p>
                     </div>
                     <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
-                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Teléfono / WhatsApp</p>
+                        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Teléfono / WhatsApp
+                        </p>
                         <p id="detail-telefono" class="text-sm font-semibold text-gray-800 mt-0.5">+51 987 654 321</p>
                     </div>
                 </div>
 
                 <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
                     <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Área o Especialidad</p>
-                    <p id="detail-especialidad" class="text-sm text-gray-700 mt-0.5 font-medium">Atención al cliente y caja</p>
+                    <p id="detail-especialidad" class="text-sm text-gray-700 mt-0.5 font-medium">Atención al cliente y
+                        caja</p>
                 </div>
 
                 <div class="bg-blue-50/60 p-3.5 rounded-xl border border-blue-100">
@@ -1100,26 +1703,187 @@
                         <i class="ph ph-shield-check text-base"></i>
                         <p class="text-xs font-bold uppercase tracking-wider">Permisos en el Sistema</p>
                     </div>
-                    <p id="detail-permisos" class="text-xs text-gray-600">Acceso a módulo de caja, ventas de mostrador y registro de membresías.</p>
+                    <p id="detail-permisos" class="text-xs text-gray-600">Acceso a módulo de caja, ventas de mostrador y
+                        registro de membresías.</p>
                 </div>
             </div>
 
             <!-- Footer Acciones -->
             <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between flex-shrink-0">
                 <button type="button" onclick="closePersonalDetailsModal()"
-                        class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-200 transition-colors">
+                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-200 transition-colors">
                     Cerrar
                 </button>
                 <button type="button" id="btn-edit-from-details"
-                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
+                    class="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
                     <i class="ph ph-pencil-simple font-bold mr-1.5"></i> Editar Información
                 </button>
             </div>
         </div>
     </div>
 
+    <!-- Modal Formulario de Nuevo / Editar Producto -->
+    <div id="modal-producto"
+        class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
+        <div
+            class="bg-white dark:bg-[#18181B] rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 dark:border-zinc-800 flex flex-col max-h-[90vh] transform transition-all">
+            <!-- Header Modal -->
+            <div
+                class="px-6 py-5 border-b border-gray-100 dark:border-zinc-800 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white dark:from-[#18181B] dark:to-[#18181B] dark:bg-[#18181B] flex-shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-blue-50 text-panda-blue dark:bg-blue-900/30 dark:text-blue-400 flex items-center justify-center text-xl font-bold flex-shrink-0">
+                        <i class="ph ph-package"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-producto-titulo" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Agregar Nuevo Producto</h3>
+                        <p id="modal-producto-subtitulo" class="text-xs text-gray-500 dark:text-zinc-400">Registra un nuevo ítem o suplemento en el catálogo</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeProductoModal()"
+                    class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:text-white dark:hover:bg-zinc-800 transition-colors"
+                    aria-label="Cerrar modal">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Formulario -->
+            <form id="form-producto" onsubmit="handleProductoFormSubmit(event)"
+                class="overflow-y-auto p-6 space-y-4 no-scrollbar">
+                <!-- Nombre del Producto -->
+                <div>
+                    <label for="prod-nombre"
+                        class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
+                        Nombre del Producto <span class="text-panda-red">*</span>
+                    </label>
+                    <input type="text" id="prod-nombre" required placeholder="Ej. Proteína Whey 2kg, BCAA 500g"
+                        class="w-full bg-gray-50 dark:bg-[#141416] border border-gray-200 dark:border-zinc-700 text-gray-900 dark:text-white text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                </div>
+
+                <!-- SKU y Proveedor -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="prod-sku"
+                            class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
+                            Código / SKU <span class="text-panda-red">*</span>
+                        </label>
+                        <input type="text" id="prod-sku" required placeholder="Ej. SUP-WH-001"
+                            class="w-full bg-gray-50 dark:bg-[#141416] border border-gray-200 dark:border-zinc-700 text-gray-900 dark:text-white text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all uppercase">
+                    </div>
+                    <div>
+                        <label for="prod-proveedor"
+                            class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
+                            Proveedor <span class="text-panda-red">*</span>
+                        </label>
+                        <input type="text" id="prod-proveedor" required placeholder="Ej. NutriCorp Perú"
+                            class="w-full bg-gray-50 dark:bg-[#141416] border border-gray-200 dark:border-zinc-700 text-gray-900 dark:text-white text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                </div>
+
+                <!-- Costo de Compra y Precio de Venta -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="prod-costo"
+                            class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
+                            Costo de Compra (S/) <span class="text-panda-red">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-xs font-bold text-gray-400">S/</span>
+                            <input type="number" id="prod-costo" step="0.10" min="0" required placeholder="120.00"
+                                class="w-full bg-gray-50 dark:bg-[#141416] border border-gray-200 dark:border-zinc-700 text-gray-900 dark:text-white text-sm rounded-lg pl-8 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="prod-precio"
+                            class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
+                            Precio de Venta (S/) <span class="text-panda-red">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-xs font-bold text-gray-400">S/</span>
+                            <input type="number" id="prod-precio" step="0.10" min="0" required placeholder="180.00"
+                                class="w-full bg-gray-50 dark:bg-[#141416] border border-gray-200 dark:border-zinc-700 text-gray-900 dark:text-white text-sm rounded-lg pl-8 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Actual, Stock Mínimo y Estado -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="prod-stock"
+                            class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
+                            Stock Actual <span class="text-panda-red">*</span>
+                        </label>
+                        <input type="number" id="prod-stock" min="0" step="1" required placeholder="45"
+                            class="w-full bg-gray-50 dark:bg-[#141416] border border-gray-200 dark:border-zinc-700 text-gray-900 dark:text-white text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                    <div>
+                        <label for="prod-minstock"
+                            class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
+                            Stock Mínimo <span class="text-panda-red">*</span>
+                        </label>
+                        <input type="number" id="prod-minstock" min="0" step="1" required placeholder="10"
+                            class="w-full bg-gray-50 dark:bg-[#141416] border border-gray-200 dark:border-zinc-700 text-gray-900 dark:text-white text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all">
+                    </div>
+                    <div>
+                        <label for="prod-estado"
+                            class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
+                            Estado
+                        </label>
+                        <select id="prod-estado"
+                            class="w-full bg-gray-50 dark:bg-[#141416] border border-gray-200 dark:border-zinc-700 text-gray-900 dark:text-white text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer">
+                            <option value="Auto">Automático</option>
+                            <option value="Óptimo">Óptimo</option>
+                            <option value="Stock Bajo">Stock Bajo</option>
+                            <option value="Agotado">Agotado</option>
+                            <option value="Archivado">Archivado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Footer Acciones -->
+                <div class="pt-4 border-t border-gray-100 dark:border-zinc-800 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closeProductoModal()"
+                        class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-submit-producto"
+                        class="bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20">
+                        <i class="ph ph-check font-bold mr-2"></i> <span id="btn-submit-producto-text">Guardar Producto</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación para Eliminar Producto -->
+    <div id="modal-eliminar-producto"
+        class="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden animate-fade-in">
+        <div class="bg-white dark:bg-[#18181B] rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-100 dark:border-zinc-800 flex flex-col transform transition-all">
+            <div class="p-6 text-center">
+                <div class="w-14 h-14 rounded-full bg-red-100 text-panda-red dark:bg-red-950/50 dark:text-red-400 flex items-center justify-center text-3xl mx-auto mb-4">
+                    <i class="ph ph-trash"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">¿Eliminar Producto?</h3>
+                <p class="text-sm text-gray-500 dark:text-zinc-400 mb-6">
+                    ¿Estás seguro de que deseas eliminar permanentemente <strong id="delete-product-name" class="text-gray-900 dark:text-white font-semibold"></strong> del inventario? Esta acción no se puede deshacer.
+                </p>
+                <div class="flex items-center justify-center space-x-3">
+                    <button type="button" onclick="closeDeleteProductoModal()"
+                        class="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 border border-gray-200 dark:border-zinc-700 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="button" onclick="confirmDeleteProducto()"
+                        class="flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold bg-panda-red hover:bg-panda-redHover text-white shadow-md shadow-panda-red/20 transition-all flex items-center justify-center">
+                        <i class="ph ph-trash mr-1.5 font-bold"></i> Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast de Notificación flotante -->
-    <div id="toast-notification" class="fixed bottom-6 right-6 z-50 flex items-center px-4 py-3 bg-gray-900 text-white rounded-xl shadow-2xl space-x-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none border border-gray-800">
+    <div id="toast-notification"
+        class="fixed bottom-6 right-6 z-50 flex items-center px-4 py-3 bg-gray-900 text-white rounded-xl shadow-2xl space-x-3 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none border border-gray-800">
         <div id="toast-icon" class="p-1.5 rounded-lg bg-green-500/20 text-green-400 flex-shrink-0">
             <i class="ph ph-check-circle text-xl"></i>
         </div>
@@ -1238,7 +2002,7 @@
         }
 
         // Cerrar modal al hacer clic en el backdrop oscuro
-        document.getElementById('modal-nuevo-plan')?.addEventListener('click', function(e) {
+        document.getElementById('modal-nuevo-plan')?.addEventListener('click', function (e) {
             if (e.target === this) {
                 closePlanModal();
             }
@@ -1246,7 +2010,7 @@
 
         function handlePlanFormSubmit(event) {
             event.preventDefault();
-            
+
             const nombre = document.getElementById('plan-nombre').value.trim();
             const precioRaw = parseFloat(document.getElementById('plan-precio').value);
             const frecuencia = document.getElementById('plan-frecuencia').value;
@@ -1262,8 +2026,8 @@
             // Formatear duración en base únicamente al número ingresado (ej. 15 -> "15 Días")
             const duracionTexto = duracionNum === 1 ? '1 Día' : `${duracionNum} Días`;
 
-            const precioFormateado = frecuencia === 'unico' 
-                ? `S/ ${precioRaw.toFixed(2)}` 
+            const precioFormateado = frecuencia === 'unico'
+                ? `S/ ${precioRaw.toFixed(2)}`
                 : `S/ ${precioRaw.toFixed(2)}${frecuencia}`;
 
             const badgeEstado = estado === 'Activo'
@@ -1383,7 +2147,7 @@
             document.getElementById('modal-personal-titulo').textContent = 'Añadir Nuevo Personal';
             document.getElementById('modal-personal-subtitulo').textContent = 'Registra staff para recepcionistas, entrenadores o administradores';
             document.getElementById('btn-submit-personal-text').textContent = 'Guardar Personal';
-            
+
             const iconContainer = document.getElementById('modal-personal-icon-container');
             const icon = document.getElementById('modal-personal-icon');
             if (iconContainer && icon) {
@@ -1470,7 +2234,7 @@
 
             // Llenar modal de detalles
             document.getElementById('detail-nombre').textContent = nombre;
-            
+
             const detailAvatar = document.getElementById('detail-avatar');
             if (detailAvatar) {
                 detailAvatar.className = `w-14 h-14 rounded-full flex items-center justify-center font-bold text-2xl flex-shrink-0 ${config.avatarBg} shadow-sm`;
@@ -1506,7 +2270,7 @@
             // Conectar botón editar desde el modal de detalles
             const btnEdit = document.getElementById('btn-edit-from-details');
             if (btnEdit) {
-                btnEdit.onclick = function() {
+                btnEdit.onclick = function () {
                     editPersonal(card);
                 };
             }
@@ -1526,10 +2290,10 @@
         }
 
         // Cerrar modales de personal al hacer clic en backdrop
-        document.getElementById('modal-personal')?.addEventListener('click', function(e) {
+        document.getElementById('modal-personal')?.addEventListener('click', function (e) {
             if (e.target === this) closePersonalModal();
         });
-        document.getElementById('modal-detalle-personal')?.addEventListener('click', function(e) {
+        document.getElementById('modal-detalle-personal')?.addEventListener('click', function (e) {
             if (e.target === this) closePersonalDetailsModal();
         });
 
@@ -1617,8 +2381,8 @@
                     card.dataset.estado = estado;
                     card.dataset.acceso = 'Recién registrado';
 
-                    const estadoBadgeClass = estado === 'Activo' 
-                        ? 'bg-green-100 text-green-700' 
+                    const estadoBadgeClass = estado === 'Activo'
+                        ? 'bg-green-100 text-green-700'
                         : (estado === 'Vacaciones' ? 'bg-amber-100 text-amber-700' : 'bg-gray-200 text-gray-600');
 
                     card.innerHTML = `
@@ -1662,14 +2426,376 @@
             closePersonalModal();
         }
 
+        // ==========================================
+        // LÓGICA DE CONTROL DE INVENTARIO
+        // ==========================================
+        let editingProductoRow = null;
+        let deletingProductoRow = null;
+
+        function updateLowStockBadge() {
+            const rows = document.querySelectorAll('#inventario-table-body tr');
+            let lowStockCount = 0;
+            rows.forEach(r => {
+                const isArchived = r.dataset.estado === 'Archivado' || r.classList.contains('is-archived');
+                const stock = parseInt(r.dataset.stock || '0', 10);
+                const minStock = parseInt(r.dataset.minstock || '0', 10);
+                if (!isArchived && (stock <= minStock || r.dataset.estado === 'Stock Bajo' || r.dataset.estado === 'Agotado')) {
+                    lowStockCount++;
+                }
+            });
+
+            const alertText = document.getElementById('inventario-stock-alert-text');
+            const alertBox = document.getElementById('inventario-stock-alert-container');
+            if (alertText && alertBox) {
+                const icon = alertBox.querySelector('i');
+                if (lowStockCount > 0) {
+                    alertText.textContent = `${lowStockCount} Producto${lowStockCount > 1 ? 's' : ''} con stock bajo`;
+                    alertBox.className = 'flex items-center justify-center sm:justify-start text-xs sm:text-sm font-medium text-orange-600 bg-orange-50 border border-orange-100 px-3.5 py-2.5 rounded-lg';
+                    if (icon) icon.className = 'ph ph-warning mr-2 text-base flex-shrink-0';
+                } else {
+                    alertText.textContent = 'Stock en niveles óptimos';
+                    alertBox.className = 'flex items-center justify-center sm:justify-start text-xs sm:text-sm font-medium text-green-600 bg-green-50 border border-green-100 px-3.5 py-2.5 rounded-lg';
+                    if (icon) icon.className = 'ph ph-check-circle mr-2 text-base flex-shrink-0';
+                }
+            }
+        }
+
+        function openProductoModal() {
+            editingProductoRow = null;
+            document.getElementById('modal-producto-titulo').textContent = 'Agregar Nuevo Producto';
+            document.getElementById('modal-producto-subtitulo').textContent = 'Registra un nuevo ítem o suplemento en el catálogo';
+            document.getElementById('btn-submit-producto-text').textContent = 'Guardar Producto';
+            document.getElementById('form-producto')?.reset();
+            const estadoSelect = document.getElementById('prod-estado');
+            if (estadoSelect) estadoSelect.value = 'Auto';
+
+            const modal = document.getElementById('modal-producto');
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('prod-nombre')?.focus();
+                }, 60);
+            }
+        }
+
+        function closeProductoModal() {
+            const modal = document.getElementById('modal-producto');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.getElementById('form-producto')?.reset();
+            }
+            editingProductoRow = null;
+        }
+
+        function editProducto(buttonElement) {
+            const row = buttonElement.closest('tr');
+            if (!row) return;
+
+            editingProductoRow = row;
+
+            const nombre = row.dataset.nombre || '';
+            const sku = row.dataset.sku || '';
+            const proveedor = row.dataset.proveedor || '';
+            const costo = row.dataset.costo || '';
+            const precio = row.dataset.precio || '';
+            const stock = row.dataset.stock || '0';
+            const minstock = row.dataset.minstock || '0';
+            const estado = row.dataset.estado || 'Auto';
+
+            document.getElementById('prod-nombre').value = nombre;
+            document.getElementById('prod-sku').value = sku;
+            document.getElementById('prod-proveedor').value = proveedor;
+            document.getElementById('prod-costo').value = costo;
+            document.getElementById('prod-precio').value = precio;
+            document.getElementById('prod-stock').value = stock;
+            document.getElementById('prod-minstock').value = minstock;
+            document.getElementById('prod-estado').value = estado;
+
+            document.getElementById('modal-producto-titulo').textContent = 'Editar Producto';
+            document.getElementById('modal-producto-subtitulo').textContent = `Modificando: ${nombre}`;
+            document.getElementById('btn-submit-producto-text').textContent = 'Guardar Cambios';
+
+            const modal = document.getElementById('modal-producto');
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('prod-nombre')?.focus();
+                }, 60);
+            }
+        }
+
+        function generateProductRowContent(data) {
+            const { nombre, sku, proveedor, costo, precio, stock, minStock, estadoCalculado, isArchived } = data;
+
+            const maxReference = Math.max(minStock * 2, stock, 20);
+            const percent = Math.min(100, Math.max(5, Math.round((stock / maxReference) * 100)));
+
+            let barColor = 'bg-green-500';
+            let stockTextColor = 'text-gray-700';
+            let badgeHTML = '<span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">Óptimo</span>';
+            let rowClasses = 'hover:bg-gray-50 transition-colors';
+
+            if (isArchived || estadoCalculado === 'Archivado') {
+                barColor = 'bg-gray-400';
+                badgeHTML = '<span class="px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Archivado</span>';
+                rowClasses += ' opacity-60 is-archived bg-gray-50/50';
+            } else if (stock === 0 || estadoCalculado === 'Agotado') {
+                barColor = 'bg-red-500';
+                stockTextColor = 'text-panda-red';
+                badgeHTML = '<span class="px-2.5 py-1 bg-red-100 text-panda-red rounded-full text-xs font-medium">Agotado</span>';
+                rowClasses += ' bg-red-50/20';
+            } else if (stock <= minStock || estadoCalculado === 'Stock Bajo') {
+                barColor = 'bg-orange-500';
+                stockTextColor = 'text-orange-600';
+                badgeHTML = '<span class="px-2.5 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">Stock Bajo</span>';
+                rowClasses += ' bg-orange-50/30';
+            }
+
+            const archiveIcon = isArchived || estadoCalculado === 'Archivado' ? 'ph-arrow-counter-clockwise' : 'ph-archive';
+            const archiveTitle = isArchived || estadoCalculado === 'Archivado' ? 'Restaurar producto' : 'Archivar producto';
+            const archiveColorClass = isArchived || estadoCalculado === 'Archivado' ? 'text-blue-500 hover:text-blue-700 hover:bg-blue-50' : 'text-gray-400 hover:text-amber-600 hover:bg-amber-50';
+
+            return {
+                rowClasses,
+                inner: `
+                    <td class="p-4">
+                        <p class="font-bold text-gray-900">${escapeHtml(nombre)}</p>
+                        <p class="text-xs text-gray-400">SKU: ${escapeHtml(sku)}</p>
+                    </td>
+                    <td class="p-4 text-gray-600">${escapeHtml(proveedor)}</td>
+                    <td class="p-4 text-gray-600">S/ ${parseFloat(costo).toFixed(2)}</td>
+                    <td class="p-4 font-medium text-gray-900">S/ ${parseFloat(precio).toFixed(2)}</td>
+                    <td class="p-4">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold ${stockTextColor}">${stock} uds</span>
+                            <span class="text-[10px] text-gray-400">Min: ${minStock}</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-1.5">
+                            <div class="${barColor} h-1.5 rounded-full" style="width: ${percent}%"></div>
+                        </div>
+                    </td>
+                    <td class="p-4">${badgeHTML}</td>
+                    <td class="p-4 text-right">
+                        <div class="flex items-center justify-end space-x-1">
+                            <button onclick="editProducto(this)"
+                                class="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
+                                title="Editar producto">
+                                <i class="ph ph-pencil-simple text-lg"></i>
+                            </button>
+                            <button onclick="toggleArchiveProducto(this)"
+                                class="p-1.5 ${archiveColorClass} rounded-lg transition-colors btn-archive-producto"
+                                title="${archiveTitle}">
+                                <i class="ph ${archiveIcon} text-lg"></i>
+                            </button>
+                            <button onclick="deleteProducto(this)"
+                                class="p-1.5 text-gray-400 hover:text-panda-red hover:bg-red-50 rounded-lg transition-colors"
+                                title="Eliminar producto">
+                                <i class="ph ph-trash text-lg"></i>
+                            </button>
+                        </div>
+                    </td>
+                `
+            };
+        }
+
+        function handleProductoFormSubmit(event) {
+            event.preventDefault();
+
+            const nombre = document.getElementById('prod-nombre').value.trim();
+            const sku = document.getElementById('prod-sku').value.trim().toUpperCase();
+            const proveedor = document.getElementById('prod-proveedor').value.trim();
+            const costo = parseFloat(document.getElementById('prod-costo').value) || 0;
+            const precio = parseFloat(document.getElementById('prod-precio').value) || 0;
+            const stock = parseInt(document.getElementById('prod-stock').value, 10) || 0;
+            const minStock = parseInt(document.getElementById('prod-minstock').value, 10) || 0;
+            const estadoSelect = document.getElementById('prod-estado').value;
+
+            let estadoCalculado = estadoSelect;
+            if (estadoSelect === 'Auto') {
+                if (stock === 0) estadoCalculado = 'Agotado';
+                else if (stock <= minStock) estadoCalculado = 'Stock Bajo';
+                else estadoCalculado = 'Óptimo';
+            }
+
+            const isArchived = (estadoCalculado === 'Archivado');
+
+            const dataObj = {
+                nombre,
+                sku,
+                proveedor,
+                costo: costo.toFixed(2),
+                precio: precio.toFixed(2),
+                stock,
+                minStock,
+                estadoCalculado,
+                isArchived
+            };
+
+            const content = generateProductRowContent(dataObj);
+
+            if (editingProductoRow) {
+                editingProductoRow.dataset.nombre = nombre;
+                editingProductoRow.dataset.sku = sku;
+                editingProductoRow.dataset.proveedor = proveedor;
+                editingProductoRow.dataset.costo = costo.toFixed(2);
+                editingProductoRow.dataset.precio = precio.toFixed(2);
+                editingProductoRow.dataset.stock = stock;
+                editingProductoRow.dataset.minstock = minStock;
+                editingProductoRow.dataset.estado = estadoCalculado;
+                editingProductoRow.className = content.rowClasses;
+                editingProductoRow.innerHTML = content.inner;
+
+                showToast('¡Producto Actualizado!', `"${nombre}" fue actualizado con éxito.`);
+            } else {
+                const tbody = document.getElementById('inventario-table-body');
+                if (tbody) {
+                    const newRow = document.createElement('tr');
+                    newRow.dataset.nombre = nombre;
+                    newRow.dataset.sku = sku;
+                    newRow.dataset.proveedor = proveedor;
+                    newRow.dataset.costo = costo.toFixed(2);
+                    newRow.dataset.precio = precio.toFixed(2);
+                    newRow.dataset.stock = stock;
+                    newRow.dataset.minstock = minStock;
+                    newRow.dataset.estado = estadoCalculado;
+                    newRow.className = content.rowClasses + ' bg-blue-50/40 animate-fade-in';
+                    newRow.innerHTML = content.inner;
+
+                    tbody.insertBefore(newRow, tbody.firstChild);
+                    setTimeout(() => {
+                        newRow.classList.remove('bg-blue-50/40');
+                    }, 2500);
+
+                    showToast('¡Producto Agregado!', `"${nombre}" fue añadido al catálogo.`);
+                }
+            }
+
+            updateLowStockBadge();
+            closeProductoModal();
+        }
+
+        function toggleArchiveProducto(buttonElement) {
+            const row = buttonElement.closest('tr');
+            if (!row) return;
+
+            const nombre = row.dataset.nombre || 'El producto';
+            const isCurrentlyArchived = row.dataset.estado === 'Archivado' || row.classList.contains('is-archived');
+
+            const stock = parseInt(row.dataset.stock || '0', 10);
+            const minStock = parseInt(row.dataset.minstock || '0', 10);
+
+            let newEstado = '';
+            let isArchived = false;
+
+            if (isCurrentlyArchived) {
+                isArchived = false;
+                if (stock === 0) newEstado = 'Agotado';
+                else if (stock <= minStock) newEstado = 'Stock Bajo';
+                else newEstado = 'Óptimo';
+                row.dataset.estado = newEstado;
+                showToast('Producto Restaurado', `"${nombre}" fue reactivado en el inventario.`);
+            } else {
+                isArchived = true;
+                newEstado = 'Archivado';
+                row.dataset.estado = 'Archivado';
+                showToast('Producto Archivado', `"${nombre}" ha sido archivado.`);
+            }
+
+            const dataObj = {
+                nombre: row.dataset.nombre,
+                sku: row.dataset.sku,
+                proveedor: row.dataset.proveedor,
+                costo: row.dataset.costo,
+                precio: row.dataset.precio,
+                stock,
+                minStock,
+                estadoCalculado: newEstado,
+                isArchived
+            };
+
+            const content = generateProductRowContent(dataObj);
+            row.className = content.rowClasses;
+            row.innerHTML = content.inner;
+
+            updateLowStockBadge();
+        }
+
+        function deleteProducto(buttonElement) {
+            const row = buttonElement.closest('tr');
+            if (!row) return;
+
+            deletingProductoRow = row;
+            const nombre = row.dataset.nombre || 'este producto';
+
+            const nameSpan = document.getElementById('delete-product-name');
+            if (nameSpan) {
+                nameSpan.textContent = nombre;
+            }
+
+            const modal = document.getElementById('modal-eliminar-producto');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function closeDeleteProductoModal() {
+            const modal = document.getElementById('modal-eliminar-producto');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            deletingProductoRow = null;
+        }
+
+        function confirmDeleteProducto() {
+            if (!deletingProductoRow) return;
+
+            const nombre = deletingProductoRow.dataset.nombre || 'Producto';
+            const row = deletingProductoRow;
+
+            row.classList.add('transition-all', 'duration-300', 'opacity-0', '-translate-x-4');
+            setTimeout(() => {
+                row.remove();
+                updateLowStockBadge();
+            }, 300);
+
+            closeDeleteProductoModal();
+            showToast('Producto Eliminado', `"${nombre}" fue eliminado del catálogo.`);
+        }
+
+        // Listeners para modales de inventario y buscador
+        document.getElementById('modal-producto')?.addEventListener('click', function (e) {
+            if (e.target === this) closeProductoModal();
+        });
+        document.getElementById('modal-eliminar-producto')?.addEventListener('click', function (e) {
+            if (e.target === this) closeDeleteProductoModal();
+        });
+
+        const inventarioSearchInput = document.getElementById('inventario-search-input');
+        if (inventarioSearchInput) {
+            inventarioSearchInput.addEventListener('input', function (e) {
+                const term = e.target.value.toLowerCase().trim();
+                const rows = document.querySelectorAll('#inventario-table-body tr');
+                rows.forEach(row => {
+                    const text = `${row.dataset.nombre || ''} ${row.dataset.sku || ''} ${row.dataset.proveedor || ''}`.toLowerCase();
+                    row.style.display = text.includes(term) ? '' : 'none';
+                });
+            });
+        }
+
         // Cerrar modal o sidebar al presionar la tecla Escape
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 const modalPlan = document.getElementById('modal-nuevo-plan');
                 const modalPersonal = document.getElementById('modal-personal');
                 const modalDetalle = document.getElementById('modal-detalle-personal');
+                const modalProducto = document.getElementById('modal-producto');
+                const modalEliminar = document.getElementById('modal-eliminar-producto');
 
-                if (modalPersonal && !modalPersonal.classList.contains('hidden')) {
+                if (modalEliminar && !modalEliminar.classList.contains('hidden')) {
+                    closeDeleteProductoModal();
+                } else if (modalProducto && !modalProducto.classList.contains('hidden')) {
+                    closeProductoModal();
+                } else if (modalPersonal && !modalPersonal.classList.contains('hidden')) {
                     closePersonalModal();
                 } else if (modalDetalle && !modalDetalle.classList.contains('hidden')) {
                     closePersonalDetailsModal();
@@ -1739,16 +2865,126 @@
             }
         }
 
+        // =======================================================
+        // VARIABLES GLOBALES PARA CHART.JS
+        // =======================================================
+        let revenueChartInstance = null;
+        let peakChartInstance = null;
+
+        // =======================================================
+        // CONTROL Y PERSISTENCIA DE TEMA (CLARO / OSCURO)
+        // =======================================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('panda_theme_admin') || localStorage.getItem('panda_theme') || 'light';
+            setTheme(savedTheme, false);
+        }
+
+        function setTheme(theme, showToastNotification = true) {
+            const isDark = (theme === 'dark');
+            const html = document.documentElement;
+
+            if (isDark) {
+                html.classList.add('dark');
+                localStorage.setItem('panda_theme_admin', 'dark');
+                localStorage.setItem('panda_theme', 'dark');
+            } else {
+                html.classList.remove('dark');
+                localStorage.setItem('panda_theme_admin', 'light');
+                localStorage.setItem('panda_theme', 'light');
+            }
+
+            // Actualizar icono en header
+            const iconDesktop = document.getElementById('header-theme-icon-desktop');
+            if (iconDesktop) {
+                iconDesktop.className = isDark ? 'ph-fill ph-moon text-xl sm:text-2xl text-blue-400' : 'ph ph-sun text-xl sm:text-2xl text-amber-500';
+            }
+
+            // Actualizar tarjeta de Ajustes si existe
+            const btnLight = document.getElementById('admin-btn-light');
+            const btnDark = document.getElementById('admin-btn-dark');
+            const badge = document.getElementById('admin-theme-badge');
+            const iconBox = document.getElementById('admin-theme-icon-box');
+            const cardIcon = document.getElementById('admin-theme-card-icon');
+
+            if (btnLight && btnDark) {
+                if (isDark) {
+                    btnDark.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 border border-blue-500/30 transition-all bg-panda-blue text-white shadow-sm';
+                    btnLight.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border border-gray-700 text-gray-400 hover:text-white transition-all';
+                } else {
+                    btnLight.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 border border-gray-200 transition-all bg-panda-blue text-white shadow-sm';
+                    btnDark.className = 'flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border border-gray-200 text-gray-600 hover:bg-gray-50 transition-all';
+                }
+            }
+
+            if (badge) {
+                badge.textContent = isDark ? 'Modo Oscuro' : 'Modo Claro';
+                badge.className = isDark 
+                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                    : 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+            }
+
+            if (iconBox && cardIcon) {
+                iconBox.className = isDark
+                    ? 'w-10 h-10 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center text-xl mr-3'
+                    : 'w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xl mr-3';
+                cardIcon.className = isDark ? 'ph-fill ph-moon text-2xl' : 'ph ph-sun text-2xl';
+            }
+
+            // Actualizar colores de Chart.js
+            updateChartsTheme(isDark);
+
+            if (showToastNotification) {
+                showToast(
+                    'Apariencia Actualizada',
+                    isDark ? 'Modo Oscuro activado en el Administrador. 🌙' : 'Modo Claro activado en el Administrador. ☀️'
+                );
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            setTheme(isDark ? 'light' : 'dark', true);
+        }
+
+        function updateChartsTheme(isDark) {
+            if (revenueChartInstance) {
+                revenueChartInstance.options.scales.y.grid.color = isDark ? '#27272A' : '#F3F4F6';
+                revenueChartInstance.options.scales.y.ticks = revenueChartInstance.options.scales.y.ticks || {};
+                revenueChartInstance.options.scales.y.ticks.color = isDark ? '#A1A1AA' : '#6B7280';
+                revenueChartInstance.options.scales.x.ticks = revenueChartInstance.options.scales.x.ticks || {};
+                revenueChartInstance.options.scales.x.ticks.color = isDark ? '#A1A1AA' : '#6B7280';
+                if (revenueChartInstance.options.plugins && revenueChartInstance.options.plugins.legend) {
+                    revenueChartInstance.options.plugins.legend.labels = revenueChartInstance.options.plugins.legend.labels || {};
+                    revenueChartInstance.options.plugins.legend.labels.color = isDark ? '#E4E4E7' : '#374151';
+                }
+                if (revenueChartInstance.data.datasets[1]) {
+                    revenueChartInstance.data.datasets[1].backgroundColor = isDark ? '#374151' : '#E5E7EB';
+                }
+                revenueChartInstance.update();
+            }
+            if (peakChartInstance) {
+                peakChartInstance.options.scales.x.ticks = peakChartInstance.options.scales.x.ticks || {};
+                peakChartInstance.options.scales.x.ticks.color = isDark ? '#A1A1AA' : '#6B7280';
+                peakChartInstance.update();
+            }
+        }
+
         // Inicializar Gráficos de Chart.js al cargar la página
         window.onload = function () {
+            // Inicializar tema guardado
+            initTheme();
+            updateLowStockBadge();
+
+            const isDark = document.documentElement.classList.contains('dark');
+
             // Configuración de fuentes y colores globales para los gráficos
             Chart.defaults.font.family = "'Inter', sans-serif";
-            Chart.defaults.color = '#6B7280';
+            Chart.defaults.color = isDark ? '#A1A1AA' : '#6B7280';
 
             // Gráfico 1: Ingresos Brutos (Bar Chart)
             const ctxRevenue = document.getElementById('revenueChart');
             if (ctxRevenue) {
-                new Chart(ctxRevenue.getContext('2d'), {
+                revenueChartInstance = new Chart(ctxRevenue.getContext('2d'), {
                     type: 'bar',
                     data: {
                         labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
@@ -1762,7 +2998,7 @@
                             {
                                 label: 'Proyección',
                                 data: [35000, 38000, 40000, 42000, 43000, 45000],
-                                backgroundColor: '#E5E7EB', // Gray 200
+                                backgroundColor: isDark ? '#374151' : '#E5E7EB', // Gray 200 / Gray 700
                                 borderRadius: 4
                             }
                         ]
@@ -1775,17 +3011,20 @@
                                 position: 'top',
                                 labels: {
                                     boxWidth: 12,
-                                    padding: 15
+                                    padding: 15,
+                                    color: isDark ? '#E4E4E7' : '#374151'
                                 }
                             }
                         },
                         scales: {
                             y: {
                                 beginAtZero: true,
-                                grid: { color: '#F3F4F6' }
+                                grid: { color: isDark ? '#27272A' : '#F3F4F6' },
+                                ticks: { color: isDark ? '#A1A1AA' : '#6B7280' }
                             },
                             x: {
-                                grid: { display: false }
+                                grid: { display: false },
+                                ticks: { color: isDark ? '#A1A1AA' : '#6B7280' }
                             }
                         }
                     }
@@ -1795,7 +3034,7 @@
             // Gráfico 2: Horas Pico (Line Chart)
             const ctxPeak = document.getElementById('peakChart');
             if (ctxPeak) {
-                new Chart(ctxPeak.getContext('2d'), {
+                peakChartInstance = new Chart(ctxPeak.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels: ['6am', '9am', '12pm', '3pm', '6pm', '9pm'],
@@ -1818,7 +3057,8 @@
                         scales: {
                             y: { display: false },
                             x: {
-                                grid: { display: false }
+                                grid: { display: false },
+                                ticks: { color: isDark ? '#A1A1AA' : '#6B7280' }
                             }
                         }
                     }

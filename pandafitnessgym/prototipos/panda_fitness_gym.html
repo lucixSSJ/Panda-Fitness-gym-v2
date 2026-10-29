@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panda Fitness Gym | Saca tu fuerza interior</title>
+    <link rel="icon" type="image/png" href="../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -72,9 +73,11 @@
         <div class="w-full px-6 lg:px-12">
             <div class="flex justify-between items-center h-20">
                 <!-- Logo Izquierda -->
-                <div class="flex-1 flex justify-start items-center cursor-pointer" onclick="window.scrollTo(0,0)">
-                    <span class="text-panda-red font-black text-2xl tracking-tighter uppercase">Panda</span>
-                    <span class="text-white font-black text-2xl tracking-tighter uppercase ml-1">Fitness</span>
+                <div class="flex-1 flex justify-start items-center cursor-pointer group" onclick="window.scrollTo(0,0)">
+                    <img src="../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+                        onerror="this.onerror=null; this.src='imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'"
+                        alt="Panda Fitness Gym"
+                        class="h-14 sm:h-16 w-auto object-contain transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_16px_rgba(193,39,45,0.45)]">
                 </div>
 
                 <!-- Enlaces Centro -->
@@ -140,6 +143,11 @@
         <div id="mobile-menu"
             class="hidden md:hidden absolute top-full right-4 sm:right-6 mt-2 w-64 bg-panda-dark/95 backdrop-blur-xl border border-panda-line rounded-2xl shadow-2xl p-4 z-50">
             <div class="flex flex-col space-y-1">
+                <div class="flex items-center justify-center py-2 mb-2 border-b border-panda-line/60">
+                    <img src="../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+                        onerror="this.onerror=null; this.src='imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'"
+                        alt="Panda Fitness Gym" class="h-10 w-auto object-contain drop-shadow-md">
+                </div>
                 <a href="#servicios"
                     class="mobile-nav-link px-3.5 py-2.5 text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-all">Servicios</a>
                 <a href="#planes"
@@ -149,7 +157,7 @@
                 <a href="#faq"
                     class="mobile-nav-link px-3.5 py-2.5 text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-xl transition-all">FAQs</a>
                 <div class="pt-2 border-t border-panda-line/60 mt-1">
-                    <a href="#contacto"
+                    <a href="panda_fitness_login.html"
                         class="mobile-nav-link block w-full py-2.5 bg-panda-red hover:bg-panda-redHover text-center rounded-xl font-bold text-sm text-white shadow-lg shadow-panda-red/20 transition-all">Acceder</a>
                 </div>
             </div>
@@ -726,9 +734,11 @@
 
     <footer class="bg-[#0a0a0a] py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center">
-            <div class="flex items-center mb-4 md:mb-0">
-                <span class="text-panda-red font-black text-xl tracking-tighter uppercase">Panda</span>
-                <span class="text-white font-black text-xl tracking-tighter uppercase ml-1">Fitness</span>
+            <div class="flex items-center mb-4 md:mb-0 group cursor-pointer" onclick="window.scrollTo(0,0)">
+                <img src="../prototipos/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+                    onerror="this.onerror=null; this.src='imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'"
+                    alt="Panda Fitness Gym"
+                    class="h-12 sm:h-14 w-auto object-contain transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_12px_rgba(193,39,45,0.4)]">
             </div>
             <p class="text-gray-500 text-sm text-center md:text-left">
                 &copy; 2026 Panda Fitness Gym. Todos los derechos reservados.
