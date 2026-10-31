@@ -107,6 +107,12 @@ export function hasRole(user, allowedRoles = []) {
   return allowedRoles.map((r) => String(r).toLowerCase()).includes(role);
 }
 
+export function hasRoleId(user, allowedRoleIds = []) {
+  if (!user || user.rol_id === undefined || user.rol_id === null) return false;
+  const numericRolId = Number(user.rol_id);
+  return allowedRoleIds.map((id) => Number(id)).includes(numericRolId);
+}
+
 export function hasPermission(user, permission) {
   const role = normalizeRole(user);
   if (!role) return false;

@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import AdminPanel from './pages/AdminPanel';
+import ReceptionPanel from './pages/ReceptionPanel';
 import api from './services/api';
 import {
   clearSession,
   getRouteForUser,
   getSessionUser,
   hasRole,
+  hasRoleId,
   ROLES,
   saveSession
 } from './utils/auth';
@@ -67,24 +69,49 @@ export default function App() {
       });
   }, []);
 
-  // Protección de rutas por Rol y Permisos
+  // Protección de rutas por Rol y rol_id de la Base de Datos
   useEffect(() => {
     if (pathname.startsWith('/admin')) {
       if (!user) {
         navigate('/auth', true);
-      } else if (!hasRole(user, [ROLES.ADMINISTRADOR])) {
+      } else if (!hasRoleId(user, [1]) || !hasRole(user, [ROLES.ADMINISTRADOR])) {
+        navigate(getRouteForUser(user), true);
+      }
+    } else if (pathname.startsWith('/recepcion')) {
+      if (!user) {
+        navigate('/auth', true);
+      } else if (!hasRoleId(user, [3]) || !hasRole(user, [ROLES.RECEPCIONISTA])) {
         navigate(getRouteForUser(user), true);
       }
     }
   }, [pathname, user]);
 
-  // Ruta /admin (Solo Rol 1: Administrador)
+  // Ruta /admin (Exclusiva para rol_id = 1: Administrador)
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    if (!user || !hasRole(user, [ROLES.ADMINISTRADOR])) {
+    if (!user || !hasRoleId(user, [1]) || !hasRole(user, [ROLES.ADMINISTRADOR])) {
       return null;
     }
     return (
       <AdminPanel
+        user={user}
+        onNavigate={navigate}
+        onLogout={() => setUser(null)}
+      />
+    );
+  }
+
+  // Ruta /recepcion (Exclusiva para rol_id = 3: Recepcionista)
+  if (
+    pathname === '/recepcion' ||
+    pathname.startsWith('/recepcion/') ||
+    pathname === '/recepcionista' ||
+    pathname.startsWith('/recepcionista/')
+  ) {
+    if (!user || !hasRoleId(user, [3]) || !hasRole(user, [ROLES.RECEPCIONISTA])) {
+      return null;
+    }
+    return (
+      <ReceptionPanel
         user={user}
         onNavigate={navigate}
         onLogout={() => setUser(null)}

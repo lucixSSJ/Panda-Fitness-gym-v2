@@ -113,6 +113,30 @@ export const authorizeRoles = (...allowedRoles) => {
     };
 };
 
+export const authorizeRoleIds = (...allowedRoleIds) => {
+    const numericIds = allowedRoleIds.map((id) => Number(id));
+
+    return (req, res, next) => {
+        if (!req.user) {
+            return res.status(401).json({
+                ok: false,
+                mensaje: 'Usuario no autenticado.'
+            });
+        }
+
+        const userRolId = Number(req.user.rol_id);
+
+        if (!numericIds.includes(userRolId)) {
+            return res.status(403).json({
+                ok: false,
+                mensaje: `Acceso denegado. Esta interfaz es exclusiva para usuarios con rol_id ${numericIds.join(' o ')}.`
+            });
+        }
+
+        next();
+    };
+};
+
 export const authorizePermissions = (...requiredPermissions) => {
     return (req, res, next) => {
         if (!req.user) {

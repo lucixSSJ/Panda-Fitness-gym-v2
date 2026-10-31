@@ -14,6 +14,7 @@ import {
 import {
     verifyToken,
     authorizeRoles,
+    authorizeRoleIds,
     authorizePermissions,
     ROLES
 } from '../middleware/auth.middleware.js';
@@ -22,6 +23,7 @@ const router = Router();
 
 // Todas las rutas de /api/admin requieren autenticación y rol de Administrador (rol_id = 1)
 router.use(verifyToken);
+router.use(authorizeRoleIds(1));
 router.use(authorizeRoles(ROLES.ADMINISTRADOR));
 
 router.get('/dni/:dni', authorizePermissions('personal:write'), consultarDni);

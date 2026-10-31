@@ -5,6 +5,7 @@ import pool, { testConnection } from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 import publicRoutes from './routes/public.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import recepcionRoutes from './routes/recepcion.routes.js';
 
 dotenv.config();
 
@@ -18,6 +19,7 @@ app.use(express.json());
 // Rutas principales de la API
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/recepcion', recepcionRoutes);
 app.use('/api', publicRoutes);
 
 // Ruta de prueba
