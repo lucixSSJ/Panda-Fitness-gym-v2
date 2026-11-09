@@ -64,6 +64,12 @@ CREATE TABLE planes_membresia (
     activo TINYINT(1) DEFAULT 1
 ) ENGINE=InnoDB;
 
+INSERT INTO planes_membresia (nombre, duracion_dias, precio, descripcion, activo) VALUES
+('Plan Pro Panda', 30, 149.00, 'Acceso Total 24/7 con todas las áreas incluidas', 1),
+('Membresía Activa', 30, 99.00, 'Acceso completo al área de musculación y cardio', 1),
+('Plan Estudiante', 30, 70.00, 'Acceso exclusivo en horario matutino de 6:00 AM a 2:00 PM', 1),
+('Tiquetera 10 Clases', 60, 120.00, 'Válido para 10 sesiones de clases grupales y funcionales', 0);
+
 -- =============================================
 -- 5. Membresías Asignadas
 -- =============================================

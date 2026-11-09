@@ -121,9 +121,34 @@ export const getPlanesAdmin = async (req, res) => {
 export const createPlanAdmin = async (req, res) => {
     try {
         const { nombre, duracion_dias, precio, descripcion, activo } = req.body;
+        if (!nombre || !nombre.trim()) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El nombre del plan es requerido.'
+            });
+        }
+
+        const isActivo = activo === false || activo === 0 || activo === '0' || activo === 'Inactivo' ? 0 : 1;
+        const duracion = parseInt(duracion_dias, 10);
+        const precioNum = parseFloat(precio);
+
+        if (isNaN(duracion) || duracion <= 0) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'La duración debe ser un número entero mayor a 0 días.'
+            });
+        }
+
+        if (isNaN(precioNum) || precioNum < 0) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El precio debe ser un número válido mayor o igual a 0.'
+            });
+        }
+
         const [result] = await pool.query(
             'INSERT INTO planes_membresia (nombre, duracion_dias, precio, descripcion, activo) VALUES (?, ?, ?, ?, ?)',
-            [nombre, Number(duracion_dias) || 30, Number(precio) || 0, descripcion || '', activo === false ? 0 : 1]
+            [nombre.trim(), duracion, precioNum, descripcion ? descripcion.trim() : '', isActivo]
         );
         res.status(201).json({
             ok: true,
@@ -142,10 +167,49 @@ export const createPlanAdmin = async (req, res) => {
 export const updatePlanAdmin = async (req, res) => {
     try {
         const { id } = req.params;
-        const { nombre, duracion_dias, precio, descripcion, activo } = req.body;
+        const [rows] = await pool.query('SELECT * FROM planes_membresia WHERE id = ?', [id]);
+        if (rows.length === 0) {
+            return res.status(404).json({
+                ok: false,
+                mensaje: 'Plan no encontrado'
+            });
+        }
+
+        const existing = rows[0];
+        const nombre = req.body.nombre !== undefined ? req.body.nombre.trim() : existing.nombre;
+        const duracion = req.body.duracion_dias !== undefined ? parseInt(req.body.duracion_dias, 10) : existing.duracion_dias;
+        const precio = req.body.precio !== undefined ? parseFloat(req.body.precio) : Number(existing.precio);
+        const descripcion = req.body.descripcion !== undefined ? (req.body.descripcion || '').trim() : (existing.descripcion || '');
+        
+        let activo = existing.activo;
+        if (req.body.activo !== undefined) {
+            activo = (req.body.activo === false || req.body.activo === 0 || req.body.activo === '0' || req.body.activo === 'Inactivo') ? 0 : 1;
+        }
+
+        if (!nombre) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El nombre del plan no puede estar vacío.'
+            });
+        }
+
+        if (isNaN(duracion) || duracion <= 0) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'La duración debe ser un número entero mayor a 0 días.'
+            });
+        }
+
+        if (isNaN(precio) || precio < 0) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El precio debe ser un número válido mayor o igual a 0.'
+            });
+        }
+
         await pool.query(
             'UPDATE planes_membresia SET nombre = ?, duracion_dias = ?, precio = ?, descripcion = ?, activo = ? WHERE id = ?',
-            [nombre, Number(duracion_dias) || 30, Number(precio) || 0, descripcion || '', activo ? 1 : 0, id]
+            [nombre, duracion, precio, descripcion, activo, id]
         );
         res.json({
             ok: true,

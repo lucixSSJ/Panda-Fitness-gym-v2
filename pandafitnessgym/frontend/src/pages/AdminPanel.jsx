@@ -35,44 +35,7 @@ const ROLE_CONFIG = {
   }
 };
 
-const INITIAL_PLANES = [
-  {
-    id: 1,
-    nombre: 'Membresía Activa',
-    precioValor: 99.0,
-    frecuencia: ' / mes',
-    duracionNum: 30,
-    restricciones: 'Sin acceso a clases grupales',
-    estado: 'Activo'
-  },
-  {
-    id: 2,
-    nombre: 'Plan Pro Panda',
-    precioValor: 149.0,
-    frecuencia: ' / mes',
-    duracionNum: 30,
-    restricciones: 'Acceso Total 24/7',
-    estado: 'Activo'
-  },
-  {
-    id: 3,
-    nombre: 'Plan Estudiante (Mañana)',
-    precioValor: 70.0,
-    frecuencia: ' / mes',
-    duracionNum: 30,
-    restricciones: 'Acceso solo de 6:00 AM a 2:00 PM',
-    estado: 'Activo'
-  },
-  {
-    id: 4,
-    nombre: 'Tiquetera 10 Clases',
-    precioValor: 120.0,
-    frecuencia: 'unico',
-    duracionNum: 60,
-    restricciones: 'Solo áreas de clases grupales',
-    estado: 'Inactivo'
-  }
-];
+const INITIAL_PLANES = [];
 
 const INITIAL_PRODUCTOS = [
   {
@@ -191,7 +154,10 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
   });
 
   // Estados de Datos
-  const [planes, setPlanes] = useState(INITIAL_PLANES);
+  const [planes, setPlanes] = useState([]);
+  const [cargandoPlanes, setCargandoPlanes] = useState(false);
+  const [guardandoPlan, setGuardandoPlan] = useState(false);
+  const [togglingPlanId, setTogglingPlanId] = useState(null);
   const [personal, setPersonal] = useState([]);
   const [cargandoPersonal, setCargandoPersonal] = useState(false);
   const [filtroRolPersonal, setFiltroRolPersonal] = useState('todos');
@@ -209,16 +175,15 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
   const [recordatorioWsp, setRecordatorioWsp] = useState(true);
   const [alertaCumple, setAlertaCumple] = useState(false);
 
-  // Estados de Modales: Planes
+  // Estados de Modales: Planes (Conectado a la BD pandafitnessv2)
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [editingPlanId, setEditingPlanId] = useState(null);
   const [planForm, setPlanForm] = useState({
     nombre: '',
+    duracion_dias: '30',
     precio: '',
-    frecuencia: ' / mes',
-    duracion: '30',
-    estado: 'Activo',
-    restricciones: ''
+    descripcion: '',
+    activo: true
   });
 
   // Estados de Modales: Personal (Conectado a BD y API Decolecta RENIEC)
@@ -302,6 +267,30 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
   useEffect(() => {
     cargarPersonalDesdeBD();
   }, [cargarPersonalDesdeBD]);
+
+  // Cargar planes exclusivamente desde la base de datos pandafitnessv2
+  const cargarPlanesDesdeBD = useCallback(async () => {
+    setCargandoPlanes(true);
+    try {
+      const res = await api.get('/admin/planes');
+      if (res.data?.planes) {
+        setPlanes(res.data.planes);
+      }
+    } catch (error) {
+      console.error('Error al obtener planes de la BD:', error);
+      triggerToast(
+        'Error de Base de Datos',
+        error.response?.data?.mensaje || 'No se pudo cargar la lista de planes.',
+        'error'
+      );
+    } finally {
+      setCargandoPlanes(false);
+    }
+  }, [triggerToast]);
+
+  useEffect(() => {
+    cargarPlanesDesdeBD();
+  }, [cargarPlanesDesdeBD]);
 
   // Aplicar tema claro / oscuro
   const applyTheme = (newTheme, notify = true) => {
@@ -460,17 +449,16 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
   };
 
   // ==========================================
-  // HANDLERS DE PLANES
+  // HANDLERS DE PLANES (Conectado a la BD pandafitnessv2)
   // ==========================================
   const openNewPlanModal = () => {
     setEditingPlanId(null);
     setPlanForm({
       nombre: '',
+      duracion_dias: '30',
       precio: '',
-      frecuencia: ' / mes',
-      duracion: '30',
-      estado: 'Activo',
-      restricciones: ''
+      descripcion: '',
+      activo: true
     });
     setPlanModalOpen(true);
   };
@@ -478,12 +466,11 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
   const openEditPlanModal = (plan) => {
     setEditingPlanId(plan.id);
     setPlanForm({
-      nombre: plan.nombre,
-      precio: String(plan.precioValor),
-      frecuencia: plan.frecuencia,
-      duracion: String(plan.duracionNum),
-      estado: plan.estado,
-      restricciones: plan.restricciones
+      nombre: plan.nombre || '',
+      duracion_dias: String(plan.duracion_dias ?? 30),
+      precio: String(plan.precio ?? ''),
+      descripcion: plan.descripcion || '',
+      activo: Boolean(plan.activo)
     });
     setPlanModalOpen(true);
   };
@@ -491,60 +478,83 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
   const handlePlanSubmit = async (e) => {
     e.preventDefault();
     const nombre = planForm.nombre.trim();
-    const precioValor = parseFloat(planForm.precio);
-    const duracionNum = parseInt(planForm.duracion, 10);
-    const restricciones = planForm.restricciones.trim() || 'Acceso regular';
+    const duracion_dias = parseInt(planForm.duracion_dias, 10);
+    const precio = parseFloat(planForm.precio);
+    const descripcion = planForm.descripcion.trim();
+    const activo = Boolean(planForm.activo);
 
-    if (!nombre || isNaN(precioValor) || isNaN(duracionNum) || duracionNum < 1) {
-      alert('Por favor completa todos los campos requeridos correctamente.');
+    if (!nombre) {
+      triggerToast('Campo requerido', 'Por favor ingresa el nombre del plan.', 'error');
+      return;
+    }
+    if (isNaN(duracion_dias) || duracion_dias <= 0) {
+      triggerToast('Duración inválida', 'La duración debe ser un número entero mayor a 0 días.', 'error');
+      return;
+    }
+    if (isNaN(precio) || precio < 0) {
+      triggerToast('Precio inválido', 'El precio debe ser un número válido mayor o igual a 0.', 'error');
       return;
     }
 
-    if (editingPlanId !== null) {
-      setPlanes((prev) =>
-        prev.map((p) =>
-          p.id === editingPlanId
-            ? {
-                ...p,
-                nombre,
-                precioValor,
-                frecuencia: planForm.frecuencia,
-                duracionNum,
-                estado: planForm.estado,
-                restricciones
-              }
-            : p
-        )
-      );
-      triggerToast('¡Plan Actualizado!', `Los cambios en "${nombre}" se guardaron exitosamente.`);
-    } else {
-      const nuevoPlan = {
-        id: Date.now(),
-        nombre,
-        precioValor,
-        frecuencia: planForm.frecuencia,
-        duracionNum,
-        estado: planForm.estado,
-        restricciones
-      };
-      setPlanes((prev) => [nuevoPlan, ...prev]);
-
-      try {
+    setGuardandoPlan(true);
+    try {
+      if (editingPlanId !== null) {
+        await api.put(`/admin/planes/${editingPlanId}`, {
+          nombre,
+          duracion_dias,
+          precio,
+          descripcion,
+          activo
+        });
+        triggerToast('¡Plan Actualizado!', `Los cambios en "${nombre}" se guardaron exitosamente en la base de datos.`);
+      } else {
         await api.post('/admin/planes', {
           nombre,
-          duracion_dias: duracionNum,
-          precio: precioValor,
-          descripcion: restricciones,
-          activo: planForm.estado === 'Activo'
+          duracion_dias,
+          precio,
+          descripcion,
+          activo
         });
-      } catch {
-        // Fallback local
+        triggerToast('¡Plan Creado!', `"${nombre}" se guardó exitosamente en la base de datos.`);
       }
-
-      triggerToast('¡Plan Creado!', `"${nombre}" se agregó correctamente al catálogo.`);
+      setPlanModalOpen(false);
+      await cargarPlanesDesdeBD();
+    } catch (error) {
+      console.error('Error al guardar plan en la BD:', error);
+      triggerToast(
+        'Error al guardar',
+        error.response?.data?.mensaje || 'No se pudo guardar el plan en la base de datos.',
+        'error'
+      );
+    } finally {
+      setGuardandoPlan(false);
     }
+  };
 
-    setPlanModalOpen(false);
+  const handleToggleActivoPlan = async (plan) => {
+    const nuevoEstado = !plan.activo;
+    setTogglingPlanId(plan.id);
+    try {
+      await api.put(`/admin/planes/${plan.id}`, {
+        activo: nuevoEstado
+      });
+      setPlanes((prev) =>
+        prev.map((p) => (p.id === plan.id ? { ...p, activo: nuevoEstado ? 1 : 0 } : p))
+      );
+      triggerToast(
+        nuevoEstado ? 'Plan Activado' : 'Plan Desactivado',
+        `El plan "${plan.nombre}" ahora está ${nuevoEstado ? 'Activo' : 'Inactivo'}.`
+      );
+    } catch (error) {
+      console.error('Error al cambiar estado del plan:', error);
+      triggerToast(
+        'Error',
+        error.response?.data?.mensaje || 'No se pudo cambiar el estado del plan.',
+        'error'
+      );
+    } finally {
+      setTogglingPlanId(null);
+    }
   };
 
   // ==========================================
@@ -1213,7 +1223,7 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
             </div>
           )}
 
-          {/* VISTA 2: GESTOR DE PLANES */}
+          {/* VISTA 2: GESTOR DE PLANES (Conectado a BD pandafitnessv2) */}
           {activeView === 'planes' && (
             <div className="admin-view space-y-6 block animate-fade-in">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -1222,73 +1232,145 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
                     Planes &amp; Membresías
                   </h2>
                   <p className="text-xs sm:text-sm text-gray-500">
-                    Catálogo de membresías y configuración de acceso al gimnasio.
+                    Catálogo de membresías y configuración de acceso al gimnasio registrado en la base de datos.
                   </p>
                 </div>
-                <button
-                  onClick={openNewPlanModal}
-                  className="w-full sm:w-auto bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center shadow-md shadow-panda-blue/20"
-                >
-                  <i className="ph ph-plus font-bold mr-2"></i> Nuevo Plan
-                </button>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <button
+                    onClick={cargarPlanesDesdeBD}
+                    disabled={cargandoPlanes}
+                    className="p-2.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 transition-colors shadow-sm"
+                    title="Recargar planes desde la base de datos"
+                  >
+                    <i className={`ph ph-arrows-clockwise text-base ${cargandoPlanes ? 'animate-spin text-panda-blue' : ''}`}></i>
+                  </button>
+                  <button
+                    onClick={openNewPlanModal}
+                    className="flex-1 sm:flex-initial bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center shadow-md shadow-panda-blue/20"
+                  >
+                    <i className="ph ph-plus font-bold mr-2"></i> Nuevo Plan
+                  </button>
+                </div>
               </div>
 
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto custom-scrollbar">
-                  <table className="w-full text-left border-collapse min-w-[620px]">
+                  <table className="w-full text-left border-collapse min-w-[680px]">
                     <thead>
                       <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
-                        <th className="p-4 font-semibold">Nombre del Plan</th>
-                        <th className="p-4 font-semibold">Precio Base</th>
-                        <th className="p-4 font-semibold">Días / Duración</th>
-                        <th className="p-4 font-semibold">Restricciones</th>
+                        <th className="p-4 font-semibold">Nombre del plan</th>
+                        <th className="p-4 font-semibold">Duración</th>
+                        <th className="p-4 font-semibold">Precio</th>
+                        <th className="p-4 font-semibold">Descripción</th>
                         <th className="p-4 font-semibold">Estado</th>
                         <th className="p-4 font-semibold text-right">Acciones</th>
                       </tr>
                     </thead>
                     <tbody className="text-sm divide-y divide-gray-100">
-                      {planes.map((plan) => {
-                        const precioFormateado =
-                          plan.frecuencia === 'unico'
-                            ? `S/ ${Number(plan.precioValor).toFixed(2)}`
-                            : `S/ ${Number(plan.precioValor).toFixed(2)}${plan.frecuencia}`;
-                        const duracionTexto =
-                          plan.duracionNum === 1 ? '1 Día' : `${plan.duracionNum} Días`;
-
-                        return (
-                          <tr
-                            key={plan.id}
-                            className={`hover:bg-gray-50 transition-colors ${
-                              plan.estado === 'Inactivo' ? 'opacity-60' : ''
-                            }`}
-                          >
-                            <td className="p-4 font-medium text-gray-900">{plan.nombre}</td>
-                            <td className="p-4 text-gray-600 font-semibold">{precioFormateado}</td>
-                            <td className="p-4 text-gray-600">{duracionTexto}</td>
-                            <td className="p-4 text-gray-500 text-xs">{plan.restricciones}</td>
-                            <td className="p-4">
-                              {plan.estado === 'Activo' ? (
-                                <span className="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                                  Activo
-                                </span>
-                              ) : (
-                                <span className="px-2.5 py-1 bg-gray-200 text-gray-600 rounded-full text-xs font-medium">
-                                  Inactivo
-                                </span>
-                              )}
-                            </td>
-                            <td className="p-4 text-right">
+                      {cargandoPlanes && planes.length === 0 ? (
+                        <tr>
+                          <td colSpan="6" className="p-8 text-center text-gray-500">
+                            <div className="flex items-center justify-center gap-2">
+                              <i className="ph ph-spinner animate-spin text-xl text-panda-blue"></i>
+                              <span>Cargando planes desde la base de datos...</span>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : planes.length === 0 ? (
+                        <tr>
+                          <td colSpan="6" className="p-8 text-center text-gray-500">
+                            <div className="flex flex-col items-center justify-center gap-2">
+                              <i className="ph ph-ticket text-3xl text-gray-300"></i>
+                              <span>No hay planes registrados en la base de datos.</span>
                               <button
-                                onClick={() => openEditPlanModal(plan)}
-                                className="p-1.5 text-gray-400 hover:text-panda-blue hover:bg-blue-50 rounded-lg transition-colors"
-                                title="Editar plan"
+                                onClick={openNewPlanModal}
+                                className="mt-1 text-xs font-semibold text-panda-blue hover:underline"
                               >
-                                <i className="ph ph-pencil-simple text-lg"></i>
+                                + Crear el primer plan
                               </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                            </div>
+                          </td>
+                        </tr>
+                      ) : (
+                        planes.map((plan) => {
+                          const duracionTexto =
+                            Number(plan.duracion_dias) === 1
+                              ? '1 Día'
+                              : `${plan.duracion_dias || 30} Días`;
+                          const isActivo = Boolean(plan.activo);
+
+                          return (
+                            <tr
+                              key={plan.id}
+                              className={`hover:bg-gray-50 transition-colors ${
+                                !isActivo ? 'bg-gray-50/40 opacity-75' : ''
+                              }`}
+                            >
+                              <td className="p-4 font-medium text-gray-900">{plan.nombre}</td>
+                              <td className="p-4 text-gray-600">{duracionTexto}</td>
+                              <td className="p-4 text-gray-900 font-semibold">
+                                S/ {Number(plan.precio || 0).toFixed(2)}
+                              </td>
+                              <td className="p-4 text-gray-500 text-xs max-w-xs">
+                                {plan.descripcion ? (
+                                  <span>{plan.descripcion}</span>
+                                ) : (
+                                  <span className="text-gray-400 italic">Sin descripción</span>
+                                )}
+                              </td>
+                              <td className="p-4">
+                                {isActivo ? (
+                                  <span className="inline-flex items-center px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>
+                                    Activo
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center px-2.5 py-1 bg-gray-200 text-gray-600 rounded-full text-xs font-semibold">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 mr-1.5"></span>
+                                    Inactivo
+                                  </span>
+                                )}
+                              </td>
+                              <td className="p-4 text-right">
+                                <div className="flex items-center justify-end gap-2">
+                                  {/* Opción Activo/Inactivo */}
+                                  <button
+                                    onClick={() => handleToggleActivoPlan(plan)}
+                                    disabled={togglingPlanId === plan.id}
+                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors border ${
+                                      isActivo
+                                        ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 border-amber-200'
+                                        : 'text-green-700 bg-green-50 hover:bg-green-100 border-green-200'
+                                    }`}
+                                    title={isActivo ? 'Desactivar plan' : 'Activar plan'}
+                                  >
+                                    {togglingPlanId === plan.id ? (
+                                      <i className="ph ph-spinner animate-spin text-sm"></i>
+                                    ) : (
+                                      <i
+                                        className={`ph ${
+                                          isActivo ? 'ph-power' : 'ph-check-circle'
+                                        } text-sm`}
+                                      ></i>
+                                    )}
+                                    <span>{isActivo ? 'Desactivar' : 'Activar'}</span>
+                                  </button>
+
+                                  {/* Opción Editar */}
+                                  <button
+                                    onClick={() => openEditPlanModal(plan)}
+                                    className="px-2.5 py-1.5 text-panda-blue bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-semibold"
+                                    title="Editar plan"
+                                  >
+                                    <i className="ph ph-pencil-simple text-sm"></i>
+                                    <span>Editar</span>
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -1946,12 +2028,12 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
         </div>
       </main>
 
-      {/* Modal Formulario de Nuevo / Editar Plan */}
+      {/* Modal Formulario de Nuevo / Editar Plan (Conectado a BD pandafitnessv2) */}
       {planModalOpen && (
         <div
           id="modal-nuevo-plan"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setPlanModalOpen(false);
+            if (e.target === e.currentTarget && !guardandoPlan) setPlanModalOpen(false);
           }}
           className="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
         >
@@ -1967,15 +2049,16 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
                   </h3>
                   <p className="text-xs text-gray-500">
                     {editingPlanId !== null
-                      ? `Modificando: ${planForm.nombre}`
-                      : 'Configura la membresía para el catálogo de clientes'}
+                      ? `Modificando en base de datos: ${planForm.nombre}`
+                      : 'Configura y guarda el plan en la base de datos'}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
+                disabled={guardandoPlan}
                 onClick={() => setPlanModalOpen(false)}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50"
                 aria-label="Cerrar modal"
               >
                 <i className="ph ph-x text-xl"></i>
@@ -1985,7 +2068,7 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
             <form onSubmit={handlePlanSubmit} className="overflow-y-auto p-6 space-y-4 no-scrollbar">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Nombre de la Membresía / Plan <span className="text-panda-red">*</span>
+                  Nombre del Plan <span className="text-panda-red">*</span>
                 </label>
                 <input
                   type="text"
@@ -2000,44 +2083,6 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Precio Base (S/) <span className="text-panda-red">*</span>
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-2.5 text-xs font-bold text-gray-400">
-                      S/
-                    </span>
-                    <input
-                      type="number"
-                      step="0.50"
-                      min="1"
-                      required
-                      value={planForm.precio}
-                      onChange={(e) => setPlanForm({ ...planForm, precio: e.target.value })}
-                      placeholder="129.00"
-                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-8 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Modalidad de Cobro
-                  </label>
-                  <select
-                    value={planForm.frecuencia}
-                    onChange={(e) => setPlanForm({ ...planForm, frecuencia: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer"
-                  >
-                    <option value=" / mes">Mensual (/ mes)</option>
-                    <option value=" / trimestre">Trimestral (/ trimestre)</option>
-                    <option value=" / año">Anual (/ año)</option>
-                    <option value="unico">Pago único / Tiquetera</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                     Duración (en días) <span className="text-panda-red">*</span>
                   </label>
                   <div className="relative">
@@ -2046,9 +2091,9 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
                       min="1"
                       step="1"
                       required
-                      value={planForm.duracion}
-                      onChange={(e) => setPlanForm({ ...planForm, duracion: e.target.value })}
-                      placeholder="Ej. 15, 30, 90"
+                      value={planForm.duracion_dias}
+                      onChange={(e) => setPlanForm({ ...planForm, duracion_dias: e.target.value })}
+                      placeholder="Ej. 30"
                       className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pr-14 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
                     />
                     <span className="absolute right-3.5 top-2.5 text-xs font-semibold text-gray-400 select-none pointer-events-none">
@@ -2056,51 +2101,83 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
                     </span>
                   </div>
                 </div>
+
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-                    Estado Inicial
+                    Precio (S/) <span className="text-panda-red">*</span>
                   </label>
-                  <select
-                    value={planForm.estado}
-                    onChange={(e) => setPlanForm({ ...planForm, estado: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer"
-                  >
-                    <option value="Activo">Activo</option>
-                    <option value="Inactivo">Inactivo</option>
-                  </select>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-xs font-bold text-gray-400">
+                      S/
+                    </span>
+                    <input
+                      type="number"
+                      step="0.50"
+                      min="0"
+                      required
+                      value={planForm.precio}
+                      onChange={(e) => setPlanForm({ ...planForm, precio: e.target.value })}
+                      placeholder="129.00"
+                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-8 p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
+                    />
+                  </div>
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-                  Restricciones o Beneficios{' '}
-                  <span className="text-gray-400 font-normal lowercase">(opcional)</span>
+                  Descripción <span className="text-gray-400 font-normal lowercase">(opcional)</span>
                 </label>
-                <input
-                  type="text"
-                  value={planForm.restricciones}
-                  onChange={(e) => setPlanForm({ ...planForm, restricciones: e.target.value })}
-                  placeholder="Ej. Acceso total 24/7, Clases grupales y sauna incluidos"
-                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                />
+                <textarea
+                  rows="3"
+                  value={planForm.descripcion}
+                  onChange={(e) => setPlanForm({ ...planForm, descripcion: e.target.value })}
+                  placeholder="Ej. Acceso Total 24/7 con todas las áreas incluidas, sala de musculación y clases grupales."
+                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all resize-none"
+                ></textarea>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                  Estado del Plan
+                </label>
+                <select
+                  value={planForm.activo ? '1' : '0'}
+                  onChange={(e) => setPlanForm({ ...planForm, activo: e.target.value === '1' })}
+                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer"
+                >
+                  <option value="1">Activo (Visible y disponible para venta/asignación)</option>
+                  <option value="0">Inactivo (Desactivado / Pausado)</option>
+                </select>
               </div>
 
               <div className="pt-4 border-t border-gray-100 flex items-center justify-end space-x-3">
                 <button
                   type="button"
+                  disabled={guardandoPlan}
                   onClick={() => setPlanModalOpen(false)}
-                  className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                  className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-50"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="bg-panda-blue hover:bg-panda-blueHover text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20"
+                  disabled={guardandoPlan}
+                  className="bg-panda-blue hover:bg-panda-blueHover disabled:opacity-60 text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20"
                 >
-                  <i className="ph ph-check font-bold mr-2"></i>
-                  <span>
-                    {editingPlanId !== null ? 'Guardar Cambios' : 'Confirmar y Guardar'}
-                  </span>
+                  {guardandoPlan ? (
+                    <>
+                      <i className="ph ph-spinner animate-spin font-bold mr-2"></i>
+                      <span>Guardando...</span>
+                    </>
+                  ) : (
+                    <>
+                      <i className="ph ph-check font-bold mr-2"></i>
+                      <span>
+                        {editingPlanId !== null ? 'Guardar Cambios' : 'Confirmar y Guardar'}
+                      </span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>
