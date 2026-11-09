@@ -411,7 +411,7 @@
                 <i class="ph ph-barbell text-xl mr-3 text-gray-400 group-hover:text-panda-red transition-colors"></i>
                 <div class="flex-1 text-left flex items-center justify-between">
                     <span>Mi Rutina</span>
-                    <span class="text-[10px] bg-red-100 text-panda-red font-bold px-1.5 py-0.5 rounded">Día 1</span>
+                    <span id="nav-desktop-rutina-badge" class="text-[10px] bg-red-100 text-panda-red font-bold px-1.5 py-0.5 rounded">Día 1</span>
                 </div>
             </button>
 
@@ -604,20 +604,20 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                         <!-- Tarjeta Entrenamiento -->
-                        <div onclick="switchView('rutina')"
+                        <div onclick="switchView('rutina')" id="home-routine-card"
                             class="bg-white border border-gray-200 p-5 rounded-2xl shadow-sm hover:border-panda-red hover:shadow-md transition-all cursor-pointer group">
                             <div class="flex items-center justify-between mb-3">
-                                <div
+                                <div id="home-routine-icon"
                                     class="w-11 h-11 rounded-2xl bg-red-50 text-panda-red flex items-center justify-center group-hover:scale-105 transition-transform">
                                     <i class="ph-fill ph-barbell text-2xl"></i>
                                 </div>
-                                <span class="text-[11px] font-bold text-panda-red bg-red-50 px-2 py-0.5 rounded-md">Día
+                                <span id="home-routine-badge" class="text-[11px] font-bold text-panda-red bg-red-50 px-2 py-0.5 rounded-md">Día
                                     1</span>
                             </div>
-                            <h4 class="font-bold text-gray-900 text-base group-hover:text-panda-red transition-colors">
+                            <h4 id="home-routine-title" class="font-bold text-gray-900 text-base group-hover:text-panda-red transition-colors">
                                 Pecho y Tríceps</h4>
-                            <p class="text-xs text-gray-500 mt-1">6 Ejercicios • Hipertrofia</p>
-                            <div
+                            <p id="home-routine-desc" class="text-xs text-gray-500 mt-1">6 Ejercicios • Hipertrofia</p>
+                            <div id="home-routine-action"
                                 class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-panda-red">
                                 <span>Comenzar rutina</span>
                                 <i class="ph ph-arrow-right group-hover:translate-x-1 transition-transform"></i>
@@ -677,36 +677,39 @@
             <!-- ======================================================= -->
             <div id="view-rutina" class="app-view hidden fade-in space-y-6">
 
-                <!-- Encabezado de la Rutina -->
-                <div
-                    class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span
-                                class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-100 text-panda-red">
-                                Fase Hipertrofia
-                            </span>
-                            <span class="text-xs text-gray-500">Coach asignado: Luis Gómez</span>
-                        </div>
-                        <h2 class="text-2xl font-bold text-gray-900 mt-1">Día 1: Pecho y Tríceps</h2>
-                        <p class="text-xs sm:text-sm text-gray-500">Mantén una cadencia controlada (2 seg excéntrica, 1
-                            seg concéntrica).</p>
-                    </div>
+                <!-- CONTENEDOR RUTINA ACTIVA (REGISTRO DE SERIES HOY) -->
+                <div id="rutina-activa-container" class="space-y-6">
 
-                    <!-- Progreso Circular / Badge -->
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-14 h-14 rounded-2xl border-2 border-panda-red bg-red-50/50 flex flex-col items-center justify-center text-center">
-                            <span class="text-xs font-bold text-panda-red leading-none"
-                                id="routine-percentage">0%</span>
-                            <span class="text-[9px] font-bold text-gray-500 mt-0.5 uppercase">Listo</span>
+                    <!-- Encabezado de la Rutina -->
+                    <div
+                        class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-100 text-panda-red">
+                                    Fase Hipertrofia
+                                </span>
+                                <span class="text-xs text-gray-500">Coach asignado: Luis Gómez</span>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-900 mt-1">Día 1: Pecho y Tríceps</h2>
+                            <p class="text-xs sm:text-sm text-gray-500">Mantén una cadencia controlada (2 seg excéntrica, 1
+                                seg concéntrica).</p>
                         </div>
-                        <div class="text-left text-xs text-gray-600">
-                            <p class="font-bold text-gray-900" id="routine-sets-completed">0 de 7 series</p>
-                            <p class="text-[11px] text-gray-500">Completadas hoy</p>
+
+                        <!-- Progreso Circular / Badge -->
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-14 h-14 rounded-2xl border-2 border-panda-red bg-red-50/50 flex flex-col items-center justify-center text-center">
+                                <span class="text-xs font-bold text-panda-red leading-none"
+                                    id="routine-percentage">0%</span>
+                                <span class="text-[9px] font-bold text-gray-500 mt-0.5 uppercase">Listo</span>
+                            </div>
+                            <div class="text-left text-xs text-gray-600">
+                                <p class="font-bold text-gray-900" id="routine-sets-completed">0 de 5 series</p>
+                                <p class="text-[11px] text-gray-500">Completadas hoy</p>
+                            </div>
                         </div>
                     </div>
-                </div>
 
                 <!-- Lista de Ejercicios en Grid Responsive -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -893,11 +896,175 @@
 
                 <!-- Botón Finalizar Rutina -->
                 <button onclick="finalizarRutina()"
-                    class="w-full bg-panda-red hover:bg-panda-redHover text-white font-bold py-3.5 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
+                    class="w-full bg-panda-red hover:bg-panda-redHover text-white font-bold py-3.5 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
                     <i class="ph-fill ph-check-circle text-xl"></i>
                     <span>Finalizar Rutina & Guardar Sesión</span>
                 </button>
             </div>
+
+            <!-- ======================================================= -->
+            <!-- ESTADO: RUTINA FINALIZADA & HORARIO PRÓXIMOS DÍAS -->
+            <!-- ======================================================= -->
+            <div id="rutina-finalizada-container" class="hidden space-y-6 fade-in">
+
+                <!-- Tarjeta Principal: Estado de Finalización & Sin Más Ejercicios Hoy -->
+                <div class="bg-white rounded-3xl p-5 sm:p-7 border border-gray-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-gradient-to-br from-green-500/10 via-emerald-500/10 to-panda-red/10 blur-2xl pointer-events-none"></div>
+
+                    <div class="relative z-10 space-y-5">
+                        <!-- Badges superiores y botón de opciones -->
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700 border border-green-200 shadow-sm">
+                                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                                    <i class="ph-fill ph-check-circle text-sm"></i>
+                                    <span>Rutina de Hoy Finalizada</span>
+                                </span>
+                                <span class="text-xs font-medium text-gray-500">• Viernes 23 de Octubre</span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleResumenHoy()"
+                                    class="text-xs font-semibold text-gray-700 hover:text-panda-red hover:bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+                                    title="Ver detalles de ejercicios registrados hoy">
+                                    <i class="ph ph-list-checks text-sm text-panda-red"></i>
+                                    <span id="btn-toggle-resumen-text">Ver lo que hice hoy</span>
+                                </button>
+                                <button onclick="reiniciarRutinaDemo()"
+                                    class="text-xs font-semibold text-gray-400 hover:text-gray-700 hover:bg-gray-50 px-2.5 py-1.5 rounded-xl border border-dashed border-gray-300 transition-colors flex items-center gap-1 cursor-pointer"
+                                    title="Reiniciar rutina para probar nuevamente el flujo">
+                                    <i class="ph ph-arrow-counter-clockwise text-sm"></i>
+                                    <span>Reiniciar prueba</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Título y Mensaje Destacado Requerido por el Usuario -->
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight flex items-center gap-2">
+                                <span>¡Excelente trabajo, Miguel!</span>
+                                <span class="text-2xl">💪</span>
+                            </h3>
+
+                            <!-- Indicador Inequívoco de Fin de Rutina -->
+                            <div class="mt-3.5 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-green-50/60 to-emerald-50 border-2 border-emerald-200/90 flex items-start gap-3.5 shadow-sm">
+                                <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0 text-2xl shadow-sm">
+                                    <i class="ph-fill ph-check-fat"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="font-bold text-emerald-950 text-sm sm:text-base">¡Ya no hay más ejercicios por hoy!</h4>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-200/80 text-emerald-900">100% Completado</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-emerald-900/90 mt-1 leading-relaxed">
+                                        Has culminado con éxito todas las series de tu rutina de hoy (<strong>Día 1: Pecho y Tríceps</strong>). Tu progreso y cargas han sido guardados en tu historial. Es momento de rehidratarte, consumir tus proteínas y descansar.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Métricas de la Sesión Completada -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                            <div class="bg-gray-50 border border-gray-100 p-3.5 rounded-2xl">
+                                <div class="flex items-center gap-1.5 text-gray-500 text-xs font-medium mb-1">
+                                    <i class="ph ph-check-square-offset text-panda-red text-sm"></i>
+                                    <span>Series listas</span>
+                                </div>
+                                <p class="text-lg sm:text-xl font-black text-gray-900">5 de 5 <span class="text-xs font-semibold text-green-600">(100%)</span></p>
+                            </div>
+                            <div class="bg-gray-50 border border-gray-100 p-3.5 rounded-2xl">
+                                <div class="flex items-center gap-1.5 text-gray-500 text-xs font-medium mb-1">
+                                    <i class="ph ph-clock text-panda-blue text-sm"></i>
+                                    <span>Tiempo activo</span>
+                                </div>
+                                <p class="text-lg sm:text-xl font-black text-gray-900">48 <span class="text-xs font-normal text-gray-500">minutos</span></p>
+                            </div>
+                            <div class="bg-gray-50 border border-gray-100 p-3.5 rounded-2xl">
+                                <div class="flex items-center gap-1.5 text-gray-500 text-xs font-medium mb-1">
+                                    <i class="ph ph-barbell text-amber-600 text-sm"></i>
+                                    <span>Carga total</span>
+                                </div>
+                                <p class="text-lg sm:text-xl font-black text-gray-900">2,840 <span class="text-xs font-normal text-gray-500">kg</span></p>
+                            </div>
+                            <div class="bg-gray-50 border border-gray-100 p-3.5 rounded-2xl">
+                                <div class="flex items-center gap-1.5 text-gray-500 text-xs font-medium mb-1">
+                                    <i class="ph ph-fire text-orange-600 text-sm"></i>
+                                    <span>Calorías estimadas</span>
+                                </div>
+                                <p class="text-lg sm:text-xl font-black text-gray-900">~365 <span class="text-xs font-normal text-gray-500">kcal</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Panel Colapsable de Ejercicios Realizados Hoy -->
+                        <div id="panel-resumen-hoy" class="hidden mt-3 p-4 bg-gray-50 border border-gray-200 rounded-2xl space-y-3">
+                            <div class="flex items-center justify-between border-b border-gray-200 pb-2">
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
+                                    <i class="ph-fill ph-clipboard-text text-panda-red"></i>
+                                    <span>Resumen de ejercicios registrados hoy (Día 1)</span>
+                                </h5>
+                                <span class="text-[11px] font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded-md">Guardado en Historial</span>
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-6 h-6 rounded-lg bg-red-100 text-panda-red font-bold text-xs flex items-center justify-center">1</span>
+                                        <div>
+                                            <p class="font-bold text-gray-900">Press de Banca Plano</p>
+                                            <p class="text-[11px] text-gray-500">3 series registradas: 60kg × 12 • 65kg × 10 • 70kg × 8</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-green-600 font-bold flex items-center gap-1"><i class="ph-bold ph-check"></i> Completado</span>
+                                </div>
+                                <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-6 h-6 rounded-lg bg-blue-100 text-panda-blue font-bold text-xs flex items-center justify-center">2</span>
+                                        <div>
+                                            <p class="font-bold text-gray-900">Aperturas con Mancuernas</p>
+                                            <p class="text-[11px] text-gray-500">2 series registradas: 14kg × 15 • 16kg × 12</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-green-600 font-bold flex items-center gap-1"><i class="ph-bold ph-check"></i> Completado</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Horario y Visualización de Ejercicios de los Próximos Días -->
+                <div class="space-y-4">
+                    <!-- Cabecera de la sección de Horario -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-panda-red"></span>
+                                <span class="text-xs font-bold uppercase tracking-wider text-panda-red">Planificación Semanal</span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-black text-gray-900 mt-1">Horario & Próximos Entrenamientos</h3>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                                Como ya no hay ejercicios hoy, revisa lo que realizarás en tus siguientes días de entrenamiento:
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-red-50 text-panda-red border border-red-200 flex items-center gap-1.5 flex-shrink-0">
+                                <i class="ph-fill ph-calendar text-base"></i>
+                                <span>Plan Pro Panda (6 Días)</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Selector Horizontal de Días del Horario (Tabs) -->
+                    <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1" id="schedule-days-selector">
+                        <!-- Se renderiza dinámicamente con renderHorarioDiasSelector() -->
+                    </div>
+
+                    <!-- Contenedor de Detalle y Ejercicios del Día Seleccionado -->
+                    <div id="schedule-day-content" class="space-y-4">
+                        <!-- Se renderiza dinámicamente con renderDiaHorario() -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
 
             <!-- ======================================================= -->
             <!-- VISTA 3: RESERVAS DE CLASES -->
@@ -1566,6 +1733,23 @@
             const mainContainer = document.querySelector('main > div');
             if (mainContainer) mainContainer.scrollTop = 0;
 
+            // Manejo de estado de rutina activa vs finalizada
+            if (viewId === 'rutina') {
+                const activaContainer = document.getElementById('rutina-activa-container');
+                const finalizadaContainer = document.getElementById('rutina-finalizada-container');
+                if (rutinaFinalizada) {
+                    if (activaContainer) activaContainer.classList.add('hidden');
+                    if (finalizadaContainer) {
+                        finalizadaContainer.classList.remove('hidden');
+                        renderHorarioDiasSelector();
+                        renderDiaHorario(diaHorarioSeleccionado);
+                    }
+                } else {
+                    if (activaContainer) activaContainer.classList.remove('hidden');
+                    if (finalizadaContainer) finalizadaContainer.classList.add('hidden');
+                }
+            }
+
             // Redibujar gráfico si entramos a perfil
             if (viewId === 'perfil') {
                 setTimeout(() => {
@@ -1658,8 +1842,336 @@
             }
         }
 
+        // =======================================================
+        // ESTADO Y DATOS DE RUTINAS & HORARIO SEMANAL
+        // =======================================================
+        let rutinaFinalizada = false;
+        let diaHorarioSeleccionado = 'dia-2'; // Por defecto Mañana al finalizar hoy
+
+        const DIAS_RUTINA_DATA = {
+            'dia-1': {
+                id: 'dia-1',
+                diaSemana: 'Hoy (Viernes)',
+                titulo: 'Día 1: Pecho y Tríceps',
+                estado: 'completado',
+                estadoTexto: 'Completado hoy ✓',
+                enfoque: 'Hipertrofia & Fuerza de Empuje',
+                duracion: '48 min completados',
+                intensidad: 'Alta',
+                coach: 'Luis Gómez',
+                notaCoach: '¡Sesión completada con éxito! Registraste 2,840 kg de volumen total. Tu cuerpo necesita reposo para asimilar la carga.',
+                ejercicios: [
+                    {
+                        nombre: 'Press de Banca Plano con Barra',
+                        categoria: 'Compuesto',
+                        categoriaColor: 'bg-panda-red text-white',
+                        seriesReps: '4 Series x 10-12 Reps',
+                        carga: '60 - 70 kg',
+                        descanso: '90 seg',
+                        imagen: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&auto=format&fit=crop',
+                        tip: 'Retrae escápulas firmemente contra el banco, pies apoyados en el suelo y barra a la mitad del esternón.'
+                    },
+                    {
+                        nombre: 'Aperturas con Mancuernas en Banco Inclinado',
+                        categoria: 'Aislamiento',
+                        categoriaColor: 'bg-panda-blue text-white',
+                        seriesReps: '3 Series x 12-15 Reps',
+                        carga: '14 - 16 kg c/u',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop',
+                        tip: 'Mantén una ligera flexión constante en los codos para proteger la articulación del hombro.'
+                    },
+                    {
+                        nombre: 'Fondos en Paralelas (Dips para Pecho)',
+                        categoria: 'Compuesto',
+                        categoriaColor: 'bg-panda-red text-white',
+                        seriesReps: '3 Series x 10-12 Reps',
+                        carga: 'Peso corporal',
+                        descanso: '75 seg',
+                        imagen: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&auto=format&fit=crop',
+                        tip: 'Inclina el torso ligeramente hacia adelante (30°) para enfatizar el pectoral inferior.'
+                    },
+                    {
+                        nombre: 'Extensión de Tríceps en Polea Alta con Cuerda',
+                        categoria: 'Aislamiento',
+                        categoriaColor: 'bg-panda-blue text-white',
+                        seriesReps: '4 Series x 12-15 Reps',
+                        carga: '25 - 30 kg',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&auto=format&fit=crop',
+                        tip: 'Fija los codos pegados a los costados y abre la cuerda al final para máxima contracción.'
+                    }
+                ]
+            },
+            'dia-2': {
+                id: 'dia-2',
+                diaSemana: 'Mañana (Sábado)',
+                titulo: 'Día 2: Espalda y Bíceps',
+                estado: 'proximo',
+                estadoTexto: 'Próxima sesión ⏳',
+                enfoque: 'Tracciones Pesadas & Densidad de Espalda',
+                duracion: '55-60 min aprox',
+                intensidad: 'Alta',
+                coach: 'Luis Gómez',
+                notaCoach: 'Mañana comenzaremos con jalón neutro y remo con barra. Llega bien hidratado y no olvides calentar los manguitos rotadores.',
+                ejercicios: [
+                    {
+                        nombre: 'Jalón al Pecho con Agarre Neutro / Ancho',
+                        categoria: 'Compuesto',
+                        categoriaColor: 'bg-panda-red text-white',
+                        seriesReps: '4 Series x 10-12 Reps',
+                        carga: 'Objetivo: 55 - 65 kg',
+                        descanso: '90 seg',
+                        imagen: 'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=600&auto=format&fit=crop',
+                        tip: 'Inicia el movimiento descendiendo las escápulas, lleva la barra hacia la clavícula sin balancear el torso.'
+                    },
+                    {
+                        nombre: 'Remo con Barra Inclinado (Pendlay / 45°)',
+                        categoria: 'Compuesto',
+                        categoriaColor: 'bg-panda-red text-white',
+                        seriesReps: '4 Series x 8-10 Reps',
+                        carga: 'Objetivo: 50 - 60 kg',
+                        descanso: '90 seg',
+                        imagen: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&auto=format&fit=crop',
+                        tip: 'Espalda recta y neutra, rodillas ligeramente flexionadas. Tira la barra hacia la parte baja del abdomen.'
+                    },
+                    {
+                        nombre: 'Remo Gironda Sentado en Polea Baja',
+                        categoria: 'Aislamiento',
+                        categoriaColor: 'bg-panda-blue text-white',
+                        seriesReps: '3 Series x 12 Reps',
+                        carga: 'Objetivo: 45 - 50 kg',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop',
+                        tip: 'Pausa de 1 segundo en máxima contracción apretando la parte media de la espalda.'
+                    },
+                    {
+                        nombre: 'Curl de Bíceps con Barra Z en Banco Scott',
+                        categoria: 'Aislamiento',
+                        categoriaColor: 'bg-panda-blue text-white',
+                        seriesReps: '4 Series x 10-12 Reps',
+                        carga: 'Objetivo: 25 - 30 kg',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&auto=format&fit=crop',
+                        tip: 'Aísla completamente los bíceps apoyando los tríceps firmes en el cojín sin despegar el pecho.'
+                    },
+                    {
+                        nombre: 'Curl Martillo Alterno con Mancuernas',
+                        categoria: 'Aislamiento',
+                        categoriaColor: 'bg-panda-blue text-white',
+                        seriesReps: '3 Series x 12-15 Reps',
+                        carga: 'Objetivo: 12 - 14 kg c/u',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&auto=format&fit=crop',
+                        tip: 'Desarrolla el braquial y antebrazo. Mantén las palmas enfrentadas durante todo el recorrido.'
+                    }
+                ]
+            },
+            'dia-3': {
+                id: 'dia-3',
+                diaSemana: 'Domingo',
+                titulo: 'Día 3: Descanso Activo & Movilidad',
+                estado: 'descanso',
+                estadoTexto: 'Día de Recuperación 🧘',
+                enfoque: 'Regeneración Miofascial & Descanso del SNC',
+                duracion: '30-40 min opcional',
+                intensidad: 'Baja / Recuperación',
+                coach: 'Luis Gómez',
+                notaCoach: 'El músculo crece durante el descanso. Mantén una buena ingesta de proteínas, toma suficiente agua y duerme 8 horas.',
+                esDescanso: true,
+                actividades: [
+                    {
+                        nombre: 'Caminata Ligera al Aire Libre / Cinta Suave',
+                        duracion: '30 - 40 min',
+                        beneficio: 'Estimula el flujo sanguíneo sin fatigar las articulaciones ni el sistema nervioso.',
+                        icono: 'ph-person-simple-walk'
+                    },
+                    {
+                        nombre: 'Sesión de Movilidad de Cadera, Columna y Hombros',
+                        duracion: '15 min',
+                        beneficio: 'Mejora el rango articular para la sesión pesada de piernas del lunes.',
+                        icono: 'ph-arrows-clockwise'
+                    },
+                    {
+                        nombre: 'Liberación Miofascial con Foam Roller',
+                        duracion: '10 min',
+                        beneficio: 'Disminuye la rigidez en espalda alta, glúteos y cuádriceps.',
+                        icono: 'ph-heartbeat'
+                    },
+                    {
+                        nombre: 'Nutrición e Hidratación Óptima',
+                        duracion: 'Todo el día',
+                        beneficio: 'Meta de 2.5 a 3 litros de agua y balance calórico reparador.',
+                        icono: 'ph-drop'
+                    }
+                ]
+            },
+            'dia-4': {
+                id: 'dia-4',
+                diaSemana: 'Lunes',
+                titulo: 'Día 4: Pierna Completa & Gemelos',
+                estado: 'programado',
+                estadoTexto: 'Programado 📅',
+                enfoque: 'Fuerza Máxima de Tren Inferior & Potencia',
+                duracion: '60 min aprox',
+                intensidad: 'Muy Alta',
+                coach: 'Luis Gómez',
+                notaCoach: 'La sesión más demandante. Comenzaremos con sentadilla libre controlando la profundidad y empuje con talones.',
+                ejercicios: [
+                    {
+                        nombre: 'Sentadilla Trasera con Barra Olímpica',
+                        categoria: 'Compuesto',
+                        categoriaColor: 'bg-panda-red text-white',
+                        seriesReps: '4 Series x 8-10 Reps',
+                        carga: 'Objetivo: 80 - 95 kg',
+                        descanso: '120 seg',
+                        imagen: 'https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=600&auto=format&fit=crop',
+                        tip: 'Inhala profundamente y crea presión intraabdominal (Valsalva). Rompe el paralelo a 90° con rodillas alineadas.'
+                    },
+                    {
+                        nombre: 'Prensa de Piernas Inclinada a 45°',
+                        categoria: 'Compuesto',
+                        categoriaColor: 'bg-panda-red text-white',
+                        seriesReps: '4 Series x 10-12 Reps',
+                        carga: 'Objetivo: 140 - 180 kg',
+                        descanso: '90 seg',
+                        imagen: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop',
+                        tip: 'Nunca bloquees las rodillas al final del empuje para evitar sobretensión en la articulación.'
+                    },
+                    {
+                        nombre: 'Peso Muerto Rumano con Mancuernas',
+                        categoria: 'Compuesto',
+                        categoriaColor: 'bg-panda-red text-white',
+                        seriesReps: '4 Series x 10-12 Reps',
+                        carga: 'Objetivo: 24 - 28 kg c/u',
+                        descanso: '90 seg',
+                        imagen: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&auto=format&fit=crop',
+                        tip: 'Bisagra de cadera pura: empuja la cadera hacia atrás sintiendo la tensión en isquiosurales y glúteos.'
+                    },
+                    {
+                        nombre: 'Extensión de Cuádriceps en Sillón',
+                        categoria: 'Aislamiento',
+                        categoriaColor: 'bg-panda-blue text-white',
+                        seriesReps: '3 Series x 15 Reps',
+                        carga: 'Objetivo: 45 - 55 kg',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&auto=format&fit=crop',
+                        tip: 'Aguanta 1 segundo arriba en la contracción de los cuádriceps antes de descender lentamente.'
+                    },
+                    {
+                        nombre: 'Elevación de Talones en Máquina para Gemelos',
+                        categoria: 'Aislamiento',
+                        categoriaColor: 'bg-panda-blue text-white',
+                        seriesReps: '4 Series x 15-20 Reps',
+                        carga: 'Objetivo: 50 kg',
+                        descanso: '45 seg',
+                        imagen: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&auto=format&fit=crop',
+                        tip: 'Rango de movimiento completo: estira abajo 1 segundo y contrae arriba 2 segundos.'
+                    }
+                ]
+            },
+            'dia-5': {
+                id: 'dia-5',
+                diaSemana: 'Martes',
+                titulo: 'Día 5: Hombro, Trapecio & Core',
+                estado: 'programado',
+                estadoTexto: 'Programado 📅',
+                enfoque: 'Amplitud de Deltoides & Estabilidad Abdominal',
+                duracion: '50 min aprox',
+                intensidad: 'Media-Alta',
+                coach: 'Luis Gómez',
+                notaCoach: 'Enfocaremos el deltoides lateral y posterior para dar forma estética al torso.',
+                ejercicios: [
+                    {
+                        nombre: 'Press Militar Sentado con Mancuernas',
+                        categoria: 'Compuesto',
+                        categoriaColor: 'bg-panda-red text-white',
+                        seriesReps: '4 Series x 8-10 Reps',
+                        carga: 'Objetivo: 18 - 22 kg c/u',
+                        descanso: '90 seg',
+                        imagen: 'https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=600&auto=format&fit=crop',
+                        tip: 'Baja las mancuernas a la altura de las orejas y empuja verticalmente sin arquear la zona lumbar.'
+                    },
+                    {
+                        nombre: 'Elevaciones Laterales en Polea Unilateral',
+                        categoria: 'Aislamiento',
+                        categoriaColor: 'bg-panda-blue text-white',
+                        seriesReps: '4 Series x 12-15 Reps',
+                        carga: 'Objetivo: 7.5 - 10 kg',
+                        descanso: '45 seg',
+                        imagen: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop',
+                        tip: 'Tensión constante en la polea durante todo el recorrido. No uses inercia del torso.'
+                    },
+                    {
+                        nombre: 'Pájaros en Banco Inclinado (Deltoides Posterior)',
+                        categoria: 'Aislamiento',
+                        categoriaColor: 'bg-panda-blue text-white',
+                        seriesReps: '3 Series x 15 Reps',
+                        carga: 'Objetivo: 8 - 10 kg c/u',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&auto=format&fit=crop',
+                        tip: 'Enfócate en tirar con la parte posterior del hombro y no juntar en exceso los omóplatos.'
+                    },
+                    {
+                        nombre: 'Plancha Abdominal Isométrica & Hollow Hold',
+                        categoria: 'Funcional',
+                        categoriaColor: 'bg-amber-600 text-white',
+                        seriesReps: '4 Series x 45-60 seg',
+                        carga: 'Peso corporal',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&auto=format&fit=crop',
+                        tip: 'Retroversión pélvica, glúteos y abdomen fuertemente apretados manteniendo la línea neutra.'
+                    }
+                ]
+            },
+            'dia-6': {
+                id: 'dia-6',
+                diaSemana: 'Miércoles',
+                titulo: 'Día 6: Full Body Funcional & HIIT',
+                estado: 'programado',
+                estadoTexto: 'Programado 📅',
+                enfoque: 'Potencia, Acondicionamiento & Quema Calórica',
+                duracion: '45 min aprox',
+                intensidad: 'Alta',
+                coach: 'Luis Gómez',
+                notaCoach: 'Sesión dinámica que combina movimientos multiarticulares con intervalos metabólicos en remo.',
+                ejercicios: [
+                    {
+                        nombre: 'Kettlebell Swings Rusos',
+                        categoria: 'Funcional',
+                        categoriaColor: 'bg-amber-600 text-white',
+                        seriesReps: '4 Series x 15-20 Reps',
+                        carga: 'Objetivo: 20 - 24 kg',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=600&auto=format&fit=crop',
+                        tip: 'La fuerza nace de la explosividad de la cadera y los glúteos, no de los brazos.'
+                    },
+                    {
+                        nombre: 'Zancadas Caminando con Mancuernas',
+                        categoria: 'Compuesto',
+                        categoriaColor: 'bg-panda-red text-white',
+                        seriesReps: '3 Series x 12 pasos c/pierna',
+                        carga: 'Objetivo: 14 kg c/u',
+                        descanso: '60 seg',
+                        imagen: 'https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=600&auto=format&fit=crop',
+                        tip: 'Paso largo manteniendo el tronco erguido y la rodilla trasera casi tocando el suelo.'
+                    },
+                    {
+                        nombre: 'Intervalos HIIT en Remo Indoor (RowErg)',
+                        categoria: 'Cardio HIIT',
+                        categoriaColor: 'bg-purple-600 text-white',
+                        seriesReps: '8 Series x 30s sprint / 30s suave',
+                        carga: 'Resistencia 6',
+                        descanso: '30 seg activos',
+                        imagen: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=600&auto=format&fit=crop',
+                        tip: 'Empuje fuerte con las piernas, luego inclinación del torso y finalmente tirón de brazos.'
+                    }
+                ]
+            }
+        };
+
         function actualizarProgresoRutina() {
-            const totalSets = 7;
+            const totalSets = document.querySelectorAll('.serie-checkbox').length || 5;
             const pct = Math.min(100, Math.round((completedSetsCount / totalSets) * 100));
             const pctEl = document.getElementById('routine-percentage');
             const setsEl = document.getElementById('routine-sets-completed');
@@ -1668,7 +2180,344 @@
         }
 
         function finalizarRutina() {
-            showToast('¡Rutina Finalizada! 🎉', 'Buen trabajo, Miguel. Sesión guardada en tu historial.');
+            rutinaFinalizada = true;
+
+            // Marcar todas las series como completadas
+            document.querySelectorAll('.serie-checkbox').forEach(cb => {
+                cb.checked = true;
+            });
+            const totalSets = document.querySelectorAll('.serie-checkbox').length || 5;
+            completedSetsCount = totalSets;
+            actualizarProgresoRutina();
+
+            // Cerrar el temporizador de descanso
+            closeTimer();
+
+            // Intercambiar contenedores dentro de la vista rutina
+            const activaContainer = document.getElementById('rutina-activa-container');
+            const finalizadaContainer = document.getElementById('rutina-finalizada-container');
+            if (activaContainer) activaContainer.classList.add('hidden');
+            if (finalizadaContainer) {
+                finalizadaContainer.classList.remove('hidden');
+                renderHorarioDiasSelector();
+                renderDiaHorario(diaHorarioSeleccionado);
+            }
+
+            // Actualizar badge en Sidebar Desktop
+            const badgeDesktop = document.getElementById('nav-desktop-rutina-badge');
+            if (badgeDesktop) {
+                badgeDesktop.textContent = 'Listo ✓';
+                badgeDesktop.className = 'text-[10px] bg-green-100 text-green-700 font-bold px-1.5 py-0.5 rounded';
+            }
+
+            // Actualizar tarjeta de entrenamiento en Inicio
+            const homeRoutineBadge = document.getElementById('home-routine-badge');
+            if (homeRoutineBadge) {
+                homeRoutineBadge.textContent = 'Completado ✓';
+                homeRoutineBadge.className = 'text-[11px] font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-md';
+            }
+            const homeRoutineIcon = document.getElementById('home-routine-icon');
+            if (homeRoutineIcon) {
+                homeRoutineIcon.className = 'w-11 h-11 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center group-hover:scale-105 transition-transform';
+                homeRoutineIcon.innerHTML = '<i class="ph-fill ph-check-circle text-2xl"></i>';
+            }
+            const homeRoutineDesc = document.getElementById('home-routine-desc');
+            if (homeRoutineDesc) {
+                homeRoutineDesc.textContent = '¡Ya no hay más ejercicios por hoy! Ver horario de próximos días';
+            }
+            const homeRoutineAction = document.getElementById('home-routine-action');
+            if (homeRoutineAction) {
+                homeRoutineAction.innerHTML = '<span>Ver horario de próximos días</span><i class="ph ph-arrow-right group-hover:translate-x-1 transition-transform"></i>';
+                homeRoutineAction.className = 'mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-green-700';
+            }
+
+            // Scroll suave hacia arriba
+            const mainContainer = document.querySelector('main > div');
+            if (mainContainer) mainContainer.scrollTop = 0;
+
+            // Toast de celebración
+            showToast('¡Rutina Finalizada! 🎉', 'Buen trabajo, Miguel. Sesión guardada. Ya no hay más ejercicios por hoy.');
+        }
+
+        function reiniciarRutinaDemo() {
+            rutinaFinalizada = false;
+            document.querySelectorAll('.serie-checkbox').forEach(cb => {
+                cb.checked = false;
+            });
+            completedSetsCount = 0;
+            actualizarProgresoRutina();
+
+            const activaContainer = document.getElementById('rutina-activa-container');
+            const finalizadaContainer = document.getElementById('rutina-finalizada-container');
+            if (activaContainer) activaContainer.classList.remove('hidden');
+            if (finalizadaContainer) finalizadaContainer.classList.add('hidden');
+
+            const badgeDesktop = document.getElementById('nav-desktop-rutina-badge');
+            if (badgeDesktop) {
+                badgeDesktop.textContent = 'Día 1';
+                badgeDesktop.className = 'text-[10px] bg-red-100 text-panda-red font-bold px-1.5 py-0.5 rounded';
+            }
+
+            const homeRoutineBadge = document.getElementById('home-routine-badge');
+            if (homeRoutineBadge) {
+                homeRoutineBadge.textContent = 'Día 1';
+                homeRoutineBadge.className = 'text-[11px] font-bold text-panda-red bg-red-50 px-2 py-0.5 rounded-md';
+            }
+            const homeRoutineIcon = document.getElementById('home-routine-icon');
+            if (homeRoutineIcon) {
+                homeRoutineIcon.className = 'w-11 h-11 rounded-2xl bg-red-50 text-panda-red flex items-center justify-center group-hover:scale-105 transition-transform';
+                homeRoutineIcon.innerHTML = '<i class="ph-fill ph-barbell text-2xl"></i>';
+            }
+            const homeRoutineDesc = document.getElementById('home-routine-desc');
+            if (homeRoutineDesc) {
+                homeRoutineDesc.textContent = '6 Ejercicios • Hipertrofia';
+            }
+            const homeRoutineAction = document.getElementById('home-routine-action');
+            if (homeRoutineAction) {
+                homeRoutineAction.innerHTML = '<span>Comenzar rutina</span><i class="ph ph-arrow-right group-hover:translate-x-1 transition-transform"></i>';
+                homeRoutineAction.className = 'mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-semibold text-panda-red';
+            }
+
+            showToast('Rutina Reiniciada', 'Puedes probar nuevamente a registrar y finalizar tu rutina.');
+        }
+
+        function toggleResumenHoy() {
+            const panel = document.getElementById('panel-resumen-hoy');
+            const btnText = document.getElementById('btn-toggle-resumen-text');
+            if (!panel) return;
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                if (btnText) btnText.textContent = 'Ocultar lo de hoy';
+            } else {
+                panel.classList.add('hidden');
+                if (btnText) btnText.textContent = 'Ver lo que hice hoy';
+            }
+        }
+
+        function renderHorarioDiasSelector() {
+            const selector = document.getElementById('schedule-days-selector');
+            if (!selector) return;
+
+            const daysKeys = Object.keys(DIAS_RUTINA_DATA);
+            selector.innerHTML = daysKeys.map(key => {
+                const dia = DIAS_RUTINA_DATA[key];
+                const isSelected = (dia.id === diaHorarioSeleccionado);
+
+                let chipClasses = '';
+                let badgeClasses = '';
+                let badgeText = '';
+
+                if (isSelected) {
+                    chipClasses = 'bg-panda-red text-white border-panda-red shadow-sm';
+                    badgeClasses = 'bg-white/20 text-white';
+                    badgeText = dia.estado === 'completado' ? 'Hoy ✓' : (dia.estado === 'proximo' ? 'Próximo' : (dia.esDescanso ? 'Relax' : 'Ver'));
+                } else if (dia.estado === 'completado') {
+                    chipClasses = 'bg-white hover:bg-gray-50 text-gray-800 border-green-200';
+                    badgeClasses = 'bg-green-50 text-green-700 border border-green-200';
+                    badgeText = 'Hecho ✓';
+                } else if (dia.estado === 'proximo') {
+                    chipClasses = 'bg-white hover:bg-gray-50 text-gray-800 border-red-200';
+                    badgeClasses = 'bg-red-50 text-panda-red border border-red-200';
+                    badgeText = 'Mañana';
+                } else if (dia.esDescanso) {
+                    chipClasses = 'bg-white hover:bg-gray-50 text-gray-800 border-amber-200';
+                    badgeClasses = 'bg-amber-50 text-amber-700 border border-amber-200';
+                    badgeText = 'Descanso';
+                } else {
+                    chipClasses = 'bg-white hover:bg-gray-50 text-gray-800 border-gray-200';
+                    badgeClasses = 'bg-gray-100 text-gray-600';
+                    badgeText = dia.diaSemana.split(' ')[0];
+                }
+
+                return `
+                    <button onclick="renderDiaHorario('${dia.id}')"
+                        class="min-w-[130px] sm:min-w-[145px] p-3 rounded-2xl border text-left transition-all flex flex-col justify-between flex-shrink-0 cursor-pointer ${chipClasses}">
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-85">${dia.diaSemana}</span>
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${badgeClasses}">${badgeText}</span>
+                        </div>
+                        <div>
+                            <h5 class="text-xs font-bold truncate leading-tight">${dia.titulo.replace(/^Día \d+: /, '')}</h5>
+                            <p class="text-[10px] opacity-75 mt-0.5 truncate">${dia.esDescanso ? 'Recuperación' : dia.ejercicios.length + ' Ejercicios'}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderDiaHorario(diaId) {
+            diaHorarioSeleccionado = diaId;
+            const dia = DIAS_RUTINA_DATA[diaId];
+            if (!dia) return;
+
+            renderHorarioDiasSelector();
+
+            const container = document.getElementById('schedule-day-content');
+            if (!container) return;
+
+            if (dia.esDescanso) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-6 border border-gray-200 shadow-sm space-y-5 fade-in">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                        ${dia.estadoTexto}
+                                    </span>
+                                    <span class="text-xs text-gray-500">${dia.diaSemana}</span>
+                                </div>
+                                <h4 class="text-xl sm:text-2xl font-black text-gray-900 mt-1.5">${dia.titulo}</h4>
+                                <p class="text-xs sm:text-sm text-gray-500">${dia.enfoque}</p>
+                            </div>
+                            <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-800">
+                                <i class="ph-fill ph-heartbeat text-base"></i>
+                                <span>Recuperación Muscular</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-amber-50/80 via-orange-50/50 to-amber-50/80 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 text-xl shadow-sm">
+                                <i class="ph-fill ph-chat-circle-dots"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-amber-900 uppercase tracking-wider">Consejo de tu Coach (${dia.coach}):</p>
+                                <p class="text-xs sm:text-sm text-amber-950 mt-0.5 leading-relaxed">${dia.notaCoach}</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 class="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+                                <i class="ph-fill ph-sparkle text-amber-500"></i>
+                                <span>Guía de Recuperación Activa Recomendada:</span>
+                            </h5>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                ${dia.actividades.map(act => `
+                                    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 flex items-start gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-amber-600 flex items-center justify-center text-xl flex-shrink-0 shadow-sm">
+                                            <i class="ph ${act.icono}"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between gap-1">
+                                                <h6 class="font-bold text-gray-900 text-xs sm:text-sm truncate">${act.nombre}</h6>
+                                                <span class="text-[10px] font-bold text-gray-500 bg-white border border-gray-200 px-2 py-0.5 rounded-md flex-shrink-0">${act.duracion}</span>
+                                            </div>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">${act.beneficio}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200 shadow-sm space-y-5 fade-in">
+                    <!-- Cabecera del Día de Entrenamiento -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                    dia.estado === 'completado' ? 'bg-green-100 text-green-700 border border-green-200' :
+                                    dia.estado === 'proximo' ? 'bg-red-100 text-panda-red border border-red-200' :
+                                    'bg-gray-100 text-gray-700 border border-gray-200'
+                                }">
+                                    ${dia.estadoTexto}
+                                </span>
+                                <span class="text-xs text-gray-500 font-medium">${dia.diaSemana}</span>
+                                <span class="text-xs text-gray-400">•</span>
+                                <span class="text-xs text-gray-500">Coach: <strong>${dia.coach}</strong></span>
+                            </div>
+                            <h4 class="text-xl sm:text-2xl font-black text-gray-900 mt-1 tracking-tight">${dia.titulo}</h4>
+                            <p class="text-xs sm:text-sm text-gray-500">${dia.enfoque}</p>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-gray-50 border border-gray-200 text-gray-600 flex items-center gap-1">
+                                <i class="ph ph-barbell text-panda-red text-sm"></i> ${dia.ejercicios.length} Ejercicios
+                            </span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-gray-50 border border-gray-200 text-gray-600 flex items-center gap-1">
+                                <i class="ph ph-clock text-panda-blue text-sm"></i> ${dia.duracion}
+                            </span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 flex items-center gap-1">
+                                <i class="ph ph-flame text-sm"></i> ${dia.intensidad}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Nota Técnica del Coach -->
+                    <div class="bg-gradient-to-r from-red-50/70 via-gray-50 to-orange-50/50 border border-red-100 rounded-2xl p-4 flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-panda-red text-white flex items-center justify-center flex-shrink-0 text-lg shadow-sm">
+                            <i class="ph-fill ph-lightbulb"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-900 uppercase tracking-wider">Estrategia técnica (Coach ${dia.coach}):</p>
+                            <p class="text-xs sm:text-sm text-gray-600 mt-0.5 leading-relaxed">${dia.notaCoach}</p>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Ejercicios del Día Programado en Grid -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h5 class="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+                                <i class="ph-fill ph-barbell text-panda-red"></i>
+                                <span>Ejercicios Programados (${dia.ejercicios.length})</span>
+                            </h5>
+                            <span class="text-[11px] text-gray-400 font-medium">Programación hipertrofia</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${dia.ejercicios.map((ej, idx) => `
+                                <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between hover:border-panda-red hover:shadow-md transition-all">
+                                    <div>
+                                        <!-- Cabecera con Imagen -->
+                                        <div class="h-36 bg-gray-900 relative">
+                                            <img src="${ej.imagen}" alt="${ej.nombre}" class="w-full h-full object-cover opacity-85">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+                                            <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between">
+                                                <div class="min-w-0 pr-2">
+                                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${ej.categoriaColor}">${ej.categoria}</span>
+                                                    <h6 class="font-bold text-white text-sm sm:text-base mt-0.5 leading-tight truncate">${idx + 1}. ${ej.nombre}</h6>
+                                                </div>
+                                                <button onclick="showToast('Técnica: ${ej.nombre.replace(/'/g, "\\'")}', '${ej.tip.replace(/'/g, "\\'")}')"
+                                                    class="w-8 h-8 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-full flex items-center justify-center text-white transition-colors flex-shrink-0 cursor-pointer"
+                                                    title="Ver Consejos de Técnica">
+                                                    <i class="ph-fill ph-info text-base"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Ficha de Series, Carga y Reps -->
+                                        <div class="p-3.5 space-y-2.5">
+                                            <div class="grid grid-cols-3 gap-2 text-center">
+                                                <div class="bg-gray-50 border border-gray-100 p-2 rounded-xl">
+                                                    <span class="text-[10px] uppercase font-bold text-gray-400 block">Esquema</span>
+                                                    <span class="text-xs font-bold text-gray-900 block truncate">${ej.seriesReps}</span>
+                                                </div>
+                                                <div class="bg-gray-50 border border-gray-100 p-2 rounded-xl">
+                                                    <span class="text-[10px] uppercase font-bold text-gray-400 block">Carga Objetivo</span>
+                                                    <span class="text-xs font-bold text-panda-red block truncate">${ej.carga}</span>
+                                                </div>
+                                                <div class="bg-gray-50 border border-gray-100 p-2 rounded-xl">
+                                                    <span class="text-[10px] uppercase font-bold text-gray-400 block">Descanso</span>
+                                                    <span class="text-xs font-bold text-panda-blue block truncate">${ej.descanso}</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Tip técnico -->
+                                            <div class="flex items-start gap-2 bg-red-50/50 p-2.5 rounded-xl border border-red-100/60 text-xs">
+                                                <i class="ph ph-check-circle text-panda-red text-sm flex-shrink-0 mt-0.5"></i>
+                                                <p class="text-gray-700 leading-tight"><strong>Tip:</strong> ${ej.tip}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
         function startTimer(seconds) {
