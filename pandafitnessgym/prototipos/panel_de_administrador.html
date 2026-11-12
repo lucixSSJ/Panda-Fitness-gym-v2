@@ -525,6 +525,20 @@
             </div>
 
             <div class="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
+                <!-- Píldora de Aforo en Vivo (Sugerencia 1: Visible en todas las vistas) -->
+                <button onclick="openAforoModal()" id="header-aforo-btn"
+                    class="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all shadow-sm bg-green-50 text-green-700 border-green-200 hover:bg-green-100 cursor-pointer"
+                    title="Haz clic para ver los socios actualmente en sala y gestionar salidas">
+                    <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
+                        <span id="header-aforo-ping"
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span id="header-aforo-dot"
+                            class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                    </span>
+                    <span class="hidden md:inline font-medium opacity-80">Aforo:</span>
+                    <span id="header-aforo-text" class="font-bold">12 / 50</span>
+                </button>
+
                 <!-- Botón Modo Oscuro / Claro -->
                 <button onclick="toggleTheme()"
                     class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors flex items-center justify-center focus:outline-none"
@@ -589,18 +603,30 @@
                         </p>
                     </div>
 
-                    <div
-                        class="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <!-- Tarjeta KPI de Aforo en Tiempo Real (Sugerencia 2) -->
+                    <div onclick="openAforoModal()"
+                        class="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-200 transition-all cursor-pointer group">
                         <div class="flex justify-between items-start">
                             <div>
-                                <p class="text-xs sm:text-sm font-medium text-gray-500">Tasa de Deserción (Churn)</p>
-                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">3.2%</h3>
+                                <p class="text-xs sm:text-sm font-medium text-gray-500">Aforo Actual en Sala</p>
+                                <div class="flex items-baseline gap-1.5 mt-1">
+                                    <h3 id="kpi-aforo-valor" class="text-xl sm:text-2xl font-bold text-gray-900">12 / 50</h3>
+                                    <span id="kpi-aforo-porcentaje" class="text-xs font-bold text-green-600">(24%)</span>
+                                </div>
                             </div>
-                            <div class="p-2 bg-red-50 rounded-lg text-panda-red">
-                                <i class="ph ph-warning-circle text-xl sm:text-2xl"></i>
+                            <div id="kpi-aforo-icon-box" class="p-2 bg-green-50 rounded-lg text-green-600 transition-colors">
+                                <i class="ph ph-users-three text-xl sm:text-2xl"></i>
                             </div>
                         </div>
-                        <p class="text-xs text-gray-500 mt-3 sm:mt-4">Objetivo: Mantener &lt; 5%</p>
+                        <div class="w-full bg-gray-100 rounded-full h-1.5 mt-3 overflow-hidden">
+                            <div id="kpi-aforo-bar" class="bg-green-500 h-1.5 rounded-full transition-all duration-300" style="width: 24%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs mt-2.5">
+                            <span id="kpi-aforo-libres" class="text-gray-500 font-medium">38 cupos libres</span>
+                            <span class="text-panda-blue font-semibold group-hover:underline flex items-center gap-0.5">
+                                Ver en sala <i class="ph ph-arrow-right"></i>
+                            </span>
+                        </div>
                     </div>
 
                     <div
@@ -633,7 +659,15 @@
 
                     <!-- Horas Pico Chart -->
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 sm:p-6">
-                        <h3 class="text-base sm:text-lg font-bold text-gray-900 mb-4">Horas Pico de Asistencia</h3>
+                        <div class="flex items-center justify-between mb-4 gap-2">
+                            <h3 class="text-base sm:text-lg font-bold text-gray-900">Horas Pico de Asistencia</h3>
+                            <span id="chart-aforo-badge"
+                                onclick="openAforoModal()"
+                                class="px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                                <span id="chart-aforo-text">12 / 50 ahora</span>
+                            </span>
+                        </div>
                         <div class="h-64 sm:h-72 w-full flex justify-center items-center">
                             <canvas id="peakChart"></canvas>
                         </div>
@@ -1318,6 +1352,46 @@
                         </div>
                     </div>
 
+                    <!-- Tarjeta Control de Aforo y Capacidad (Sugerencia 4) -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i class="ph ph-users-three text-2xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-gray-900">Control de Aforo y Capacidad</h3>
+                                <p class="text-xs text-gray-500">Límite máximo permitido de personas en sala simultáneamente</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Aforo Máximo del Gimnasio (personas)</label>
+                                <div class="flex items-center space-x-2">
+                                    <input type="number" id="input-max-capacidad" min="1" max="500" value="50"
+                                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                                    <button onclick="guardarMaxCapacidad()" type="button"
+                                        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition-colors whitespace-nowrap flex items-center">
+                                        <i class="ph ph-floppy-disk mr-1.5"></i> Guardar
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg border border-gray-100 text-xs text-gray-600 space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span>Umbral Verde (Normal):</span>
+                                    <span class="font-semibold text-emerald-600">&lt; 70% de ocupación</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span>Umbral Ámbar (Moderado - Alto):</span>
+                                    <span class="font-semibold text-amber-600">70% - 89% de ocupación</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span>Umbral Rojo (Casi lleno / Lleno):</span>
+                                    <span class="font-semibold text-red-600">&ge; 90% de ocupación</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Tarjeta Notificaciones -->
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 sm:p-6 lg:col-span-2">
                         <div class="flex items-center mb-5">
@@ -1867,6 +1941,101 @@
                     <button type="button" onclick="confirmDeleteProducto()"
                         class="flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold bg-panda-red hover:bg-panda-redHover text-white shadow-md shadow-panda-red/20 transition-all flex items-center justify-center">
                         <i class="ph ph-trash mr-1.5 font-bold"></i> Eliminar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Control de Aforo — Socios en Sala (Sugerencia 3) -->
+    <div id="modal-aforo" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-aforo-title" role="dialog" aria-modal="true">
+        <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div onclick="closeAforoModal()" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full border border-gray-100">
+                <!-- Header del Modal -->
+                <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                            <i class="ph ph-users-three text-2xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h3 id="modal-aforo-title" class="text-lg font-bold text-gray-900">Control de Aforo — Socios en Sala</h3>
+                                <span id="modal-aforo-estado-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Normal</span>
+                            </div>
+                            <p class="text-xs text-gray-500">Vista en tiempo real (asistencias con entrada confirmada y sin salida registrada)</p>
+                        </div>
+                    </div>
+                    <button onclick="closeAforoModal()" type="button" class="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                        <i class="ph ph-x text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Cuerpo del Modal -->
+                <div class="p-6 space-y-5">
+                    <!-- Resumen de Aforo -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+                            <p class="text-xs font-medium text-gray-500">En Sala Ahora</p>
+                            <p id="modal-aforo-en-sala" class="text-2xl font-bold text-gray-900 mt-0.5">12</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+                            <p class="text-xs font-medium text-gray-500">Cupos Libres</p>
+                            <p id="modal-aforo-libres" class="text-2xl font-bold text-emerald-600 mt-0.5">38</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+                            <p class="text-xs font-medium text-gray-500">Aforo Máximo</p>
+                            <p id="modal-aforo-capacidad" class="text-2xl font-bold text-gray-700 mt-0.5">50</p>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Simulador para Pruebas de Prototipo + Buscador -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-blue-50/70 border border-blue-100 rounded-xl">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-semibold text-blue-800 mr-1"><i class="ph ph-flask mr-1"></i>Simulador:</span>
+                            <button onclick="simularEntrada(1)" type="button" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-colors">
+                                + Simular Entrada
+                            </button>
+                            <button onclick="simularEntrada(10)" type="button" class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-medium transition-colors">
+                                +10 Entradas
+                            </button>
+                            <button onclick="reiniciarAforo()" type="button" class="px-2.5 py-1.5 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-lg text-xs font-medium transition-colors">
+                                Reiniciar (12)
+                            </button>
+                        </div>
+                        <div class="relative w-full sm:w-56">
+                            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                            <input type="text" id="aforo-search-input" oninput="renderAforoModalList()" placeholder="Buscar por nombre o DNI..."
+                                class="w-full pl-8 pr-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Socios en Sala -->
+                    <div class="border border-gray-100 rounded-xl overflow-hidden max-h-72 overflow-y-auto">
+                        <table class="min-w-full divide-y divide-gray-100 text-sm">
+                            <thead class="bg-gray-50 sticky top-0 z-10">
+                                <tr>
+                                    <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Socio</th>
+                                    <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">DNI</th>
+                                    <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Hora Entrada</th>
+                                    <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Tiempo</th>
+                                    <th class="px-4 py-2.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="aforo-socios-tbody" class="bg-white divide-y divide-gray-100">
+                                <!-- Renderizado dinámicamente por JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Footer del Modal -->
+                <div class="px-6 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                    <span class="text-xs text-gray-500">Tip: Haz clic en "Registrar Salida" para liberar un cupo en tiempo real.</span>
+                    <button onclick="closeAforoModal()" type="button" class="px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-medium rounded-lg transition-colors">
+                        Cerrar
                     </button>
                 </div>
             </div>
@@ -2961,11 +3130,261 @@
             }
         }
 
+        // =========================================================================
+        // CONTROL DE AFORO EN TIEMPO REAL (PROTOTIPO DE LAS 4 OPCIONES)
+        // =========================================================================
+        let maxCapacidad = 50;
+        let nextSocioId = 13;
+
+        const mockSociosIniciales = [
+            { id: 1, nombre: 'Carlos Mendoza', dni: '74125896', horaEntrada: '17:45', minutos: 75 },
+            { id: 2, nombre: 'Lucía Fernández', dni: '71984523', horaEntrada: '17:52', minutos: 68 },
+            { id: 3, nombre: 'Mateo Quispe', dni: '76543210', horaEntrada: '18:05', minutos: 55 },
+            { id: 4, nombre: 'Valeria Paredes', dni: '70234561', horaEntrada: '18:12', minutos: 48 },
+            { id: 5, nombre: 'Diego Salazar', dni: '73456789', horaEntrada: '18:20', minutos: 40 },
+            { id: 6, nombre: 'Sofía Castro', dni: '75678912', horaEntrada: '18:25', minutos: 35 },
+            { id: 7, nombre: 'Andrés Huamán', dni: '72345678', horaEntrada: '18:31', minutos: 29 },
+            { id: 8, nombre: 'Camila Rojas', dni: '78912345', horaEntrada: '18:38', minutos: 22 },
+            { id: 9, nombre: 'Sebastián Vargas', dni: '71239876', horaEntrada: '18:42', minutos: 18 },
+            { id: 10, nombre: 'Mariana Silva', dni: '74561239', horaEntrada: '18:47', minutos: 13 },
+            { id: 11, nombre: 'Jorge Flores', dni: '76123458', horaEntrada: '18:52', minutos: 8 },
+            { id: 12, nombre: 'Paula Navarro', dni: '79876543', horaEntrada: '18:56', minutos: 4 }
+        ];
+
+        const nombresPool = [
+            'Alejandro Torres', 'Gabriela Morales', 'Fernando Díaz', 'Natalia Chávez',
+            'Ricardo Herrera', 'Andrea León', 'Luis Guzmán', 'Daniela Ortiz',
+            'Miguel Ángel Cruz', 'Isabel Romero', 'Hugo Delgado', 'Carmen Medina',
+            'Raúl Espinosa', 'Patricia Aguilar', 'Óscar Reyes', 'Elena Castro'
+        ];
+
+        let sociosEnSala = mockSociosIniciales.map(s => ({ ...s }));
+
+        function getAforoEstado(porcentaje) {
+            if (porcentaje >= 90) {
+                return {
+                    label: porcentaje >= 100 ? 'Aforo Completo' : 'Crítico (Casi Lleno)',
+                    pillClass: 'flex items-center space-x-2 px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 transition-colors cursor-pointer text-xs font-semibold',
+                    pingClass: 'animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75',
+                    dotClass: 'relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500',
+                    iconBoxClass: 'w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center',
+                    barClass: 'bg-red-500 h-2 rounded-full transition-all duration-500',
+                    badgeTextClass: 'text-red-600 font-semibold',
+                    chartBadgeClass: 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200 cursor-pointer hover:bg-red-100 transition-colors',
+                    modalBadgeClass: 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700',
+                    libresTextClass: 'text-2xl font-bold text-red-600 mt-0.5'
+                };
+            }
+            if (porcentaje >= 70) {
+                return {
+                    label: 'Moderado - Alto',
+                    pillClass: 'flex items-center space-x-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 transition-colors cursor-pointer text-xs font-semibold',
+                    pingClass: 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75',
+                    dotClass: 'relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500',
+                    iconBoxClass: 'w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center',
+                    barClass: 'bg-amber-500 h-2 rounded-full transition-all duration-500',
+                    badgeTextClass: 'text-amber-600 font-semibold',
+                    chartBadgeClass: 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer hover:bg-amber-100 transition-colors',
+                    modalBadgeClass: 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700',
+                    libresTextClass: 'text-2xl font-bold text-amber-600 mt-0.5'
+                };
+            }
+            return {
+                label: 'Normal',
+                pillClass: 'flex items-center space-x-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer text-xs font-semibold',
+                pingClass: 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75',
+                dotClass: 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500',
+                iconBoxClass: 'w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center',
+                barClass: 'bg-emerald-500 h-2 rounded-full transition-all duration-500',
+                badgeTextClass: 'text-emerald-600 font-semibold',
+                chartBadgeClass: 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer hover:bg-emerald-100 transition-colors',
+                modalBadgeClass: 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700',
+                libresTextClass: 'text-2xl font-bold text-emerald-600 mt-0.5'
+            };
+        }
+
+        function updateAforoUI() {
+            const actual = sociosEnSala.length;
+            const porcentaje = maxCapacidad > 0 ? Math.round((actual / maxCapacidad) * 100) : 0;
+            const porcentajeBar = Math.min(100, porcentaje);
+            const libres = Math.max(0, maxCapacidad - actual);
+            const estado = getAforoEstado(porcentaje);
+
+            // Sugerencia 1: Header Superior
+            const headerBtn = document.getElementById('header-aforo-btn');
+            const headerPing = document.getElementById('header-aforo-ping');
+            const headerDot = document.getElementById('header-aforo-dot');
+            const headerText = document.getElementById('header-aforo-text');
+            if (headerBtn) headerBtn.className = estado.pillClass;
+            if (headerPing) headerPing.className = estado.pingClass;
+            if (headerDot) headerDot.className = estado.dotClass;
+            if (headerText) headerText.textContent = `Aforo: ${actual} / ${maxCapacidad}`;
+
+            // Sugerencia 2A: KPI Card del Dashboard
+            const kpiValor = document.getElementById('kpi-aforo-valor');
+            const kpiPorcentaje = document.getElementById('kpi-aforo-porcentaje');
+            const kpiIconBox = document.getElementById('kpi-aforo-icon-box');
+            const kpiBar = document.getElementById('kpi-aforo-bar');
+            const kpiLibres = document.getElementById('kpi-aforo-libres');
+            if (kpiValor) kpiValor.innerHTML = `${actual} <span class="text-base font-medium text-gray-400">/ ${maxCapacidad}</span>`;
+            if (kpiPorcentaje) {
+                kpiPorcentaje.textContent = `${porcentaje}%`;
+                kpiPorcentaje.className = `text-xs ${estado.badgeTextClass}`;
+            }
+            if (kpiIconBox) kpiIconBox.className = estado.iconBoxClass;
+            if (kpiBar) {
+                kpiBar.className = estado.barClass;
+                kpiBar.style.width = `${porcentajeBar}%`;
+            }
+            if (kpiLibres) kpiLibres.textContent = `${libres} cupos libres (${estado.label})`;
+
+            // Sugerencia 2B: Badge en Gráfico Horas Pico
+            const chartBadge = document.getElementById('chart-aforo-badge');
+            const chartText = document.getElementById('chart-aforo-text');
+            if (chartBadge) chartBadge.className = estado.chartBadgeClass;
+            if (chartText) chartText.textContent = `En sala ahora: ${actual}/${maxCapacidad}`;
+
+            // Sugerencia 3: Stats del Modal
+            const modalEnSala = document.getElementById('modal-aforo-en-sala');
+            const modalLibres = document.getElementById('modal-aforo-libres');
+            const modalCapacidad = document.getElementById('modal-aforo-capacidad');
+            const modalEstadoBadge = document.getElementById('modal-aforo-estado-badge');
+            if (modalEnSala) modalEnSala.textContent = actual;
+            if (modalLibres) {
+                modalLibres.textContent = libres;
+                modalLibres.className = estado.libresTextClass;
+            }
+            if (modalCapacidad) modalCapacidad.textContent = maxCapacidad;
+            if (modalEstadoBadge) {
+                modalEstadoBadge.textContent = `${estado.label} (${porcentaje}%)`;
+                modalEstadoBadge.className = estado.modalBadgeClass;
+            }
+
+            // Sugerencia 4: Input en Ajustes Técnicos
+            const inputCapacidad = document.getElementById('input-max-capacidad');
+            if (inputCapacidad) inputCapacidad.value = maxCapacidad;
+
+            renderAforoModalList();
+        }
+
+        function renderAforoModalList() {
+            const tbody = document.getElementById('aforo-socios-tbody');
+            if (!tbody) return;
+
+            const searchEl = document.getElementById('aforo-search-input');
+            const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+            const filtrados = sociosEnSala.filter(s =>
+                s.nombre.toLowerCase().includes(query) || s.dni.includes(query)
+            );
+
+            if (filtrados.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-4 py-8 text-center text-xs text-gray-500">
+                            ${sociosEnSala.length === 0 ? 'No hay socios en sala en este momento.' : 'No se encontraron socios que coincidan con la búsqueda.'}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtrados.map(socio => `
+                <tr class="hover:bg-gray-50/80 transition-colors">
+                    <td class="px-4 py-2.5 font-medium text-gray-900 whitespace-nowrap">${socio.nombre}</td>
+                    <td class="px-4 py-2.5 text-gray-500 font-mono text-xs whitespace-nowrap">${socio.dni}</td>
+                    <td class="px-4 py-2.5 text-gray-600 text-xs whitespace-nowrap">${socio.horaEntrada}</td>
+                    <td class="px-4 py-2.5 text-xs whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 font-medium">${socio.minutos} min</span>
+                    </td>
+                    <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                        <button onclick="registrarSalida(${socio.id})" type="button"
+                            class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 border border-red-100 transition-colors">
+                            <i class="ph ph-sign-out mr-1"></i> Registrar Salida
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAforoModal() {
+            updateAforoUI();
+            const modal = document.getElementById('modal-aforo');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeAforoModal() {
+            const modal = document.getElementById('modal-aforo');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function simularEntrada(cantidad) {
+            const disponibles = maxCapacidad - sociosEnSala.length;
+            if (disponibles <= 0) {
+                showToast('Aforo Completo', `El gimnasio alcanzó el límite máximo de ${maxCapacidad} personas en sala.`);
+                return;
+            }
+
+            const aAgregar = Math.min(cantidad, disponibles);
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+
+            for (let i = 0; i < aAgregar; i++) {
+                const nombreBase = nombresPool[(nextSocioId + i) % nombresPool.length];
+                const dniSim = String(70000000 + ((nextSocioId * 13791) % 9999999)).padStart(8, '0');
+                sociosEnSala.unshift({
+                    id: nextSocioId++,
+                    nombre: `${nombreBase} #${nextSocioId - 1}`,
+                    dni: dniSim,
+                    horaEntrada: `${hh}:${mm}`,
+                    minutos: 1
+                });
+            }
+
+            updateAforoUI();
+            if (aAgregar < cantidad) {
+                showToast('Aforo Completo', `Se registraron ${aAgregar} entradas y se alcanzó el límite máximo (${maxCapacidad}/${maxCapacidad}).`);
+            } else {
+                showToast('Entrada Simulada', `Se registraron ${aAgregar} ${aAgregar === 1 ? 'nuevo socio' : 'nuevos socios'} en sala.`);
+            }
+        }
+
+        function registrarSalida(id) {
+            const socio = sociosEnSala.find(s => s.id === id);
+            sociosEnSala = sociosEnSala.filter(s => s.id !== id);
+            updateAforoUI();
+            if (socio) {
+                showToast('Salida Registrada', `${socio.nombre} salió de sala. Cupos disponibles: ${Math.max(0, maxCapacidad - sociosEnSala.length)}.`);
+            }
+        }
+
+        function reiniciarAforo() {
+            sociosEnSala = mockSociosIniciales.map(s => ({ ...s }));
+            nextSocioId = 13;
+            const searchEl = document.getElementById('aforo-search-input');
+            if (searchEl) searchEl.value = '';
+            updateAforoUI();
+            showToast('Simulador Reiniciado', `El aforo volvió al estado inicial (${sociosEnSala.length}/${maxCapacidad}).`);
+        }
+
+        function guardarMaxCapacidad() {
+            const input = document.getElementById('input-max-capacidad');
+            const nuevoValor = parseInt(input ? input.value : '', 10);
+            if (isNaN(nuevoValor) || nuevoValor < 1 || nuevoValor > 500) {
+                showToast('Valor inválido', 'Ingresa un aforo máximo entre 1 y 500 personas.');
+                return;
+            }
+            maxCapacidad = nuevoValor;
+            updateAforoUI();
+            showToast('Aforo Actualizado', `El aforo máximo permitido se actualizó a ${maxCapacidad} personas.`);
+        }
+
         // Inicializar Gráficos de Chart.js al cargar la página
         window.onload = function () {
             // Inicializar tema guardado
             initTheme();
             updateLowStockBadge();
+            updateAforoUI();
 
             const isDark = document.documentElement.classList.contains('dark');
 

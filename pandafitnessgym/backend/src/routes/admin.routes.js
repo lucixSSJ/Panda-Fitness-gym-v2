@@ -9,6 +9,13 @@ import {
     createPersonalAdmin,
     updatePersonalAdmin,
     getInventarioAdmin,
+    createProductoAdmin,
+    updateProductoAdmin,
+    deleteProductoAdmin,
+    getCategoriasAdmin,
+    createCategoriaAdmin,
+    updateCategoriaAdmin,
+    deleteCategoriaAdmin,
     getSesionesCajaAdmin
 } from '../controllers/admin.controller.js';
 import {
@@ -39,6 +46,14 @@ router.post('/personal', authorizePermissions('personal:write'), createPersonalA
 router.put('/personal/:id', authorizePermissions('personal:write'), updatePersonalAdmin);
 
 router.get('/inventario', authorizePermissions('inventario:read'), getInventarioAdmin);
+router.post('/productos', authorizePermissions('inventario:write'), createProductoAdmin);
+router.put('/productos/:id', authorizePermissions('inventario:write'), updateProductoAdmin);
+router.delete('/productos/:id', authorizePermissions('inventario:write'), deleteProductoAdmin);
+
+router.get('/categorias', authorizePermissions('inventario:read'), getCategoriasAdmin);
+router.post('/categorias', authorizePermissions('inventario:write'), createCategoriaAdmin);
+router.put('/categorias/:id', authorizePermissions('inventario:write'), updateCategoriaAdmin);
+router.delete('/categorias/:id', authorizePermissions('inventario:write'), deleteCategoriaAdmin);
 router.get('/caja', authorizePermissions('caja:read'), getSesionesCajaAdmin);
 
 export default router;

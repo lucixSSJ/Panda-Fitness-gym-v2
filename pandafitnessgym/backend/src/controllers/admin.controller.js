@@ -439,6 +439,169 @@ export const getInventarioAdmin = async (req, res) => {
     }
 };
 
+export const createProductoAdmin = async (req, res) => {
+    try {
+        const { categoria_id, nombre, precio_venta, stock_actual, activo } = req.body;
+        if (!nombre || !nombre.trim()) {
+            return res.status(400).json({ ok: false, mensaje: 'El nombre del producto es requerido.' });
+        }
+        if (!categoria_id) {
+            return res.status(400).json({ ok: false, mensaje: 'Debes seleccionar una categoría.' });
+        }
+        const precio = parseFloat(precio_venta);
+        if (isNaN(precio) || precio < 0) {
+            return res.status(400).json({ ok: false, mensaje: 'El precio debe ser un número válido mayor o igual a 0.' });
+        }
+        const stock = parseInt(stock_actual, 10);
+        const isActivo = activo === false || activo === 0 || activo === '0' || activo === 'Inactivo' ? 0 : 1;
+
+        const [result] = await pool.query(
+            'INSERT INTO productos (categoria_id, nombre, precio_venta, stock_actual, activo) VALUES (?, ?, ?, ?, ?)',
+            [categoria_id, nombre.trim(), precio, isNaN(stock) ? 0 : stock, isActivo]
+        );
+        res.status(201).json({
+            ok: true,
+            mensaje: 'Producto creado exitosamente',
+            id: result.insertId
+        });
+    } catch (error) {
+        res.status(500).json({ ok: false, mensaje: 'Error al crear producto', error: error.message });
+    }
+};
+
+export const updateProductoAdmin = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const [rows] = await pool.query('SELECT * FROM productos WHERE id = ?', [id]);
+        if (rows.length === 0) {
+            return res.status(404).json({ ok: false, mensaje: 'Producto no encontrado' });
+        }
+        const existing = rows[0];
+        const categoria_id = req.body.categoria_id !== undefined ? req.body.categoria_id : existing.categoria_id;
+        const nombre = req.body.nombre !== undefined ? req.body.nombre.trim() : existing.nombre;
+        const precio_venta = req.body.precio_venta !== undefined ? parseFloat(req.body.precio_venta) : Number(existing.precio_venta);
+        const stock_actual = req.body.stock_actual !== undefined ? parseInt(req.body.stock_actual, 10) : existing.stock_actual;
+        let activo = existing.activo;
+        if (req.body.activo !== undefined) {
+            activo = req.body.activo === false || req.body.activo === 0 || req.body.activo === '0' || req.body.activo === 'Inactivo' ? 0 : 1;
+        }
+
+        if (!nombre) {
+            return res.status(400).json({ ok: false, mensaje: 'El nombre del producto no puede estar vacío.' });
+        }
+        if (isNaN(precio_venta) || precio_venta < 0) {
+            return res.status(400).json({ ok: false, mensaje: 'El precio debe ser un número válido.' });
+        }
+        if (isNaN(stock_actual) || stock_actual < 0) {
+            return res.status(400).json({ ok: false, mensaje: 'El stock no puede ser negativo.' });
+        }
+
+        await pool.query(
+            'UPDATE productos SET categoria_id = ?, nombre = ?, precio_venta = ?, stock_actual = ?, activo = ? WHERE id = ?',
+            [categoria_id, nombre, precio_venta, stock_actual, activo, id]
+        );
+        res.json({ ok: true, mensaje: 'Producto actualizado exitosamente' });
+    } catch (error) {
+        res.status(500).json({ ok: false, mensaje: 'Error al actualizar producto', error: error.message });
+    }
+};
+
+export const deleteProductoAdmin = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const [[{ count }]] = await pool.query('SELECT COUNT(*) AS count FROM detalle_ventas WHERE producto_id = ?', [id]);
+        if (count > 0) {
+            await pool.query('UPDATE productos SET activo = 0 WHERE id = ?', [id]);
+            return res.json({
+                ok: true,
+                mensaje: 'El producto tiene ventas registradas, por lo que fue desactivado del catálogo.'
+            });
+        }
+        await pool.query('DELETE FROM productos WHERE id = ?', [id]);
+        res.json({ ok: true, mensaje: 'Producto eliminado exitosamente' });
+    } catch (error) {
+        res.status(500).json({ ok: false, mensaje: 'Error al eliminar producto', error: error.message });
+    }
+};
+
+export const getCategoriasAdmin = async (req, res) => {
+    try {
+        const [categorias] = await pool.query(
+            `SELECT c.id, c.nombre, COUNT(p.id) AS total_productos
+             FROM categorias_productos c
+             LEFT JOIN productos p ON p.categoria_id = c.id
+             GROUP BY c.id, c.nombre
+             ORDER BY c.nombre ASC`
+        );
+        res.json({ ok: true, categorias });
+    } catch (error) {
+        res.status(500).json({
+            ok: false,
+            mensaje: 'Error al obtener categorías',
+            error: error.message
+        });
+    }
+};
+
+export const createCategoriaAdmin = async (req, res) => {
+    try {
+        const { nombre } = req.body;
+        if (!nombre || !nombre.trim()) {
+            return res.status(400).json({ ok: false, mensaje: 'El nombre de la categoría es requerido.' });
+        }
+        const [existing] = await pool.query('SELECT id FROM categorias_productos WHERE LOWER(nombre) = LOWER(?)', [nombre.trim()]);
+        if (existing.length > 0) {
+            return res.status(400).json({ ok: false, mensaje: 'Ya existe una categoría con ese nombre.' });
+        }
+        const [result] = await pool.query(
+            'INSERT INTO categorias_productos (nombre) VALUES (?)',
+            [nombre.trim()]
+        );
+        res.status(201).json({
+            ok: true,
+            mensaje: 'Categoría creada exitosamente',
+            id: result.insertId
+        });
+    } catch (error) {
+        res.status(500).json({ ok: false, mensaje: 'Error al crear la categoría', error: error.message });
+    }
+};
+
+export const updateCategoriaAdmin = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { nombre } = req.body;
+        if (!nombre || !nombre.trim()) {
+            return res.status(400).json({ ok: false, mensaje: 'El nombre de la categoría no puede estar vacío.' });
+        }
+        const [existing] = await pool.query('SELECT id FROM categorias_productos WHERE LOWER(nombre) = LOWER(?) AND id != ?', [nombre.trim(), id]);
+        if (existing.length > 0) {
+            return res.status(400).json({ ok: false, mensaje: 'Ya existe otra categoría con ese nombre.' });
+        }
+        await pool.query('UPDATE categorias_productos SET nombre = ? WHERE id = ?', [nombre.trim(), id]);
+        res.json({ ok: true, mensaje: 'Categoría actualizada exitosamente' });
+    } catch (error) {
+        res.status(500).json({ ok: false, mensaje: 'Error al actualizar la categoría', error: error.message });
+    }
+};
+
+export const deleteCategoriaAdmin = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const [[{ count }]] = await pool.query('SELECT COUNT(*) AS count FROM productos WHERE categoria_id = ?', [id]);
+        if (count > 0) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: `No se puede eliminar la categoría porque tiene ${count} producto(s) asignado(s).`
+            });
+        }
+        await pool.query('DELETE FROM categorias_productos WHERE id = ?', [id]);
+        res.json({ ok: true, mensaje: 'Categoría eliminada exitosamente' });
+    } catch (error) {
+        res.status(500).json({ ok: false, mensaje: 'Error al eliminar la categoría', error: error.message });
+    }
+};
+
 export const getSesionesCajaAdmin = async (req, res) => {
     try {
         const [sesiones] = await pool.query(

@@ -125,6 +125,13 @@ CREATE TABLE categorias_productos (
     nombre VARCHAR(50) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
+INSERT INTO categorias_productos (nombre) VALUES
+('Suplementos'),
+('Bebidas'),
+('Snacks Saludables'),
+('Accesorios'),
+('Ropa Deportiva');
+
 CREATE TABLE productos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     categoria_id INT NOT NULL,
@@ -134,6 +141,15 @@ CREATE TABLE productos (
     activo TINYINT(1) DEFAULT 1,
     FOREIGN KEY (categoria_id) REFERENCES categorias_productos(id)
 ) ENGINE=InnoDB;
+
+INSERT INTO productos (categoria_id, nombre, precio_venta, stock_actual, activo) VALUES
+(1, 'Proteína Whey 2kg', 180.00, 45, 1),
+(2, 'Botella Agua 600ml', 3.00, 4, 1),
+(1, 'Creatina Monohidratada 300g', 110.00, 2, 1),
+(2, 'Bebida Isotónica Electrolitos 500ml', 6.50, 0, 1),
+(3, 'Barra de Proteína Chocolate', 8.00, 25, 1),
+(4, 'Shaker Pro Panda 700ml', 25.00, 18, 1),
+(4, 'Toalla Microfibra Gym', 15.00, 3, 1);
 
 -- =============================================
 -- 9. Ventas (Ingresos por productos/POS)
