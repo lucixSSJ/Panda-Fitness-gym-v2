@@ -8,6 +8,7 @@ import publicRoutes from './routes/public.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import recepcionRoutes from './routes/recepcion.routes.js';
 import entrenadorRoutes from './routes/entrenador.routes.js';
+import socioRoutes from './routes/socio.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { sendSuccess } from './utils/response.js';
 
@@ -40,6 +41,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/recepcion', recepcionRoutes);
 app.use('/api/entrenador', entrenadorRoutes);
+app.use('/api/socio', socioRoutes);
 app.use('/api', publicRoutes);
 
 // Manejo centralizado de 404 y errores

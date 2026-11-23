@@ -63,7 +63,10 @@ export const ROLE_PERMISSIONS = {
         'perfil:read',
         'membresia:read',
         'rutinas:read',
-        'asistencias:own'
+        'asistencias:own',
+        'clases:read',
+        'reservas:write',
+        'pagos:read'
     ]
 };
 

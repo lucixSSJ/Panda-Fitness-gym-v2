@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage';
 import AdminPanel from './pages/AdminPanel';
 import ReceptionPanel from './pages/ReceptionPanel';
 import TrainerPanel from './pages/TrainerPanel';
+import SocioPanel from './pages/SocioPanel';
 import api from './services/api';
 import {
   clearSession,
@@ -90,6 +91,12 @@ export default function App() {
       } else if (!hasRoleId(user, [2]) || !hasRole(user, [ROLES.ENTRENADOR])) {
         navigate(getRouteForUser(user), true);
       }
+    } else if (pathname.startsWith('/socio')) {
+      if (!user) {
+        navigate('/auth', true);
+      } else if (!hasRoleId(user, [4]) || !hasRole(user, [ROLES.SOCIO])) {
+        navigate(getRouteForUser(user), true);
+      }
     }
   }, [pathname, user]);
 
@@ -133,6 +140,20 @@ export default function App() {
     }
     return (
       <TrainerPanel
+        user={user}
+        onNavigate={navigate}
+        onLogout={() => setUser(null)}
+      />
+    );
+  }
+
+  // Ruta /socio (Exclusiva para rol_id = 4: Socio)
+  if (pathname === '/socio' || pathname.startsWith('/socio/')) {
+    if (!user || !hasRoleId(user, [4]) || !hasRole(user, [ROLES.SOCIO])) {
+      return null;
+    }
+    return (
+      <SocioPanel
         user={user}
         onNavigate={navigate}
         onLogout={() => setUser(null)}
