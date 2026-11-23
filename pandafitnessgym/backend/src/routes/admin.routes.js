@@ -21,39 +21,104 @@ import {
 import {
     verifyToken,
     authorizeRoles,
-    authorizeRoleIds,
     authorizePermissions,
     ROLES
 } from '../middleware/auth.middleware.js';
+import { validateRequest } from '../middleware/validate.middleware.js';
+import {
+    dniParamSchema,
+    idParamSchema,
+    createPlanSchema,
+    updatePlanSchema,
+    createPersonalSchema,
+    updatePersonalSchema,
+    createProductoSchema,
+    updateProductoSchema,
+    categoriaBodySchema
+} from '../schemas/admin.schema.js';
 
 const router = Router();
 
-// Todas las rutas de /api/admin requieren autenticación y rol de Administrador (rol_id = 1)
 router.use(verifyToken);
-router.use(authorizeRoleIds(1));
 router.use(authorizeRoles(ROLES.ADMINISTRADOR));
 
-router.get('/dni/:dni', authorizePermissions('personal:write'), consultarDni);
+router.get(
+    '/dni/:dni',
+    authorizePermissions('personal:write'),
+    validateRequest({ params: dniParamSchema }),
+    consultarDni
+);
 
 router.get('/dashboard', authorizePermissions('dashboard:read'), getDashboardStats);
 
 router.get('/planes', authorizePermissions('planes:read'), getPlanesAdmin);
-router.post('/planes', authorizePermissions('planes:write'), createPlanAdmin);
-router.put('/planes/:id', authorizePermissions('planes:write'), updatePlanAdmin);
+router.post(
+    '/planes',
+    authorizePermissions('planes:write'),
+    validateRequest({ body: createPlanSchema }),
+    createPlanAdmin
+);
+router.put(
+    '/planes/:id',
+    authorizePermissions('planes:write'),
+    validateRequest({ params: idParamSchema, body: updatePlanSchema }),
+    updatePlanAdmin
+);
 
 router.get('/personal', authorizePermissions('personal:read'), getPersonalAdmin);
-router.post('/personal', authorizePermissions('personal:write'), createPersonalAdmin);
-router.put('/personal/:id', authorizePermissions('personal:write'), updatePersonalAdmin);
+router.post(
+    '/personal',
+    authorizePermissions('personal:write'),
+    validateRequest({ body: createPersonalSchema }),
+    createPersonalAdmin
+);
+router.put(
+    '/personal/:id',
+    authorizePermissions('personal:write'),
+    validateRequest({ params: idParamSchema, body: updatePersonalSchema }),
+    updatePersonalAdmin
+);
 
 router.get('/inventario', authorizePermissions('inventario:read'), getInventarioAdmin);
-router.post('/productos', authorizePermissions('inventario:write'), createProductoAdmin);
-router.put('/productos/:id', authorizePermissions('inventario:write'), updateProductoAdmin);
-router.delete('/productos/:id', authorizePermissions('inventario:write'), deleteProductoAdmin);
+router.post(
+    '/productos',
+    authorizePermissions('inventario:write'),
+    validateRequest({ body: createProductoSchema }),
+    createProductoAdmin
+);
+router.put(
+    '/productos/:id',
+    authorizePermissions('inventario:write'),
+    validateRequest({ params: idParamSchema, body: updateProductoSchema }),
+    updateProductoAdmin
+);
+router.delete(
+    '/productos/:id',
+    authorizePermissions('inventario:write'),
+    validateRequest({ params: idParamSchema }),
+    deleteProductoAdmin
+);
 
 router.get('/categorias', authorizePermissions('inventario:read'), getCategoriasAdmin);
-router.post('/categorias', authorizePermissions('inventario:write'), createCategoriaAdmin);
-router.put('/categorias/:id', authorizePermissions('inventario:write'), updateCategoriaAdmin);
-router.delete('/categorias/:id', authorizePermissions('inventario:write'), deleteCategoriaAdmin);
+router.post(
+    '/categorias',
+    authorizePermissions('inventario:write'),
+    validateRequest({ body: categoriaBodySchema }),
+    createCategoriaAdmin
+);
+router.put(
+    '/categorias/:id',
+    authorizePermissions('inventario:write'),
+    validateRequest({ params: idParamSchema, body: categoriaBodySchema }),
+    updateCategoriaAdmin
+);
+router.delete(
+    '/categorias/:id',
+    authorizePermissions('inventario:write'),
+    validateRequest({ params: idParamSchema }),
+    deleteCategoriaAdmin
+);
+
 router.get('/caja', authorizePermissions('caja:read'), getSesionesCajaAdmin);
 
 export default router;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import api from '../services/api';
+import api, { getApiErrorMessage } from '../services/api';
 import { clearSession } from '../utils/auth';
 
 const VIEW_TITLES = {
@@ -432,7 +432,12 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       addHistoryItem('Miguel Rojas', imgSrc, true, 'Plan Pro');
       showToast('Pase Permitido', 'Torniquete 1 desbloqueado para Miguel Rojas.');
 
-      api.post('/recepcion/asistencias', { dni: '78901234' }).catch(() => {});
+      api.post('/recepcion/asistencias', { dni: '78901234' }).catch((error) => {
+        showToast(
+          'Aviso de Asistencia',
+          getApiErrorMessage(error, 'No se pudo registrar la asistencia en el servidor.')
+        );
+      });
 
       monitorTimerRef.current = setTimeout(() => {
         resetMonitorToWaiting();
@@ -640,19 +645,22 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         metodoPago: paymentMethod,
         items: cart
       });
-    } catch {
-      // Continúa experiencia fluida de mostrador
+
+      setVentasTurno((prev) => prev + total);
+      showToast(
+        '¡Cobro Exitoso!',
+        `Ticket #${ticketId} por S/ ${total.toFixed(2)} pagado con ${paymentMethod}. Recibo impreso.`
+      );
+
+      setCart([]);
+      setSelectedClient('Cliente General / Mostrador');
+      setTicketNumber(`Ticket #REC-${ticketId + 1}`);
+    } catch (error) {
+      showToast(
+        'Error al Cobrar',
+        getApiErrorMessage(error, 'No se pudo registrar el cobro en caja. Intenta nuevamente.')
+      );
     }
-
-    setVentasTurno((prev) => prev + total);
-    showToast(
-      '¡Cobro Exitoso!',
-      `Ticket #${ticketId} por S/ ${total.toFixed(2)} pagado con ${paymentMethod}. Recibo impreso.`
-    );
-
-    setCart([]);
-    setSelectedClient('Cliente General / Mostrador');
-    setTicketNumber(`Ticket #REC-${ticketId + 1}`);
   };
 
   // --- Lógica de Nuevo Socio + API Decolecta RENIEC ---
@@ -707,9 +715,10 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         );
       }
     } catch (error) {
-      const msg =
-        error.response?.data?.mensaje ||
-        'No se pudo consultar el DNI en Decolecta. Verifica el token en el backend.';
+      const msg = getApiErrorMessage(
+        error,
+        'No se pudo consultar el DNI en Decolecta. Verifica el token en el backend.'
+      );
       showToast('Error al Consultar DNI', msg);
     } finally {
       setConsultandoDni(false);
@@ -764,29 +773,11 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         openCobroSocioPOS(nombreCompleto, `${plan} (1 Mes)`, precio);
       }, 600);
     } catch (error) {
-      // Si el backend retorna error (ej. duplicado), informar o agregar localmente si es modo demo
-      const msg = error.response?.data?.mensaje;
-      if (error.response?.status === 409) {
-        showToast('Socio ya existe', msg);
-      } else {
-        const nuevoLocal = {
-          dni,
-          nombre: nombreCompleto,
-          plan,
-          precioPlan: precio,
-          estado: 'Activo',
-          vencimiento: '30 Días (Nuevo)',
-          telefono: telefono || 'Sin registrar',
-          foto: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop',
-          reserva: 'Acceso General • Alta Reciente en Mostrador'
-        };
-        setSociosList((prev) => [nuevoLocal, ...prev]);
-        closeNuevoSocioModal();
-        showToast('¡Socio Registrado!', `"${nombreCompleto}" fue dado de alta con ${plan}.`);
-        setTimeout(() => {
-          openCobroSocioPOS(nombreCompleto, `${plan} (1 Mes)`, precio);
-        }, 600);
-      }
+      const msg = getApiErrorMessage(
+        error,
+        'No se pudo registrar el socio en la base de datos.'
+      );
+      showToast(error.response?.status === 409 ? 'Socio ya existe' : 'Error al Registrar Socio', msg);
     } finally {
       setGuardandoSocio(false);
     }
@@ -796,24 +787,27 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   const confirmarCierreCaja = async (cerrarSesionAlFinal = false) => {
     try {
       await api.post('/recepcion/caja/cerrar', {
-        montoFinalCalculado: 435.0,
-        montoFinalReal: 435.0,
+        montoFinalCalculado: Number(ventasTurno || 0),
+        montoFinalReal: Number(ventasTurno || 0),
         observaciones: observacionesCaja
       });
-    } catch {
-      // Continúa cierre local
-    }
 
-    setCierreCajaModalOpen(false);
-    setObservacionesCaja('');
-    showToast('Turno Cerrado', 'Se generó el reporte Z y el arqueo de caja con éxito.');
+      setCierreCajaModalOpen(false);
+      setObservacionesCaja('');
+      showToast('Turno Cerrado', 'Se generó el reporte Z y el arqueo de caja con éxito.');
 
-    if (cerrarSesionAlFinal) {
-      setTimeout(() => {
-        clearSession();
-        if (onLogout) onLogout();
-        if (onNavigate) onNavigate('/auth', true);
-      }, 700);
+      if (cerrarSesionAlFinal) {
+        setTimeout(() => {
+          clearSession();
+          if (onLogout) onLogout();
+          if (onNavigate) onNavigate('/auth', true);
+        }, 700);
+      }
+    } catch (error) {
+      showToast(
+        'Error al Cerrar Caja',
+        getApiErrorMessage(error, 'No se pudo registrar el cierre de turno en el servidor.')
+      );
     }
   };
 

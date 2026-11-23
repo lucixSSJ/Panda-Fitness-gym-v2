@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import api from '../services/api';
+import api, { getApiErrorMessage } from '../services/api';
 
 export default function LandingPage({ onNavigate }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -53,12 +53,16 @@ export default function LandingPage({ onNavigate }) {
     e.preventDefault();
     setEnviandoContacto(true);
     try {
-      await api.post('/contacto', contactForm);
-      alert('¡Gracias por escribirnos! Te contactaremos pronto.');
+      const res = await api.post('/contacto', contactForm);
+      alert(res.data?.mensaje || '¡Gracias por escribirnos! Te contactaremos pronto.');
       setContactForm({ nombre: '', email: '', telefono: '', mensaje: '' });
-    } catch {
-      alert('¡Gracias por escribirnos! Te contactaremos pronto.');
-      setContactForm({ nombre: '', email: '', telefono: '', mensaje: '' });
+    } catch (error) {
+      alert(
+        getApiErrorMessage(
+          error,
+          'No se pudo enviar tu mensaje en este momento. Intenta nuevamente.'
+        )
+      );
     } finally {
       setEnviandoContacto(false);
     }

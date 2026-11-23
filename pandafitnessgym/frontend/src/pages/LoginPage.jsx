@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import api from '../services/api';
+import api, { getApiErrorMessage } from '../services/api';
 import { getRouteForUser, saveSession } from '../utils/auth';
 
 export default function LoginPage({ onNavigate, onLoginSuccess }) {
@@ -46,9 +46,10 @@ export default function LoginPage({ onNavigate, onLoginSuccess }) {
         onNavigate(destino);
       }, 900);
     } catch (error) {
-      const errorMsg =
-        error.response?.data?.mensaje ||
-        'No se pudo conectar con el servidor o las credenciales son inválidas.';
+      const errorMsg = getApiErrorMessage(
+        error,
+        'No se pudo conectar con el servidor o las credenciales son inválidas.'
+      );
       showToast(errorMsg, 'error');
     } finally {
       setIsLoading(false);

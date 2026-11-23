@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import api from '../../../services/api';
+import api, { getApiErrorMessage } from '../../../services/api';
 import { mapDbUserToCard } from '../utils/adminUtils';
 
 export function usePersonal({ triggerToast }) {
@@ -37,7 +37,7 @@ export function usePersonal({ triggerToast }) {
       if (triggerToast) {
         triggerToast(
           'Error de Base de Datos',
-          error.response?.data?.mensaje || 'No se pudo cargar la lista de personal.',
+          getApiErrorMessage(error, 'No se pudo cargar la lista de personal.'),
           'error'
         );
       }
@@ -108,9 +108,10 @@ export function usePersonal({ triggerToast }) {
         );
       }
     } catch (error) {
-      const msg =
-        error.response?.data?.mensaje ||
-        'No se pudo consultar el DNI. Verifica el token CONSULTADATOS_TOKEN en el backend.';
+      const msg = getApiErrorMessage(
+        error,
+        'No se pudo consultar el DNI. Verifica el token CONSULTADATOS_TOKEN en el backend.'
+      );
       triggerToast('Error al Consultar DNI', msg, 'error');
     } finally {
       setConsultandoDni(false);
@@ -193,9 +194,10 @@ export function usePersonal({ triggerToast }) {
 
       setPersonalModalOpen(false);
     } catch (error) {
-      const msg =
-        error.response?.data?.mensaje ||
-        'No se pudo guardar el usuario en la base de datos.';
+      const msg = getApiErrorMessage(
+        error,
+        'No se pudo guardar el usuario en la base de datos.'
+      );
       triggerToast('Error al Guardar', msg, 'error');
     } finally {
       setGuardandoPersonal(false);

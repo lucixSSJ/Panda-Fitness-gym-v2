@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import api from '../../../services/api';
+import api, { getApiErrorMessage } from '../../../services/api';
 
 export function usePlanes({ triggerToast }) {
   const [planes, setPlanes] = useState([]);
@@ -29,7 +29,7 @@ export function usePlanes({ triggerToast }) {
       if (triggerToast) {
         triggerToast(
           'Error de Base de Datos',
-          error.response?.data?.mensaje || 'No se pudo cargar la lista de planes.',
+          error.userMessage || getApiErrorMessage(error, 'No se pudo cargar la lista de planes.'),
           'error'
         );
       }
@@ -114,7 +114,7 @@ export function usePlanes({ triggerToast }) {
       console.error('Error al guardar plan en la BD:', error);
       triggerToast(
         'Error al guardar',
-        error.response?.data?.mensaje || 'No se pudo guardar el plan en la base de datos.',
+        getApiErrorMessage(error, 'No se pudo guardar el plan en la base de datos.'),
         'error'
       );
     } finally {
@@ -140,7 +140,7 @@ export function usePlanes({ triggerToast }) {
       console.error('Error al cambiar estado del plan:', error);
       triggerToast(
         'Error',
-        error.response?.data?.mensaje || 'No se pudo cambiar el estado del plan.',
+        getApiErrorMessage(error, 'No se pudo cambiar el estado del plan.'),
         'error'
       );
     } finally {

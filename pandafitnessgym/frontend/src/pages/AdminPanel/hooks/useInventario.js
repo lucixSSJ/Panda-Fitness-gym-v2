@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import api from '../../../services/api';
+import api, { getApiErrorMessage } from '../../../services/api';
 
 export function useInventario({ triggerToast }) {
   const [productos, setProductos] = useState([]);
@@ -47,7 +47,7 @@ export function useInventario({ triggerToast }) {
       if (triggerToast) {
         triggerToast(
           'Error de Inventario',
-          error.response?.data?.mensaje || 'No se pudo cargar el inventario.',
+          getApiErrorMessage(error, 'No se pudo cargar el inventario.'),
           'error'
         );
       }
@@ -68,7 +68,7 @@ export function useInventario({ triggerToast }) {
       if (triggerToast) {
         triggerToast(
           'Error de Categorías',
-          error.response?.data?.mensaje || 'No se pudo cargar las categorías.',
+          getApiErrorMessage(error, 'No se pudo cargar las categorías.'),
           'error'
         );
       }
@@ -158,7 +158,7 @@ export function useInventario({ triggerToast }) {
       await cargarCategoriasDesdeBD();
     } catch (error) {
       console.error('Error al guardar producto:', error);
-      triggerToast('Error', error.response?.data?.mensaje || 'No se pudo guardar el producto.', 'error');
+      triggerToast('Error', getApiErrorMessage(error, 'No se pudo guardar el producto.'), 'error');
     } finally {
       setGuardandoProducto(false);
     }
@@ -177,7 +177,7 @@ export function useInventario({ triggerToast }) {
       );
     } catch (error) {
       console.error('Error al cambiar estado del producto:', error);
-      triggerToast('Error', error.response?.data?.mensaje || 'No se pudo cambiar el estado.', 'error');
+      triggerToast('Error', getApiErrorMessage(error, 'No se pudo cambiar el estado.'), 'error');
     }
   };
 
@@ -192,7 +192,7 @@ export function useInventario({ triggerToast }) {
       await cargarCategoriasDesdeBD();
     } catch (error) {
       console.error('Error al eliminar producto:', error);
-      triggerToast('Error', error.response?.data?.mensaje || 'No se pudo eliminar el producto.', 'error');
+      triggerToast('Error', getApiErrorMessage(error, 'No se pudo eliminar el producto.'), 'error');
     }
   };
 
@@ -230,7 +230,7 @@ export function useInventario({ triggerToast }) {
       await cargarInventarioDesdeBD();
     } catch (error) {
       console.error('Error al guardar categoría:', error);
-      triggerToast('Error', error.response?.data?.mensaje || 'No se pudo guardar la categoría.', 'error');
+      triggerToast('Error', getApiErrorMessage(error, 'No se pudo guardar la categoría.'), 'error');
     } finally {
       setGuardandoCategoria(false);
     }
@@ -246,7 +246,7 @@ export function useInventario({ triggerToast }) {
       await cargarCategoriasDesdeBD();
     } catch (error) {
       console.error('Error al eliminar categoría:', error);
-      triggerToast('Error', error.response?.data?.mensaje || 'No se pudo eliminar la categoría.', 'error');
+      triggerToast('Error', getApiErrorMessage(error, 'No se pudo eliminar la categoría.'), 'error');
     }
   };
 

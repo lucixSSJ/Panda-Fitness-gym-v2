@@ -3,6 +3,7 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import AdminPanel from './pages/AdminPanel';
 import ReceptionPanel from './pages/ReceptionPanel';
+import TrainerPanel from './pages/TrainerPanel';
 import api from './services/api';
 import {
   clearSession,
@@ -83,6 +84,12 @@ export default function App() {
       } else if (!hasRoleId(user, [3]) || !hasRole(user, [ROLES.RECEPCIONISTA])) {
         navigate(getRouteForUser(user), true);
       }
+    } else if (pathname.startsWith('/entrenador')) {
+      if (!user) {
+        navigate('/auth', true);
+      } else if (!hasRoleId(user, [2]) || !hasRole(user, [ROLES.ENTRENADOR])) {
+        navigate(getRouteForUser(user), true);
+      }
     }
   }, [pathname, user]);
 
@@ -112,6 +119,20 @@ export default function App() {
     }
     return (
       <ReceptionPanel
+        user={user}
+        onNavigate={navigate}
+        onLogout={() => setUser(null)}
+      />
+    );
+  }
+
+  // Ruta /entrenador (Exclusiva para rol_id = 2: Entrenador)
+  if (pathname === '/entrenador' || pathname.startsWith('/entrenador/')) {
+    if (!user || !hasRoleId(user, [2]) || !hasRole(user, [ROLES.ENTRENADOR])) {
+      return null;
+    }
+    return (
+      <TrainerPanel
         user={user}
         onNavigate={navigate}
         onLogout={() => setUser(null)}

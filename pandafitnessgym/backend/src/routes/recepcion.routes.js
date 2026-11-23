@@ -12,26 +12,55 @@ import {
 import {
     verifyToken,
     authorizeRoles,
-    authorizeRoleIds,
     authorizePermissions,
     ROLES
 } from '../middleware/auth.middleware.js';
+import { validateRequest } from '../middleware/validate.middleware.js';
+import { dniParamSchema } from '../schemas/admin.schema.js';
+import {
+    createSocioSchema,
+    registrarAsistenciaSchema,
+    cobroPosSchema,
+    cerrarCajaSchema
+} from '../schemas/recepcion.schema.js';
 
 const router = Router();
 
-// Todas las rutas de /api/recepcion requieren autenticación y exclusivamente rol_id = 3 (Recepcionista)
 router.use(verifyToken);
-router.use(authorizeRoleIds(3));
 router.use(authorizeRoles(ROLES.RECEPCIONISTA));
 
-router.get('/dni/:dni', authorizePermissions('socios:write'), consultarDniRecepcion);
+router.get(
+    '/dni/:dni',
+    authorizePermissions('socios:write'),
+    validateRequest({ params: dniParamSchema }),
+    consultarDniRecepcion
+);
 router.get('/resumen', authorizePermissions('asistencias:read'), getResumenRecepcion);
 router.get('/socios', authorizePermissions('socios:read'), getSociosRecepcion);
-router.post('/socios', authorizePermissions('socios:write'), createSocioRecepcion);
-router.post('/asistencias', authorizePermissions('asistencias:write'), registrarAsistenciaRecepcion);
+router.post(
+    '/socios',
+    authorizePermissions('socios:write'),
+    validateRequest({ body: createSocioSchema }),
+    createSocioRecepcion
+);
+router.post(
+    '/asistencias',
+    authorizePermissions('asistencias:write'),
+    validateRequest({ body: registrarAsistenciaSchema }),
+    registrarAsistenciaRecepcion
+);
 router.get('/catalogo', authorizePermissions('ventas:pos'), getCatalogoPosRecepcion);
-router.post('/pos/cobrar', authorizePermissions('ventas:pos'), registrarCobroPosRecepcion);
-router.post('/caja/cerrar', authorizePermissions('caja:close'), cerrarCajaRecepcion);
+router.post(
+    '/pos/cobrar',
+    authorizePermissions('ventas:pos'),
+    validateRequest({ body: cobroPosSchema }),
+    registrarCobroPosRecepcion
+);
+router.post(
+    '/caja/cerrar',
+    authorizePermissions('caja:close'),
+    validateRequest({ body: cerrarCajaSchema }),
+    cerrarCajaRecepcion
+);
 
 export default router;
-

@@ -1,4 +1,5 @@
 import { verifyJwt } from '../utils/jwt.js';
+import { AppError } from '../utils/AppError.js';
 
 export const ROLES = {
     ADMINISTRADOR: 'administrador',
@@ -70,22 +71,14 @@ export const verifyToken = (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return res.status(401).json({
-                ok: false,
-                mensaje: 'No autorizado. Token no proporcionado.'
-            });
+            return next(new AppError('No autorizado. Token no proporcionado.', 401, 'AUTH_MISSING_TOKEN'));
         }
 
         const token = authHeader.split(' ')[1];
-        const decoded = verifyJwt(token);
-        req.user = decoded;
-        next();
+        req.user = verifyJwt(token);
+        return next();
     } catch (error) {
-        return res.status(401).json({
-            ok: false,
-            mensaje: 'Sesión inválida o expirada. Por favor, inicia sesión nuevamente.',
-            error: error.message
-        });
+        return next(error);
     }
 };
 
@@ -94,22 +87,22 @@ export const authorizeRoles = (...allowedRoles) => {
 
     return (req, res, next) => {
         if (!req.user) {
-            return res.status(401).json({
-                ok: false,
-                mensaje: 'Usuario no autenticado.'
-            });
+            return next(new AppError('Usuario no autenticado.', 401, 'AUTH_REQUIRED'));
         }
 
         const userRole = String(req.user.rol || ROLE_IDS[req.user.rol_id] || '').toLowerCase();
 
         if (!normalizedAllowed.includes(userRole)) {
-            return res.status(403).json({
-                ok: false,
-                mensaje: `Acceso denegado. Se requiere rol: ${allowedRoles.join(' o ')}.`
-            });
+            return next(
+                new AppError(
+                    `Acceso denegado. Se requiere rol: ${allowedRoles.join(' o ')}.`,
+                    403,
+                    'FORBIDDEN_ROLE'
+                )
+            );
         }
 
-        next();
+        return next();
     };
 };
 
@@ -118,32 +111,29 @@ export const authorizeRoleIds = (...allowedRoleIds) => {
 
     return (req, res, next) => {
         if (!req.user) {
-            return res.status(401).json({
-                ok: false,
-                mensaje: 'Usuario no autenticado.'
-            });
+            return next(new AppError('Usuario no autenticado.', 401, 'AUTH_REQUIRED'));
         }
 
         const userRolId = Number(req.user.rol_id);
 
         if (!numericIds.includes(userRolId)) {
-            return res.status(403).json({
-                ok: false,
-                mensaje: `Acceso denegado. Esta interfaz es exclusiva para usuarios con rol_id ${numericIds.join(' o ')}.`
-            });
+            return next(
+                new AppError(
+                    `Acceso denegado. Esta interfaz es exclusiva para usuarios con rol_id ${numericIds.join(' o ')}.`,
+                    403,
+                    'FORBIDDEN_ROLE_ID'
+                )
+            );
         }
 
-        next();
+        return next();
     };
 };
 
 export const authorizePermissions = (...requiredPermissions) => {
     return (req, res, next) => {
         if (!req.user) {
-            return res.status(401).json({
-                ok: false,
-                mensaje: 'Usuario no autenticado.'
-            });
+            return next(new AppError('Usuario no autenticado.', 401, 'AUTH_REQUIRED'));
         }
 
         const userRole = String(req.user.rol || ROLE_IDS[req.user.rol_id] || '').toLowerCase();
@@ -154,13 +144,15 @@ export const authorizePermissions = (...requiredPermissions) => {
         );
 
         if (!hasAllPermissions) {
-            return res.status(403).json({
-                ok: false,
-                mensaje: 'No tienes los permisos necesarios para realizar esta acción.'
-            });
+            return next(
+                new AppError(
+                    'No tienes los permisos necesarios para realizar esta acción.',
+                    403,
+                    'FORBIDDEN_PERMISSION'
+                )
+            );
         }
 
-        next();
+        return next();
     };
 };
-

@@ -1,55 +1,52 @@
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
-import pool, { testConnection } from './config/db.js';
+import helmet from 'helmet';
+import { env } from './config/env.js';
+import { testConnection } from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 import publicRoutes from './routes/public.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import recepcionRoutes from './routes/recepcion.routes.js';
-
-dotenv.config();
+import entrenadorRoutes from './routes/entrenador.routes.js';
+import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import { sendSuccess } from './utils/response.js';
 
 const app = express();
-const PORT = process.env.PORT || 4000;
 
-// Middlewares
-app.use(cors({ origin: 'http://localhost:5173' }));
-app.use(express.json());
+const allowedOrigins = env.CORS_ORIGIN.split(',').map((origin) => origin.trim());
+
+// Middlewares de seguridad y parsing
+app.use(helmet());
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+            return callback(new Error('Origen no permitido por CORS'));
+        },
+        credentials: true
+    })
+);
+app.use(express.json({ limit: '1mb' }));
+
+// Health check mínimo (sin exponer tablas ni configuración sensible)
+app.get('/api/health', (req, res) => {
+    sendSuccess(res, { status: 'ok' });
+});
 
 // Rutas principales de la API
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/recepcion', recepcionRoutes);
+app.use('/api/entrenador', entrenadorRoutes);
 app.use('/api', publicRoutes);
 
-// Ruta de prueba
-app.get('/api/saludo', (req, res) => {
-    res.json({ mensaje: '¡Conexión exitosa entre Node.js y React!' });
-});
+// Manejo centralizado de 404 y errores
+app.use(notFoundHandler);
+app.use(errorHandler);
 
-// Ruta para verificar el estado de la base de datos pandafitnessv2
-app.get('/api/db-status', async (req, res) => {
-    try {
-        const [roles] = await pool.query('SELECT * FROM roles');
-        const [configuracion] = await pool.query('SELECT * FROM configuracion');
-        res.json({
-            conectado: true,
-            database: process.env.DB_NAME || 'pandafitnessv2',
-            mensaje: 'Conexión exitosa a la base de datos pandafitnessv2',
-            roles,
-            configuracion
-        });
-    } catch (error) {
-        res.status(500).json({
-            conectado: false,
-            database: process.env.DB_NAME || 'pandafitnessv2',
-            mensaje: 'Error al consultar la base de datos',
-            error: error.message
-        });
-    }
-});
-
-app.listen(PORT, async () => {
-    console.log(`Servidor backend corriendo en http://localhost:${PORT}`);
+app.listen(env.PORT, async () => {
+    console.log(`Servidor backend corriendo en http://localhost:${env.PORT} (${env.NODE_ENV})`);
     await testConnection();
 });

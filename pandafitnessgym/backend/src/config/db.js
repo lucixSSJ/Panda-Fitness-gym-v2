@@ -1,14 +1,12 @@
 import mysql from 'mysql2/promise';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import { env } from './env.js';
 
 const pool = mysql.createPool({
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'pandafitnessv2',
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    user: env.DB_USER,
+    password: env.DB_PASSWORD,
+    database: env.DB_NAME,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
@@ -17,7 +15,7 @@ const pool = mysql.createPool({
 export const testConnection = async () => {
     try {
         const connection = await pool.getConnection();
-        console.log(`✅ Conectado exitosamente a la base de datos MySQL: ${process.env.DB_NAME || 'pandafitnessv2'}`);
+        console.log(`✅ Conectado exitosamente a la base de datos MySQL: ${env.DB_NAME}`);
         connection.release();
         return true;
     } catch (error) {
@@ -27,4 +25,3 @@ export const testConnection = async () => {
 };
 
 export default pool;
-
