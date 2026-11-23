@@ -4,11 +4,16 @@ export default function PersonalView({
   setBusquedaPersonal,
   filtroRolPersonal,
   setFiltroRolPersonal,
+  filtroEstadoPersonal,
+  setFiltroEstadoPersonal,
   cargandoPersonal,
   personalFiltrado,
   ROLE_CONFIG,
   setDetailPersonal,
-  openEditPersonalModal
+  openEditPersonalModal,
+  currentUserId,
+  togglingPersonalId,
+  handleToggleActivoPersonal
 }) {
   return (
     <div className="admin-view space-y-6 block animate-fade-in">
@@ -41,22 +46,46 @@ export default function PersonalView({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {['todos', 'Administrador', 'Recepcionista', 'Entrenador'].map((rolFiltro) => {
-            const activo = filtroRolPersonal === rolFiltro;
-            return (
-              <button
-                key={rolFiltro}
-                onClick={() => setFiltroRolPersonal(rolFiltro)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${activo
-                    ? 'bg-panda-blue text-white shadow-sm'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Filtro por Estado (Activos por defecto) */}
+          <div className="inline-flex items-center bg-gray-100 p-1 rounded-lg">
+            {[
+              { value: 'Activo', label: 'Activos' },
+              { value: 'Inactivo', label: 'Inactivos' },
+              { value: 'todos', label: 'Todos' }
+            ].map((opt) => {
+              const selected = filtroEstadoPersonal === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setFiltroEstadoPersonal(opt.value)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                    selected
+                      ? opt.value === 'Inactivo'
+                        ? 'bg-gray-700 text-white shadow-sm'
+                        : 'bg-panda-blue text-white shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
                   }`}
-              >
-                {rolFiltro === 'todos' ? 'Todos' : rolFiltro}
-              </button>
-            );
-          })}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Selector de Rol */}
+          <select
+            value={filtroRolPersonal}
+            onChange={(e) => setFiltroRolPersonal(e.target.value)}
+            aria-label="Filtrar por rol"
+            className="bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold rounded-lg px-3.5 py-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer"
+          >
+            <option value="todos">Todos los roles</option>
+            <option value="Administrador">Administrador</option>
+            <option value="Recepcionista">Recepcionista</option>
+            <option value="Entrenador">Entrenador</option>
+          </select>
         </div>
       </div>
 
@@ -85,6 +114,13 @@ export default function PersonalView({
               staff.estado === 'Activo'
                 ? 'bg-green-100 text-green-700'
                 : 'bg-gray-200 text-gray-600';
+
+            const isActivo = staff.estado === 'Activo';
+            const isProtectedAdmin =
+              Number(staff.id) === Number(currentUserId) ||
+              Number(staff.rol_id) === 1 ||
+              String(staff.rol || '').toLowerCase() === 'administrador';
+            const isToggling = togglingPersonalId === staff.id;
 
             return (
               <div
@@ -141,12 +177,52 @@ export default function PersonalView({
                     <i className="ph ph-eye mr-1.5 text-base"></i> Ver Más
                   </button>
                   <button
+                    type="button"
+                    disabled={!isActivo}
                     onClick={() => openEditPersonalModal(staff)}
-                    className="flex-1 bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors"
-                    title="Editar información"
+                    className={`flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors border ${
+                      isActivo
+                        ? 'bg-blue-50 hover:bg-blue-100 text-panda-blue border-blue-100'
+                        : 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                    }`}
+                    title={isActivo ? 'Editar información' : 'Activa la cuenta para poder editarla'}
                   >
                     <i className="ph ph-pencil-simple mr-1.5 text-base"></i> Editar
                   </button>
+                  {isProtectedAdmin ? (
+                    <button
+                      type="button"
+                      disabled
+                      className="px-2.5 py-2 rounded-lg text-xs font-semibold bg-gray-100 text-gray-400 border border-gray-200 flex items-center justify-center cursor-not-allowed"
+                      title="La cuenta de Administrador no se puede desactivar"
+                      aria-label="Cuenta de Administrador protegida"
+                    >
+                      <i className="ph ph-shield-check text-base"></i>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isToggling}
+                      onClick={() => handleToggleActivoPersonal(staff, currentUserId)}
+                      className={`px-2.5 py-2 rounded-lg text-xs font-semibold border flex items-center justify-center transition-colors disabled:opacity-50 ${
+                        isActivo
+                          ? 'bg-red-50 hover:bg-red-100 text-panda-red border-red-100'
+                          : 'bg-green-50 hover:bg-green-100 text-green-700 border-green-200'
+                      }`}
+                      title={isActivo ? 'Desactivar cuenta' : 'Activar cuenta'}
+                      aria-label={isActivo ? 'Desactivar cuenta' : 'Activar cuenta'}
+                    >
+                      <i
+                        className={`ph text-base ${
+                          isToggling
+                            ? 'ph-spinner animate-spin'
+                            : isActivo
+                              ? 'ph-power'
+                              : 'ph-check-circle'
+                        }`}
+                      ></i>
+                    </button>
+                  )}
                 </div>
               </div>
             );

@@ -8,6 +8,7 @@ import {
     getPersonalAdmin,
     createPersonalAdmin,
     updatePersonalAdmin,
+    togglePersonalEstadoAdmin,
     getInventarioAdmin,
     createProductoAdmin,
     updateProductoAdmin,
@@ -32,6 +33,7 @@ import {
     updatePlanSchema,
     createPersonalSchema,
     updatePersonalSchema,
+    togglePersonalEstadoSchema,
     createProductoSchema,
     updateProductoSchema,
     categoriaBodySchema
@@ -77,6 +79,12 @@ router.put(
     authorizePermissions('personal:write'),
     validateRequest({ params: idParamSchema, body: updatePersonalSchema }),
     updatePersonalAdmin
+);
+router.patch(
+    '/personal/:id/estado',
+    authorizePermissions('personal:write'),
+    validateRequest({ params: idParamSchema, body: togglePersonalEstadoSchema }),
+    togglePersonalEstadoAdmin
 );
 
 router.get('/inventario', authorizePermissions('inventario:read'), getInventarioAdmin);

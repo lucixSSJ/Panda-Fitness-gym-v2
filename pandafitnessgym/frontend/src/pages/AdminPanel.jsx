@@ -73,6 +73,8 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
     cargandoPersonal,
     filtroRolPersonal,
     setFiltroRolPersonal,
+    filtroEstadoPersonal,
+    setFiltroEstadoPersonal,
     busquedaPersonal,
     setBusquedaPersonal,
     personalModalOpen,
@@ -80,6 +82,7 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
     editingPersonalId,
     consultandoDni,
     guardandoPersonal,
+    togglingPersonalId,
     personalForm,
     setPersonalForm,
     detailPersonal,
@@ -88,6 +91,7 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
     openEditPersonalModal,
     handleConsultarDni,
     handlePersonalSubmit,
+    handleToggleActivoPersonal,
     personalFiltrado
   } = usePersonal({ triggerToast });
 
@@ -285,11 +289,16 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
               setBusquedaPersonal={setBusquedaPersonal}
               filtroRolPersonal={filtroRolPersonal}
               setFiltroRolPersonal={setFiltroRolPersonal}
+              filtroEstadoPersonal={filtroEstadoPersonal}
+              setFiltroEstadoPersonal={setFiltroEstadoPersonal}
               cargandoPersonal={cargandoPersonal}
               personalFiltrado={personalFiltrado}
               ROLE_CONFIG={ROLE_CONFIG}
               setDetailPersonal={setDetailPersonal}
               openEditPersonalModal={openEditPersonalModal}
+              currentUserId={user?.id}
+              togglingPersonalId={togglingPersonalId}
+              handleToggleActivoPersonal={handleToggleActivoPersonal}
             />
           )}
 

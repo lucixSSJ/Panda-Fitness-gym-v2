@@ -56,19 +56,34 @@ export const updatePlanSchema = z.object({
     activo: activoSchema
 });
 
+const strongPasswordSchema = z
+    .string()
+    .refine((val) => val === val.trim(), {
+        message: 'La contraseña no puede tener espacios en blanco al principio ni al final.'
+    })
+    .min(8, 'La contraseña debe tener al menos 8 caracteres.')
+    .regex(/[A-Z]/, 'La contraseña debe incluir al menos una letra mayúscula.')
+    .regex(/[a-z]/, 'La contraseña debe incluir al menos una letra minúscula.')
+    .regex(/[0-9]/, 'La contraseña debe incluir al menos un número.')
+    .regex(/[^A-Za-z0-9\s]/, 'La contraseña debe incluir al menos un símbolo especial.');
+
+const peruPhoneSchema = z
+    .string()
+    .trim()
+    .regex(/^9\d{8}$/, 'El teléfono es obligatorio, debe empezar con 9 y tener exactamente 9 dígitos.');
+
 export const createPersonalSchema = z
     .object({
-        dni: z.string().trim().min(1, 'El DNI es obligatorio.'),
+        dni: z
+            .string()
+            .trim()
+            .regex(/^\d{8}$/, 'El DNI debe tener exactamente 8 dígitos numéricos.'),
         nombre: z.string().trim().min(1, 'El nombre es obligatorio.'),
         apellido: z.string().trim().min(1, 'El apellido es obligatorio.'),
         email: z.string().trim().email('Ingresa un correo electrónico válido.'),
-        password: z.string().trim().min(4, 'La contraseña debe tener al menos 4 caracteres.').optional(),
-        password_hash: z.string().trim().min(4).optional(),
-        telefono: z
-            .string()
-            .optional()
-            .nullable()
-            .transform((v) => (v && v.trim() ? v.trim() : null)),
+        password: strongPasswordSchema.optional(),
+        password_hash: strongPasswordSchema.optional(),
+        telefono: peruPhoneSchema,
         rol: z.string().trim().optional(),
         rol_id: z.coerce.number().int().min(1).max(4).optional(),
         activo: activoSchema.transform((v) => (v === undefined ? 1 : v))
@@ -79,20 +94,25 @@ export const createPersonalSchema = z
     });
 
 export const updatePersonalSchema = z.object({
-    dni: z.string().trim().min(1, 'El DNI es obligatorio.'),
+    dni: z
+        .string()
+        .trim()
+        .regex(/^\d{8}$/, 'El DNI debe tener exactamente 8 dígitos numéricos.'),
     nombre: z.string().trim().min(1, 'El nombre es obligatorio.'),
     apellido: z.string().trim().min(1, 'El apellido es obligatorio.'),
     email: z.string().trim().email('Ingresa un correo electrónico válido.'),
-    password: z.string().trim().optional(),
-    password_hash: z.string().trim().optional(),
-    telefono: z
-        .string()
-        .optional()
-        .nullable()
-        .transform((v) => (v && v.trim() ? v.trim() : null)),
+    password: z.union([z.literal(''), strongPasswordSchema]).optional(),
+    password_hash: z.union([z.literal(''), strongPasswordSchema]).optional(),
+    telefono: peruPhoneSchema,
     rol: z.string().trim().optional(),
     rol_id: z.coerce.number().int().min(1).max(4).optional(),
     activo: activoSchema.transform((v) => (v === undefined ? 1 : v))
+});
+
+export const togglePersonalEstadoSchema = z.object({
+    activo: activoSchema.refine((v) => v !== undefined, {
+        message: 'El estado activo es obligatorio.'
+    })
 });
 
 export const createProductoSchema = z.object({

@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
 import api, { getApiErrorMessage } from '../../../services/api';
 import { mapDbUserToCard } from '../utils/adminUtils';
+import {
+  validateEmail,
+  validatePassword,
+  validatePhone
+} from '../utils/personalValidation';
 
 export function usePersonal({ triggerToast }) {
   const [personal, setPersonal] = useState([]);
   const [cargandoPersonal, setCargandoPersonal] = useState(false);
   const [filtroRolPersonal, setFiltroRolPersonal] = useState('todos');
+  const [filtroEstadoPersonal, setFiltroEstadoPersonal] = useState('Activo');
   const [busquedaPersonal, setBusquedaPersonal] = useState('');
 
   const [personalModalOpen, setPersonalModalOpen] = useState(false);
   const [editingPersonalId, setEditingPersonalId] = useState(null);
   const [consultandoDni, setConsultandoDni] = useState(false);
   const [guardandoPersonal, setGuardandoPersonal] = useState(false);
+  const [togglingPersonalId, setTogglingPersonalId] = useState(null);
   const [personalForm, setPersonalForm] = useState({
     dni: '',
     nombre: '',
@@ -122,21 +129,33 @@ export function usePersonal({ triggerToast }) {
     e.preventDefault();
     const { dni, nombre, apellido, email, password, telefono, rol, activo } = personalForm;
 
-    if (!dni.trim() || !nombre.trim() || !apellido.trim() || !email.trim()) {
-      triggerToast(
-        'Campos incompletos',
-        'Por favor completa DNI, nombres, apellidos y correo.',
-        'error'
-      );
+    if (!/^\d{8}$/.test(dni.trim())) {
+      triggerToast('DNI inválido', 'El DNI debe tener exactamente 8 dígitos numéricos.', 'error');
       return;
     }
 
-    if (editingPersonalId === null && !password.trim()) {
-      triggerToast(
-        'Contraseña requerida',
-        'Debes asignar una contraseña para el nuevo usuario.',
-        'error'
-      );
+    if (!nombre.trim() || !apellido.trim()) {
+      triggerToast('Campos incompletos', 'Por favor completa nombres y apellidos.', 'error');
+      return;
+    }
+
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.valid) {
+      triggerToast('Email inválido', emailCheck.message, 'error');
+      return;
+    }
+
+    const passwordCheck = validatePassword(password, {
+      required: editingPersonalId === null
+    });
+    if (!passwordCheck.valid) {
+      triggerToast('Contraseña inválida', passwordCheck.message, 'error');
+      return;
+    }
+
+    const phoneCheck = validatePhone(telefono);
+    if (!phoneCheck.valid) {
+      triggerToast('Teléfono inválido', phoneCheck.message, 'error');
       return;
     }
 
@@ -148,7 +167,7 @@ export function usePersonal({ triggerToast }) {
           nombre: nombre.trim(),
           apellido: apellido.trim(),
           email: email.trim(),
-          password: password.trim() || undefined,
+          password: password || undefined,
           telefono: telefono.trim(),
           rol,
           activo
@@ -204,10 +223,61 @@ export function usePersonal({ triggerToast }) {
     }
   };
 
+  const handleToggleActivoPersonal = async (staff, currentUserId) => {
+    const isProtectedAdmin =
+      Number(staff.id) === Number(currentUserId) ||
+      Number(staff.rol_id) === 1 ||
+      String(staff.rol || '').toLowerCase() === 'administrador';
+
+    if (isProtectedAdmin && staff.estado === 'Activo') {
+      triggerToast(
+        'Acción no permitida',
+        'No está permitido desactivar la cuenta de Administrador.',
+        'error'
+      );
+      return;
+    }
+
+    const nuevoEstado = staff.estado !== 'Activo';
+    setTogglingPersonalId(staff.id);
+    try {
+      const res = await api.patch(`/admin/personal/${staff.id}/estado`, {
+        activo: nuevoEstado
+      });
+
+      if (res.data?.usuario) {
+        const updatedCard = mapDbUserToCard(res.data.usuario);
+        setPersonal((prev) =>
+          prev.map((item) => (item.id === staff.id ? updatedCard : item))
+        );
+      } else {
+        await cargarPersonalDesdeBD();
+      }
+
+      triggerToast(
+        nuevoEstado ? 'Cuenta Activada' : 'Cuenta Desactivada',
+        res.data?.mensaje ||
+          `La cuenta de ${staff.nombreCompleto} ahora está ${nuevoEstado ? 'Activa' : 'Inactiva'}.`
+      );
+    } catch (error) {
+      triggerToast(
+        'Error al cambiar estado',
+        getApiErrorMessage(error, 'No se pudo actualizar el estado de la cuenta.'),
+        'error'
+      );
+    } finally {
+      setTogglingPersonalId(null);
+    }
+  };
+
   const personalFiltrado = personal.filter((staff) => {
     const coincideRol =
       filtroRolPersonal === 'todos' ||
       staff.rol.toLowerCase() === filtroRolPersonal.toLowerCase();
+
+    const coincideEstado =
+      filtroEstadoPersonal === 'todos' ||
+      staff.estado.toLowerCase() === filtroEstadoPersonal.toLowerCase();
 
     const term = busquedaPersonal.toLowerCase().trim();
     const coincideTexto =
@@ -216,7 +286,7 @@ export function usePersonal({ triggerToast }) {
         .toLowerCase()
         .includes(term);
 
-    return coincideRol && coincideTexto;
+    return coincideRol && coincideEstado && coincideTexto;
   });
 
   return {
@@ -224,6 +294,8 @@ export function usePersonal({ triggerToast }) {
     cargandoPersonal,
     filtroRolPersonal,
     setFiltroRolPersonal,
+    filtroEstadoPersonal,
+    setFiltroEstadoPersonal,
     busquedaPersonal,
     setBusquedaPersonal,
     personalModalOpen,
@@ -231,6 +303,7 @@ export function usePersonal({ triggerToast }) {
     editingPersonalId,
     consultandoDni,
     guardandoPersonal,
+    togglingPersonalId,
     personalForm,
     setPersonalForm,
     detailPersonal,
@@ -240,6 +313,7 @@ export function usePersonal({ triggerToast }) {
     openEditPersonalModal,
     handleConsultarDni,
     handlePersonalSubmit,
+    handleToggleActivoPersonal,
     personalFiltrado
   };
 }

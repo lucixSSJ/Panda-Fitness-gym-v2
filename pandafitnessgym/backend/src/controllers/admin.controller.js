@@ -192,9 +192,19 @@ export const updatePersonalAdmin = async (req, res, next) => {
         const { dni, nombre, apellido, email, password, password_hash, telefono, rol, rol_id, activo } = req.body;
         const clave = password || password_hash;
 
-        const [existingUser] = await pool.query('SELECT id FROM usuarios WHERE id = ? LIMIT 1', [id]);
+        const [existingUser] = await pool.query('SELECT id, rol_id FROM usuarios WHERE id = ? LIMIT 1', [id]);
         if (existingUser.length === 0) {
             throw new AppError('Usuario no encontrado.', 404, 'USER_NOT_FOUND');
+        }
+
+        const isSelfOrAdmin =
+            Number(id) === Number(req.user.id) || Number(existingUser[0].rol_id) === 1;
+        if (activo === 0 && isSelfOrAdmin) {
+            throw new AppError(
+                'No está permitido desactivar la cuenta de Administrador.',
+                403,
+                'FORBIDDEN_DEACTIVATE_ADMIN'
+            );
         }
 
         const resolvedRolId = rol_id || ROL_MAP[String(rol || 'recepcionista').toLowerCase()] || 3;
@@ -227,6 +237,57 @@ export const updatePersonalAdmin = async (req, res, next) => {
         return sendSuccess(res, {
             mensaje: 'Personal actualizado exitosamente en la base de datos',
             usuario: updatedRows[0]
+        });
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const togglePersonalEstadoAdmin = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { activo } = req.body;
+
+        const [rows] = await pool.query(
+            'SELECT id, nombre, apellido, rol_id, activo FROM usuarios WHERE id = ? AND rol_id IN (1, 2, 3) LIMIT 1',
+            [id]
+        );
+        if (rows.length === 0) {
+            throw new AppError('Usuario de personal no encontrado.', 404, 'USER_NOT_FOUND');
+        }
+
+        const targetUser = rows[0];
+        const isSelfOrAdmin =
+            Number(targetUser.id) === Number(req.user.id) || Number(targetUser.rol_id) === 1;
+
+        if (activo === 0 && isSelfOrAdmin) {
+            throw new AppError(
+                'No está permitido desactivar la cuenta de Administrador.',
+                403,
+                'FORBIDDEN_DEACTIVATE_ADMIN'
+            );
+        }
+
+        await pool.query('UPDATE usuarios SET activo = ? WHERE id = ?', [activo, id]);
+
+        const [updatedRows] = await pool.query(
+            `SELECT u.id, u.nombre, u.apellido, u.dni, u.email, u.telefono, u.rol_id, u.activo, u.fecha_registro, u.actualizado_en, r.nombre AS rol
+             FROM usuarios u
+             INNER JOIN roles r ON u.rol_id = r.id
+             WHERE u.id = ?`,
+            [id]
+        );
+
+        const usuario = updatedRows[0];
+        return sendSuccess(res, {
+            mensaje:
+                activo === 1
+                    ? `La cuenta de ${usuario.nombre} ${usuario.apellido} fue activada.`
+                    : `La cuenta de ${usuario.nombre} ${usuario.apellido} fue desactivada.`,
+            usuario: {
+                ...usuario,
+                permisos: ROLE_PERMISSIONS[usuario.rol.toLowerCase()] || []
+            }
         });
     } catch (error) {
         return next(error);

@@ -118,8 +118,18 @@ export default function PersonalDetailModal({
           </button>
           <button
             type="button"
+            disabled={detailPersonal.estado !== 'Activo'}
             onClick={() => openEditPersonalModal(detailPersonal)}
-            className="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20"
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center ${
+              detailPersonal.estado === 'Activo'
+                ? 'bg-panda-blue hover:bg-panda-blueHover text-white shadow-md shadow-panda-blue/20'
+                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+            }`}
+            title={
+              detailPersonal.estado === 'Activo'
+                ? 'Editar información'
+                : 'Activa la cuenta para poder editarla'
+            }
           >
             <i className="ph ph-pencil-simple font-bold mr-1.5"></i> Editar Información
           </button>
