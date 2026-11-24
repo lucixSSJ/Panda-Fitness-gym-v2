@@ -1,4 +1,5 @@
 import api from '../../../services/api';
+import { compressProductImage } from '../utils/compressImage';
 
 function buildProductFormData(payload, imagenFile = null, eliminarImagen = false) {
     const formData = new FormData();
@@ -24,15 +25,17 @@ export const inventarioService = {
     },
 
     async createProducto(payload, imagenFile = null) {
-        const body = imagenFile ? buildProductFormData(payload, imagenFile) : payload;
+        const optimizedFile = imagenFile ? await compressProductImage(imagenFile) : null;
+        const body = optimizedFile ? buildProductFormData(payload, optimizedFile) : payload;
         const res = await api.post('/admin/productos', body);
         return res.data;
     },
 
     async updateProducto(id, payload, { imagenFile = null, eliminarImagen = false } = {}) {
+        const optimizedFile = imagenFile ? await compressProductImage(imagenFile) : null;
         const body =
-            imagenFile || eliminarImagen
-                ? buildProductFormData(payload, imagenFile, eliminarImagen)
+            optimizedFile || eliminarImagen
+                ? buildProductFormData(payload, optimizedFile, eliminarImagen)
                 : payload;
         const res = await api.put(`/admin/productos/${id}`, body);
         return res.data;

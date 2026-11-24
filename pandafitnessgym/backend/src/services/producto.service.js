@@ -93,7 +93,10 @@ export function createProductoService({
             }
 
             if (publicIdToDeleteAfterUpdate) {
-                await mediaService.deleteImage(publicIdToDeleteAfterUpdate);
+                // Limpieza en segundo plano para no retrasar la respuesta al usuario
+                Promise.resolve(mediaService.deleteImage(publicIdToDeleteAfterUpdate)).catch((err) => {
+                    console.error('Error al limpiar imagen anterior en Cloudinary:', err?.message || err);
+                });
             }
 
             const producto = await repository.findById(id);
@@ -121,7 +124,9 @@ export function createProductoService({
 
             await repository.remove(id);
             if (existing.imagen_public_id) {
-                await mediaService.deleteImage(existing.imagen_public_id);
+                Promise.resolve(mediaService.deleteImage(existing.imagen_public_id)).catch((err) => {
+                    console.error('Error al limpiar imagen de producto eliminado:', err?.message || err);
+                });
             }
 
             return { mensaje: 'Producto eliminado exitosamente' };

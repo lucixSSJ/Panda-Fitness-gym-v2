@@ -196,13 +196,25 @@ export function useInventario({ triggerToast }) {
       const payload = { categoria_id, nombre, precio_venta, stock_actual, activo };
 
       if (editingProductoId !== null) {
-        await inventarioService.updateProducto(editingProductoId, payload, {
+        const res = await inventarioService.updateProducto(editingProductoId, payload, {
           imagenFile: productoImagenFile,
           eliminarImagen: eliminarImagenActual
         });
+        if (res?.producto) {
+          setProductos((prev) =>
+            prev.map((item) => (item.id === editingProductoId ? res.producto : item))
+          );
+        } else {
+          await cargarInventarioDesdeBD();
+        }
         triggerToast('¡Producto Actualizado!', `"${nombre}" fue actualizado con éxito.`);
       } else {
-        await inventarioService.createProducto(payload, productoImagenFile);
+        const res = await inventarioService.createProducto(payload, productoImagenFile);
+        if (res?.producto) {
+          setProductos((prev) => [res.producto, ...prev]);
+        } else {
+          await cargarInventarioDesdeBD();
+        }
         triggerToast('¡Producto Creado!', `"${nombre}" fue añadido al inventario.`);
       }
 
@@ -211,8 +223,8 @@ export function useInventario({ triggerToast }) {
       setProductoImagenPreview('');
       setEliminarImagenActual(false);
       setProductoModalOpen(false);
-      await cargarInventarioDesdeBD();
-      await cargarCategoriasDesdeBD();
+      // Actualiza contadores de categorías en segundo plano sin bloquear el cierre del modal
+      cargarCategoriasDesdeBD();
     } catch (error) {
       console.error('Error al guardar producto:', error);
       triggerToast('Error', getApiErrorMessage(error, 'No se pudo guardar el producto.'), 'error');

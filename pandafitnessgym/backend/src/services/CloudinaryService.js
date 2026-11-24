@@ -44,11 +44,7 @@ export const cloudinaryService = {
             const uploadStream = cloudinary.uploader.upload_stream(
                 {
                     folder,
-                    resource_type: 'image',
-                    transformation: [
-                        { width: 900, height: 900, crop: 'limit' },
-                        { quality: 'auto', fetch_format: 'auto' }
-                    ]
+                    resource_type: 'image'
                 },
                 (error, result) => {
                     if (error || !result) {
@@ -61,8 +57,18 @@ export const cloudinaryService = {
                         );
                     }
 
+                    // Aplica optimización (f_auto, q_auto, límite 900px) en entrega CDN sin frenar la subida
+                    const optimizedUrl = cloudinary.url(result.public_id, {
+                        secure: true,
+                        version: result.version,
+                        transformation: [
+                            { width: 900, height: 900, crop: 'limit' },
+                            { quality: 'auto', fetch_format: 'auto' }
+                        ]
+                    });
+
                     return resolve({
-                        url: result.secure_url,
+                        url: optimizedUrl || result.secure_url,
                         publicId: result.public_id
                     });
                 }
