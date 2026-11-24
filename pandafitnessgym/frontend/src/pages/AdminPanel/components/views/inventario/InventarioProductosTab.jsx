@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 export default function InventarioProductosTab({
   searchTerm,
   setSearchTerm,
@@ -14,6 +16,8 @@ export default function InventarioProductosTab({
   toggleActivoProducto,
   setDeleteTargetProducto
 }) {
+  const [previewProducto, setPreviewProducto] = useState(null);
+
   return (
     <div className="space-y-4">
       {/* Barra de Filtros y Búsqueda */}
@@ -155,19 +159,50 @@ export default function InventarioProductosTab({
                   return (
                     <tr key={prod.id} className={rowClass}>
                       <td className="p-4">
-                        <div className="flex items-center gap-2">
-                          {isAgotado && (
-                            <span className="p-1 rounded bg-red-100 text-red-700 text-xs font-bold" title="Producto agotado">
-                              <i className="ph ph-warning-octagon"></i>
-                            </span>
+                        <div className="flex items-center gap-3">
+                          {prod.imagen_url ? (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewProducto(prod)}
+                              className="w-11 h-11 rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex-shrink-0 hover:ring-2 hover:ring-panda-blue/40 transition-all cursor-pointer"
+                              title={`Ver imagen de ${prod.nombre}`}
+                            >
+                              <img
+                                src={prod.imagen_url}
+                                alt={prod.nombre}
+                                loading="lazy"
+                                className="w-full h-full object-cover"
+                              />
+                            </button>
+                          ) : (
+                            <div
+                              className="w-11 h-11 rounded-xl border border-gray-200 bg-gray-50 text-gray-300 flex items-center justify-center flex-shrink-0"
+                              title="Sin imagen asignada"
+                            >
+                              <i className="ph ph-package text-xl"></i>
+                            </div>
                           )}
-                          {isStockBajo && (
-                            <span className="p-1 rounded bg-amber-100 text-amber-800 text-xs font-bold" title="Stock bajo">
-                              <i className="ph ph-warning"></i>
-                            </span>
-                          )}
-                          <div>
-                            <p className="font-bold text-gray-900">{prod.nombre}</p>
+
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              {isAgotado && (
+                                <span
+                                  className="p-0.5 rounded bg-red-100 text-red-700 text-xs font-bold flex-shrink-0"
+                                  title="Producto agotado"
+                                >
+                                  <i className="ph ph-warning-octagon"></i>
+                                </span>
+                              )}
+                              {isStockBajo && (
+                                <span
+                                  className="p-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold flex-shrink-0"
+                                  title="Stock bajo"
+                                >
+                                  <i className="ph ph-warning"></i>
+                                </span>
+                              )}
+                              <p className="font-bold text-gray-900 truncate">{prod.nombre}</p>
+                            </div>
                             <p className="text-[11px] text-gray-400">ID #{prod.id}</p>
                           </div>
                         </div>
@@ -262,6 +297,46 @@ export default function InventarioProductosTab({
           </table>
         </div>
       </div>
+
+      {/* Modal Vista Ampliada de Imagen */}
+      {previewProducto && (
+        <div
+          onClick={() => setPreviewProducto(null)}
+          className="fixed inset-0 z-50 bg-gray-900/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-100"
+          >
+            <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-gray-900 truncate">
+                  {previewProducto.nombre}
+                </p>
+                <p className="text-xs text-gray-500">
+                  S/ {Number(previewProducto.precio_venta || 0).toFixed(2)} ·{' '}
+                  {previewProducto.categoria || 'Sin categoría'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewProducto(null)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+                aria-label="Cerrar vista previa"
+              >
+                <i className="ph ph-x text-lg"></i>
+              </button>
+            </div>
+            <div className="bg-gray-50 p-4 flex items-center justify-center">
+              <img
+                src={previewProducto.imagen_url}
+                alt={previewProducto.nombre}
+                className="max-h-80 w-auto rounded-xl object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

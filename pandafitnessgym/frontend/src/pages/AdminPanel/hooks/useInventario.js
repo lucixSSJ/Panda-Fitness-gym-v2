@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
-import api, { getApiErrorMessage } from '../../../services/api';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getApiErrorMessage } from '../../../services/api';
+import { inventarioService } from '../../../features/inventario/services/inventario.service';
+
+const MAX_IMAGE_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
 export function useInventario({ triggerToast }) {
   const [productos, setProductos] = useState([]);
@@ -15,7 +19,7 @@ export function useInventario({ triggerToast }) {
   const [soloStockBajo, setSoloStockBajo] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Modales Producto
+  // Modales Producto + estado de imagen
   const [productoModalOpen, setProductoModalOpen] = useState(false);
   const [editingProductoId, setEditingProductoId] = useState(null);
   const [productoForm, setProductoForm] = useState({
@@ -25,7 +29,11 @@ export function useInventario({ triggerToast }) {
     stock_actual: '',
     activo: true
   });
+  const [productoImagenFile, setProductoImagenFile] = useState(null);
+  const [productoImagenPreview, setProductoImagenPreview] = useState('');
+  const [eliminarImagenActual, setEliminarImagenActual] = useState(false);
   const [deleteTargetProducto, setDeleteTargetProducto] = useState(null);
+  const objectUrlRef = useRef(null);
 
   // Modales Categoría
   const [categoriaModalOpen, setCategoriaModalOpen] = useState(false);
@@ -35,22 +43,29 @@ export function useInventario({ triggerToast }) {
   });
   const [deleteTargetCategoria, setDeleteTargetCategoria] = useState(null);
 
+  const revokePreviewObjectUrl = useCallback(() => {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => revokePreviewObjectUrl();
+  }, [revokePreviewObjectUrl]);
+
   const cargarInventarioDesdeBD = useCallback(async () => {
     setCargandoProductos(true);
     try {
-      const res = await api.get('/admin/inventario');
-      if (res.data?.productos) {
-        setProductos(res.data.productos);
-      }
+      const lista = await inventarioService.getProductos();
+      setProductos(lista);
     } catch (error) {
       console.error('Error al obtener inventario de la BD:', error);
-      if (triggerToast) {
-        triggerToast(
-          'Error de Inventario',
-          getApiErrorMessage(error, 'No se pudo cargar el inventario.'),
-          'error'
-        );
-      }
+      triggerToast?.(
+        'Error de Inventario',
+        getApiErrorMessage(error, 'No se pudo cargar el inventario.'),
+        'error'
+      );
     } finally {
       setCargandoProductos(false);
     }
@@ -59,19 +74,15 @@ export function useInventario({ triggerToast }) {
   const cargarCategoriasDesdeBD = useCallback(async () => {
     setCargandoCategorias(true);
     try {
-      const res = await api.get('/admin/categorias');
-      if (res.data?.categorias) {
-        setCategorias(res.data.categorias);
-      }
+      const lista = await inventarioService.getCategorias();
+      setCategorias(lista);
     } catch (error) {
       console.error('Error al obtener categorías de la BD:', error);
-      if (triggerToast) {
-        triggerToast(
-          'Error de Categorías',
-          getApiErrorMessage(error, 'No se pudo cargar las categorías.'),
-          'error'
-        );
-      }
+      triggerToast?.(
+        'Error de Categorías',
+        getApiErrorMessage(error, 'No se pudo cargar las categorías.'),
+        'error'
+      );
     } finally {
       setCargandoCategorias(false);
     }
@@ -82,8 +93,49 @@ export function useInventario({ triggerToast }) {
     cargarCategoriasDesdeBD();
   }, [cargarInventarioDesdeBD, cargarCategoriasDesdeBD]);
 
+  // Handlers Imagen Producto
+  const handleSelectProductoImagen = (file) => {
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      triggerToast(
+        'Formato no permitido',
+        'Selecciona una imagen en formato JPG, PNG, WEBP o AVIF.',
+        'error'
+      );
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      triggerToast(
+        'Imagen demasiado pesada',
+        'El tamaño máximo permitido por imagen es de 3 MB.',
+        'error'
+      );
+      return;
+    }
+
+    revokePreviewObjectUrl();
+    const previewUrl = URL.createObjectURL(file);
+    objectUrlRef.current = previewUrl;
+
+    setProductoImagenFile(file);
+    setProductoImagenPreview(previewUrl);
+    setEliminarImagenActual(false);
+  };
+
+  const handleRemoveProductoImagen = () => {
+    revokePreviewObjectUrl();
+    setProductoImagenFile(null);
+    setProductoImagenPreview('');
+    if (editingProductoId !== null) {
+      setEliminarImagenActual(true);
+    }
+  };
+
   // Handlers Productos
   const openNewProductoModal = () => {
+    revokePreviewObjectUrl();
     setEditingProductoId(null);
     setProductoForm({
       nombre: '',
@@ -92,10 +144,14 @@ export function useInventario({ triggerToast }) {
       stock_actual: '10',
       activo: true
     });
+    setProductoImagenFile(null);
+    setProductoImagenPreview('');
+    setEliminarImagenActual(false);
     setProductoModalOpen(true);
   };
 
   const openEditProductoModal = (prod) => {
+    revokePreviewObjectUrl();
     setEditingProductoId(prod.id);
     setProductoForm({
       nombre: prod.nombre || '',
@@ -104,6 +160,9 @@ export function useInventario({ triggerToast }) {
       stock_actual: String(prod.stock_actual ?? '0'),
       activo: Boolean(prod.activo)
     });
+    setProductoImagenFile(null);
+    setProductoImagenPreview(prod.imagen_url || '');
+    setEliminarImagenActual(false);
     setProductoModalOpen(true);
   };
 
@@ -134,25 +193,23 @@ export function useInventario({ triggerToast }) {
 
     setGuardandoProducto(true);
     try {
+      const payload = { categoria_id, nombre, precio_venta, stock_actual, activo };
+
       if (editingProductoId !== null) {
-        await api.put(`/admin/productos/${editingProductoId}`, {
-          categoria_id,
-          nombre,
-          precio_venta,
-          stock_actual,
-          activo
+        await inventarioService.updateProducto(editingProductoId, payload, {
+          imagenFile: productoImagenFile,
+          eliminarImagen: eliminarImagenActual
         });
         triggerToast('¡Producto Actualizado!', `"${nombre}" fue actualizado con éxito.`);
       } else {
-        await api.post('/admin/productos', {
-          categoria_id,
-          nombre,
-          precio_venta,
-          stock_actual,
-          activo
-        });
+        await inventarioService.createProducto(payload, productoImagenFile);
         triggerToast('¡Producto Creado!', `"${nombre}" fue añadido al inventario.`);
       }
+
+      revokePreviewObjectUrl();
+      setProductoImagenFile(null);
+      setProductoImagenPreview('');
+      setEliminarImagenActual(false);
       setProductoModalOpen(false);
       await cargarInventarioDesdeBD();
       await cargarCategoriasDesdeBD();
@@ -167,7 +224,7 @@ export function useInventario({ triggerToast }) {
   const toggleActivoProducto = async (prod) => {
     const nuevoActivo = prod.activo ? 0 : 1;
     try {
-      await api.put(`/admin/productos/${prod.id}`, { activo: nuevoActivo });
+      await inventarioService.toggleProductoActivo(prod.id, nuevoActivo);
       setProductos((prev) =>
         prev.map((item) => (item.id === prod.id ? { ...item, activo: nuevoActivo } : item))
       );
@@ -185,8 +242,8 @@ export function useInventario({ triggerToast }) {
     if (!deleteTargetProducto) return;
     const { id, nombre } = deleteTargetProducto;
     try {
-      const res = await api.delete(`/admin/productos/${id}`);
-      triggerToast('Producto Eliminado', res.data?.mensaje || `"${nombre}" fue retirado del catálogo.`);
+      const data = await inventarioService.deleteProducto(id);
+      triggerToast('Producto Eliminado', data?.mensaje || `"${nombre}" fue retirado del catálogo.`);
       setDeleteTargetProducto(null);
       await cargarInventarioDesdeBD();
       await cargarCategoriasDesdeBD();
@@ -219,10 +276,10 @@ export function useInventario({ triggerToast }) {
     setGuardandoCategoria(true);
     try {
       if (editingCategoriaId !== null) {
-        await api.put(`/admin/categorias/${editingCategoriaId}`, { nombre });
+        await inventarioService.updateCategoria(editingCategoriaId, nombre);
         triggerToast('Categoría Actualizada', `"${nombre}" fue actualizada con éxito.`);
       } else {
-        await api.post('/admin/categorias', { nombre });
+        await inventarioService.createCategoria(nombre);
         triggerToast('Categoría Creada', `"${nombre}" fue añadida al catálogo.`);
       }
       setCategoriaModalOpen(false);
@@ -240,8 +297,8 @@ export function useInventario({ triggerToast }) {
     if (!deleteTargetCategoria) return;
     const { id, nombre } = deleteTargetCategoria;
     try {
-      const res = await api.delete(`/admin/categorias/${id}`);
-      triggerToast('Categoría Eliminada', res.data?.mensaje || `"${nombre}" fue eliminada.`);
+      const data = await inventarioService.deleteCategoria(id);
+      triggerToast('Categoría Eliminada', data?.mensaje || `"${nombre}" fue eliminada.`);
       setDeleteTargetCategoria(null);
       await cargarCategoriasDesdeBD();
     } catch (error) {
@@ -304,6 +361,10 @@ export function useInventario({ triggerToast }) {
     editingProductoId,
     productoForm,
     setProductoForm,
+    productoImagenFile,
+    productoImagenPreview,
+    handleSelectProductoImagen,
+    handleRemoveProductoImagen,
     deleteTargetProducto,
     setDeleteTargetProducto,
     categoriaModalOpen,
@@ -330,4 +391,3 @@ export function useInventario({ triggerToast }) {
     filteredCategorias
   };
 }
-

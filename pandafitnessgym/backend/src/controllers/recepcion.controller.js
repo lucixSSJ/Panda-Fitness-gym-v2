@@ -273,7 +273,7 @@ export const getCatalogoPosRecepcion = async (req, res, next) => {
             'SELECT id, nombre, duracion_dias, precio, descripcion FROM planes_membresia WHERE activo = 1'
         );
         const [productos] = await pool.query(
-            `SELECT p.id, p.nombre, p.precio_venta, p.stock_actual, c.nombre AS categoria
+            `SELECT p.id, p.nombre, p.imagen_url, p.precio_venta, p.stock_actual, c.nombre AS categoria
              FROM productos p
              LEFT JOIN categorias_productos c ON p.categoria_id = c.id
              WHERE p.activo = 1`

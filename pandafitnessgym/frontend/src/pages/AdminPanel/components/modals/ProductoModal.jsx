@@ -1,15 +1,31 @@
+import { useRef } from 'react';
+
 export default function ProductoModal({
   productoModalOpen,
   setProductoModalOpen,
   editingProductoId,
   productoForm,
   setProductoForm,
+  productoImagenFile,
+  productoImagenPreview,
+  handleSelectProductoImagen,
+  handleRemoveProductoImagen,
   categorias,
   openNewCategoriaModal,
   handleProductoSubmit,
   guardandoProducto
 }) {
+  const fileInputRef = useRef(null);
+
   if (!productoModalOpen) return null;
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleSelectProductoImagen(file);
+    }
+    e.target.value = '';
+  };
 
   return (
     <div
@@ -51,6 +67,70 @@ export default function ProductoModal({
           onSubmit={handleProductoSubmit}
           className="overflow-y-auto p-6 space-y-4 no-scrollbar"
         >
+          {/* Sección Imagen del Producto */}
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+              Imagen del Producto <span className="text-gray-400 font-normal normal-case">(opcional)</span>
+            </label>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <div className="flex items-center gap-4 p-3 rounded-xl bg-gray-50 border border-dashed border-gray-300">
+              <div className="w-20 h-20 rounded-xl bg-white border border-gray-200 overflow-hidden flex items-center justify-center flex-shrink-0 shadow-xs">
+                {productoImagenPreview ? (
+                  <img
+                    src={productoImagenPreview}
+                    alt={productoForm.nombre || 'Vista previa del producto'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <i className="ph ph-image text-3xl text-gray-300"></i>
+                )}
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold text-gray-800 truncate">
+                  {productoImagenFile
+                    ? productoImagenFile.name
+                    : productoImagenPreview
+                      ? 'Imagen actual en catálogo'
+                      : 'Sin imagen seleccionada'}
+                </p>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  JPG, PNG, WEBP o AVIF · Máx. 3 MB
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                  <button
+                    type="button"
+                    disabled={guardandoProducto}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-panda-blue border border-blue-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    <i className="ph ph-upload-simple text-sm"></i>
+                    <span>{productoImagenPreview ? 'Cambiar foto' : 'Subir foto'}</span>
+                  </button>
+
+                  {productoImagenPreview && (
+                    <button
+                      type="button"
+                      disabled={guardandoProducto}
+                      onClick={handleRemoveProductoImagen}
+                      className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-red-50 text-panda-red border border-red-200 text-xs font-semibold transition-colors inline-flex items-center gap-1 disabled:opacity-50"
+                    >
+                      <i className="ph ph-trash text-sm"></i>
+                      <span>Quitar</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
               Nombre del Producto <span className="text-panda-red">*</span>
@@ -177,7 +257,7 @@ export default function ProductoModal({
               {guardandoProducto ? (
                 <>
                   <i className="ph ph-spinner animate-spin font-bold mr-2"></i>
-                  <span>Guardando...</span>
+                  <span>{productoImagenFile ? 'Subiendo y guardando...' : 'Guardando...'}</span>
                 </>
               ) : (
                 <>
@@ -194,4 +274,3 @@ export default function ProductoModal({
     </div>
   );
 }
-

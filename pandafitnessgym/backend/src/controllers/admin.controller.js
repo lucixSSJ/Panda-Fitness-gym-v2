@@ -1,6 +1,7 @@
 import pool from '../config/db.js';
 import { ROLE_PERMISSIONS } from '../middleware/auth.middleware.js';
 import DniService from '../services/DniService.js';
+import { productoService } from '../services/producto.service.js';
 import { hashPassword } from '../utils/password.js';
 import { AppError } from '../utils/AppError.js';
 import { sendSuccess } from '../utils/response.js';
@@ -296,13 +297,8 @@ export const togglePersonalEstadoAdmin = async (req, res, next) => {
 
 export const getInventarioAdmin = async (req, res, next) => {
     try {
-        const [productos] = await pool.query(
-            `SELECT p.*, c.nombre AS categoria
-             FROM productos p
-             LEFT JOIN categorias_productos c ON p.categoria_id = c.id
-             ORDER BY p.id DESC`
-        );
-        return sendSuccess(res, { productos });
+        const data = await productoService.list();
+        return sendSuccess(res, data);
     } catch (error) {
         return next(error);
     }
@@ -310,21 +306,8 @@ export const getInventarioAdmin = async (req, res, next) => {
 
 export const createProductoAdmin = async (req, res, next) => {
     try {
-        const { categoria_id, nombre, precio_venta, stock_actual, activo } = req.body;
-
-        const [result] = await pool.query(
-            'INSERT INTO productos (categoria_id, nombre, precio_venta, stock_actual, activo) VALUES (?, ?, ?, ?, ?)',
-            [categoria_id, nombre, precio_venta, stock_actual, activo]
-        );
-
-        return sendSuccess(
-            res,
-            {
-                mensaje: 'Producto creado exitosamente',
-                id: result.insertId
-            },
-            201
-        );
+        const data = await productoService.create(req.body, req.file);
+        return sendSuccess(res, data, 201);
     } catch (error) {
         return next(error);
     }
@@ -332,25 +315,8 @@ export const createProductoAdmin = async (req, res, next) => {
 
 export const updateProductoAdmin = async (req, res, next) => {
     try {
-        const { id } = req.params;
-        const [rows] = await pool.query('SELECT * FROM productos WHERE id = ?', [id]);
-        if (rows.length === 0) {
-            throw new AppError('Producto no encontrado.', 404, 'PRODUCT_NOT_FOUND');
-        }
-
-        const existing = rows[0];
-        const categoria_id = req.body.categoria_id !== undefined ? req.body.categoria_id : existing.categoria_id;
-        const nombre = req.body.nombre !== undefined ? req.body.nombre : existing.nombre;
-        const precio_venta = req.body.precio_venta !== undefined ? req.body.precio_venta : Number(existing.precio_venta);
-        const stock_actual = req.body.stock_actual !== undefined ? req.body.stock_actual : existing.stock_actual;
-        const activo = req.body.activo !== undefined ? req.body.activo : existing.activo;
-
-        await pool.query(
-            'UPDATE productos SET categoria_id = ?, nombre = ?, precio_venta = ?, stock_actual = ?, activo = ? WHERE id = ?',
-            [categoria_id, nombre, precio_venta, stock_actual, activo, id]
-        );
-
-        return sendSuccess(res, { mensaje: 'Producto actualizado exitosamente' });
+        const data = await productoService.update(req.params.id, req.body, req.file);
+        return sendSuccess(res, data);
     } catch (error) {
         return next(error);
     }
@@ -358,21 +324,8 @@ export const updateProductoAdmin = async (req, res, next) => {
 
 export const deleteProductoAdmin = async (req, res, next) => {
     try {
-        const { id } = req.params;
-        const [[{ count }]] = await pool.query(
-            'SELECT COUNT(*) AS count FROM detalle_ventas WHERE producto_id = ?',
-            [id]
-        );
-
-        if (count > 0) {
-            await pool.query('UPDATE productos SET activo = 0 WHERE id = ?', [id]);
-            return sendSuccess(res, {
-                mensaje: 'El producto tiene ventas registradas, por lo que fue desactivado del catálogo.'
-            });
-        }
-
-        await pool.query('DELETE FROM productos WHERE id = ?', [id]);
-        return sendSuccess(res, { mensaje: 'Producto eliminado exitosamente' });
+        const data = await productoService.remove(req.params.id);
+        return sendSuccess(res, data);
     } catch (error) {
         return next(error);
     }

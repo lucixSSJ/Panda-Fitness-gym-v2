@@ -116,6 +116,10 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
     editingProductoId,
     productoForm,
     setProductoForm,
+    productoImagenFile,
+    productoImagenPreview,
+    handleSelectProductoImagen,
+    handleRemoveProductoImagen,
     deleteTargetProducto,
     setDeleteTargetProducto,
     categoriaModalOpen,
@@ -399,6 +403,10 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
         editingProductoId={editingProductoId}
         productoForm={productoForm}
         setProductoForm={setProductoForm}
+        productoImagenFile={productoImagenFile}
+        productoImagenPreview={productoImagenPreview}
+        handleSelectProductoImagen={handleSelectProductoImagen}
+        handleRemoveProductoImagen={handleRemoveProductoImagen}
         categorias={categorias}
         openNewCategoriaModal={openNewCategoriaModal}
         handleProductoSubmit={handleProductoSubmit}

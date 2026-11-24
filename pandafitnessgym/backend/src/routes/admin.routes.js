@@ -26,6 +26,7 @@ import {
     ROLES
 } from '../middleware/auth.middleware.js';
 import { validateRequest } from '../middleware/validate.middleware.js';
+import { uploadProductImage } from '../middleware/upload.middleware.js';
 import {
     dniParamSchema,
     idParamSchema,
@@ -91,12 +92,14 @@ router.get('/inventario', authorizePermissions('inventario:read'), getInventario
 router.post(
     '/productos',
     authorizePermissions('inventario:write'),
+    uploadProductImage,
     validateRequest({ body: createProductoSchema }),
     createProductoAdmin
 );
 router.put(
     '/productos/:id',
     authorizePermissions('inventario:write'),
+    uploadProductImage,
     validateRequest({ params: idParamSchema, body: updateProductoSchema }),
     updateProductoAdmin
 );

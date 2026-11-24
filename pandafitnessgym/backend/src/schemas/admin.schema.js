@@ -18,9 +18,16 @@ const activoSchema = z
     .optional()
     .transform((val) => {
         if (val === undefined) return undefined;
-        if (val === false || val === 0 || val === '0' || val === 'Inactivo') return 0;
+        if (val === false || val === 'false' || val === 0 || val === '0' || val === 'Inactivo') {
+            return 0;
+        }
         return 1;
     });
+
+const booleanFlagSchema = z
+    .union([z.boolean(), z.number(), z.string()])
+    .optional()
+    .transform((val) => val === true || val === 'true' || val === 1 || val === '1');
 
 export const createPlanSchema = z.object({
     nombre: z.string().trim().min(1, 'El nombre del plan es requerido.'),
@@ -134,7 +141,8 @@ export const updateProductoSchema = z.object({
     nombre: z.string().trim().min(1, 'El nombre del producto no puede estar vacío.').optional(),
     precio_venta: z.coerce.number().min(0, 'El precio debe ser un número válido.').optional(),
     stock_actual: z.coerce.number().int().min(0, 'El stock no puede ser negativo.').optional(),
-    activo: activoSchema
+    activo: activoSchema,
+    eliminar_imagen: booleanFlagSchema
 });
 
 export const categoriaBodySchema = z.object({

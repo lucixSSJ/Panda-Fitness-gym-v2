@@ -21,7 +21,10 @@ const envSchema = z.object({
         .string()
         .min(32, 'JWT_SECRET debe tener al menos 32 caracteres en .env'),
     JWT_EXPIRES_IN: z.string().min(1).default('24h'),
-    CONSULTADATOS_TOKEN: z.string().default('')
+    CONSULTADATOS_TOKEN: z.string().default(''),
+    CLOUDINARY_CLOUD_NAME: z.string().default(''),
+    CLOUDINARY_API_KEY: z.string().default(''),
+    CLOUDINARY_API_SECRET: z.string().default('')
 });
 
 const parsed = envSchema.safeParse(process.env);
