@@ -147,7 +147,7 @@ export const createSocioRecepcion = async (req, res, next) => {
     try {
         await conn.beginTransaction();
 
-        const { dni, nombre, apellido, telefono, email, plan_id, plan } = req.body;
+        const { dni, nombre, apellido, telefono, email, plan_id, plan, metodoPago } = req.body;
         const cleanEmail = email || `socio.${dni}@pandafitness.com`;
 
         const [existentes] = await conn.query(
@@ -218,10 +218,34 @@ export const createSocioRecepcion = async (req, res, next) => {
             [nuevoUsuarioId, codigoSocio]
         );
 
-        await conn.query(
+        const [membresiaResult] = await conn.query(
             `INSERT INTO membresias (usuario_id, plan_id, fecha_inicio, fecha_fin, estado)
              VALUES (?, ?, CURDATE(), DATE_ADD(CURDATE(), INTERVAL ? DAY), 'activo')`,
             [nuevoUsuarioId, planId, duracionDias]
+        );
+
+        // Registrar el pago inicial de la membresía en la sesión de caja activa del recepcionista
+        const vendedorId = req.user.id;
+        const [sesiones] = await conn.query(
+            "SELECT id FROM sesiones_caja WHERE usuario_id = ? AND estado = 'abierta' ORDER BY id DESC LIMIT 1",
+            [vendedorId]
+        );
+
+        let sesionCajaId;
+        if (sesiones.length > 0) {
+            sesionCajaId = sesiones[0].id;
+        } else {
+            const [nuevaSesion] = await conn.query(
+                "INSERT INTO sesiones_caja (usuario_id, fecha_apertura, monto_inicial, estado) VALUES (?, NOW(), 150.00, 'abierta')",
+                [vendedorId]
+            );
+            sesionCajaId = nuevaSesion.insertId;
+        }
+
+        const [pagoResult] = await conn.query(
+            `INSERT INTO pagos (usuario_id, membresia_id, sesion_caja_id, monto, fecha_pago, metodo_pago)
+             VALUES (?, ?, ?, ?, NOW(), ?)`,
+            [nuevoUsuarioId, membresiaResult.insertId, sesionCajaId, precioPlan, metodoPago || 'efectivo']
         );
 
         await conn.commit();
@@ -239,7 +263,9 @@ export const createSocioRecepcion = async (req, res, next) => {
         return sendSuccess(
             res,
             {
-                mensaje: `Socio "${nombreCompleto}" registrado correctamente en la base de datos.`,
+                mensaje: `Socio "${nombreCompleto}" registrado y cobrado correctamente.`,
+                pagoId: pagoResult.insertId,
+                montoCobrado: precioPlan,
                 socio: {
                     id: nuevoUsuarioId,
                     codigoSocio,
@@ -312,18 +338,159 @@ export const registrarAsistenciaRecepcion = async (req, res, next) => {
 export const getCatalogoPosRecepcion = async (req, res, next) => {
     try {
         const [planes] = await pool.query(
-            'SELECT id, nombre, duracion_dias, precio, descripcion FROM planes_membresia WHERE activo = 1'
+            'SELECT id, nombre, duracion_dias, precio, descripcion FROM planes_membresia WHERE activo = 1 ORDER BY id ASC'
         );
         const [productos] = await pool.query(
-            `SELECT p.id, p.nombre, p.imagen_url, p.precio_venta, p.stock_actual, c.nombre AS categoria
+            `SELECT p.id, p.categoria_id, p.nombre, p.imagen_url, p.precio_venta, p.stock_actual,
+                    COALESCE(c.nombre, 'General') AS categoria
              FROM productos p
              LEFT JOIN categorias_productos c ON p.categoria_id = c.id
-             WHERE p.activo = 1`
+             WHERE p.activo = 1
+             ORDER BY p.stock_actual DESC, p.id DESC`
         );
 
         return sendSuccess(res, { planes, productos });
     } catch (error) {
         return next(error);
+    }
+};
+
+export const cobrarMembresiaRecepcion = async (req, res, next) => {
+    const conn = await pool.getConnection();
+    try {
+        await conn.beginTransaction();
+
+        const { socio_id, plan_id, metodoPago } = req.body;
+        const vendedorId = req.user.id;
+
+        const [socioRows] = await conn.query(
+            `SELECT u.id, u.nombre, u.apellido, u.dni, u.email, u.telefono, ps.codigo_socio
+             FROM usuarios u
+             LEFT JOIN perfil_socios ps ON ps.usuario_id = u.id
+             WHERE u.id = ? AND u.rol_id = 4
+             LIMIT 1`,
+            [socio_id]
+        );
+        if (socioRows.length === 0) {
+            throw new AppError('Socio no encontrado.', 404, 'MEMBER_NOT_FOUND');
+        }
+        const socio = socioRows[0];
+
+        const [planRows] = await conn.query(
+            'SELECT id, nombre, duracion_dias, precio FROM planes_membresia WHERE id = ? AND activo = 1 LIMIT 1',
+            [plan_id]
+        );
+        if (planRows.length === 0) {
+            throw new AppError('El plan seleccionado no existe o está inactivo.', 404, 'PLAN_NOT_FOUND');
+        }
+        const plan = planRows[0];
+        const duracionDias = Number(plan.duracion_dias || 30);
+        const monto = Number(plan.precio || 0);
+
+        // Si tiene membresía vigente a futuro, extiende desde su fecha_fin; si venció, empieza hoy
+        const [memActual] = await conn.query(
+            `SELECT id, fecha_fin, estado
+             FROM membresias
+             WHERE usuario_id = ?
+             ORDER BY fecha_fin DESC, id DESC
+             LIMIT 1 FOR UPDATE`,
+            [socio_id]
+        );
+
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        let baseDate = hoy;
+
+        if (memActual.length > 0 && memActual[0].estado === 'activo' && memActual[0].fecha_fin) {
+            const existingEnd = new Date(memActual[0].fecha_fin);
+            existingEnd.setHours(0, 0, 0, 0);
+            if (existingEnd >= hoy) {
+                baseDate = existingEnd;
+            }
+        }
+
+        const fechaInicioSql = baseDate.toISOString().slice(0, 10);
+        const fechaFinDate = new Date(baseDate);
+        fechaFinDate.setDate(fechaFinDate.getDate() + duracionDias);
+        const fechaFinSql = fechaFinDate.toISOString().slice(0, 10);
+
+        // Marcar expiradas anteriores que ya vencieron
+        await conn.query(
+            "UPDATE membresias SET estado = 'expirado' WHERE usuario_id = ? AND estado = 'activo' AND fecha_fin < CURDATE()",
+            [socio_id]
+        );
+
+        const [memResult] = await conn.query(
+            `INSERT INTO membresias (usuario_id, plan_id, fecha_inicio, fecha_fin, estado)
+             VALUES (?, ?, ?, ?, 'activo')`,
+            [socio_id, plan.id, fechaInicioSql, fechaFinSql]
+        );
+
+        // Obtener o abrir sesión de caja activa del recepcionista
+        const [sesiones] = await conn.query(
+            "SELECT id FROM sesiones_caja WHERE usuario_id = ? AND estado = 'abierta' ORDER BY id DESC LIMIT 1",
+            [vendedorId]
+        );
+
+        let sesionCajaId;
+        if (sesiones.length > 0) {
+            sesionCajaId = sesiones[0].id;
+        } else {
+            const [nuevaSesion] = await conn.query(
+                "INSERT INTO sesiones_caja (usuario_id, fecha_apertura, monto_inicial, estado) VALUES (?, NOW(), 150.00, 'abierta')",
+                [vendedorId]
+            );
+            sesionCajaId = nuevaSesion.insertId;
+        }
+
+        const [pagoResult] = await conn.query(
+            `INSERT INTO pagos (usuario_id, membresia_id, sesion_caja_id, monto, fecha_pago, metodo_pago)
+             VALUES (?, ?, ?, ?, NOW(), ?)`,
+            [socio_id, memResult.insertId, sesionCajaId, monto, metodoPago]
+        );
+
+        await conn.commit();
+
+        const vencimientoTexto = fechaFinDate.toLocaleDateString('es-PE', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+
+        const nombreCompleto = `${socio.nombre} ${socio.apellido}`.trim();
+
+        return sendSuccess(
+            res,
+            {
+                mensaje: `Plan "${plan.nombre}" cobrado y activado para ${nombreCompleto}.`,
+                pagoId: pagoResult.insertId,
+                membresiaId: memResult.insertId,
+                monto,
+                socio: {
+                    id: socio.id,
+                    codigoSocio: socio.codigo_socio || `PF-${String(socio.id).padStart(4, '0')}`,
+                    dni: socio.dni,
+                    nombre: nombreCompleto,
+                    nombres: socio.nombre,
+                    apellidos: socio.apellido,
+                    email: socio.email,
+                    telefono: socio.telefono || 'Sin registrar',
+                    plan: plan.nombre,
+                    precioPlan: monto,
+                    estado: 'Activo',
+                    vencimiento: vencimientoTexto,
+                    fecha_fin: fechaFinSql,
+                    foto: null,
+                    reserva: 'Acceso Sala General • Membresía Vigente'
+                }
+            },
+            201
+        );
+    } catch (error) {
+        await conn.rollback();
+        return next(error);
+    } finally {
+        conn.release();
     }
 };
 

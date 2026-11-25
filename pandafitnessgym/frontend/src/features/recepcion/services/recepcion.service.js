@@ -24,5 +24,15 @@ export const recepcionService = {
     async getCatalogoPos() {
         const res = await api.get('/recepcion/catalogo');
         return res.data;
+    },
+
+    async cobrarPos(payload) {
+        const res = await api.post('/recepcion/pos/cobrar', payload);
+        return res.data;
+    },
+
+    async cobrarMembresia(payload) {
+        const res = await api.post('/recepcion/membresias/cobrar', payload);
+        return res.data;
     }
 };

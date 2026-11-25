@@ -6,6 +6,7 @@ import {
     createSocioRecepcion,
     registrarAsistenciaRecepcion,
     getCatalogoPosRecepcion,
+    cobrarMembresiaRecepcion,
     registrarCobroPosRecepcion,
     cerrarCajaRecepcion
 } from '../controllers/recepcion.controller.js';
@@ -20,6 +21,7 @@ import { dniParamSchema } from '../schemas/admin.schema.js';
 import {
     createSocioSchema,
     registrarAsistenciaSchema,
+    cobrarMembresiaSchema,
     cobroPosSchema,
     cerrarCajaSchema
 } from '../schemas/recepcion.schema.js';
@@ -50,6 +52,12 @@ router.post(
     registrarAsistenciaRecepcion
 );
 router.get('/catalogo', authorizePermissions('ventas:pos'), getCatalogoPosRecepcion);
+router.post(
+    '/membresias/cobrar',
+    authorizePermissions('pagos:create', 'membresias:assign'),
+    validateRequest({ body: cobrarMembresiaSchema }),
+    cobrarMembresiaRecepcion
+);
 router.post(
     '/pos/cobrar',
     authorizePermissions('ventas:pos'),

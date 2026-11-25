@@ -20,7 +20,14 @@ export const createSocioSchema = z.object({
         .nullable()
         .transform((v) => (v && v.trim() ? v.trim().toLowerCase() : null)),
     plan_id: z.coerce.number().int().positive('Selecciona un plan válido.').optional(),
-    plan: z.string().trim().optional()
+    plan: z.string().trim().optional(),
+    metodoPago: z.string().trim().min(1).default('efectivo')
+});
+
+export const cobrarMembresiaSchema = z.object({
+    socio_id: z.coerce.number().int().positive('Debes seleccionar un socio válido.'),
+    plan_id: z.coerce.number().int().positive('Debes seleccionar un plan válido.'),
+    metodoPago: z.string().trim().min(1).default('efectivo')
 });
 
 export const registrarAsistenciaSchema = z

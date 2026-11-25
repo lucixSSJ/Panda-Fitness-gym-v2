@@ -3,7 +3,9 @@ import api, { getApiErrorMessage } from '../services/api';
 import { clearSession } from '../utils/auth';
 import { recepcionService } from '../features/recepcion/services/recepcion.service';
 import SociosCrmView from '../features/recepcion/components/views/SociosCrmView';
+import PosProductosView from '../features/recepcion/components/views/PosProductosView';
 import NuevoSocioModal from '../features/recepcion/components/modals/NuevoSocioModal';
+import CobrarMembresiaModal from '../features/recepcion/components/modals/CobrarMembresiaModal';
 import {
   validateEmail,
   validatePhone
@@ -46,81 +48,6 @@ const INITIAL_SCAN_HISTORY = [
     planColorClass: 'text-panda-red font-semibold',
     timeText: 'Hace 12 min',
     success: false
-  }
-];
-
-const POS_CATALOG = [
-  {
-    id: 'pos-1',
-    title: 'Plan Pro Panda (1 Mes)',
-    cartName: 'Plan Pro Panda (1 Mes)',
-    searchName: 'Plan Pro Panda (1 Mes)',
-    price: 149.0,
-    category: 'membresia',
-    icon: 'ph-ticket',
-    iconBoxClass: 'bg-blue-50 text-panda-blue border-blue-100',
-    badgeText: 'Plan Oficial',
-    badgeClass: 'bg-blue-100 text-panda-blue'
-  },
-  {
-    id: 'pos-2',
-    title: 'Membresía Activa (1 Mes)',
-    cartName: 'Membresía Activa (1 Mes)',
-    searchName: 'Membresía Activa (1 Mes)',
-    price: 99.0,
-    category: 'membresia',
-    icon: 'ph-ticket',
-    iconBoxClass: 'bg-purple-50 text-purple-700 border-purple-100',
-    badgeText: 'Plan Base',
-    badgeClass: 'bg-purple-100 text-purple-700'
-  },
-  {
-    id: 'pos-3',
-    title: 'Proteína Whey 2kg',
-    cartName: 'Proteína Whey 2kg (NutriCorp)',
-    searchName: 'Proteína Whey 2kg',
-    price: 180.0,
-    category: 'suplemento',
-    icon: 'ph-package',
-    iconBoxClass: 'bg-amber-50 text-amber-700 border-amber-100',
-    badgeText: 'Stock: 18',
-    badgeClass: 'bg-green-100 text-green-700'
-  },
-  {
-    id: 'pos-4',
-    title: 'Creatina Monohidratada 300g',
-    cartName: 'Creatina Monohidratada 300g',
-    searchName: 'Creatina Monohidratada',
-    price: 95.0,
-    category: 'suplemento',
-    icon: 'ph-lightning',
-    iconBoxClass: 'bg-amber-50 text-amber-700 border-amber-100',
-    badgeText: 'Stock: 4 (Bajo)',
-    badgeClass: 'bg-orange-100 text-orange-700'
-  },
-  {
-    id: 'pos-5',
-    title: 'Bebida Isotónica 500ml',
-    cartName: 'Bebida Isotónica 500ml',
-    searchName: 'Bebida Isotónica',
-    price: 5.0,
-    category: 'bebida',
-    icon: 'ph-drop',
-    iconBoxClass: 'bg-blue-50 text-panda-blue border-blue-100',
-    badgeText: 'Stock: 45',
-    badgeClass: 'bg-green-100 text-green-700'
-  },
-  {
-    id: 'pos-6',
-    title: 'Barra Proteína Choco',
-    cartName: 'Barra Proteína Choco',
-    searchName: 'Barra Proteína Choco',
-    price: 8.5,
-    category: 'bebida',
-    icon: 'ph-cookie',
-    iconBoxClass: 'bg-orange-50 text-orange-600 border-orange-100',
-    badgeText: 'Stock: 30',
-    badgeClass: 'bg-green-100 text-green-700'
   }
 ];
 
@@ -190,9 +117,15 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   const [crmSearchQuery, setCrmSearchQuery] = useState('');
   const [crmStatusFilter, setCrmStatusFilter] = useState('todos');
 
-  // Planes activos cargados desde BD
+  // Catálogo real desde BD (planes para socios y productos para POS)
   const [planesDisponibles, setPlanesDisponibles] = useState([]);
+  const [productosDisponibles, setProductosDisponibles] = useState([]);
   const [cargandoPlanes, setCargandoPlanes] = useState(true);
+  const [procesandoCobroPos, setProcesandoCobroPos] = useState(false);
+
+  // Modal Cobro / Renovación de Membresía
+  const [socioParaCobrarMembresia, setSocioParaCobrarMembresia] = useState(null);
+  const [procesandoCobroMembresia, setProcesandoCobroMembresia] = useState(false);
 
   // Modales
   const [nuevoSocioModalOpen, setNuevoSocioModalOpen] = useState(false);
@@ -205,7 +138,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     telefono: '',
     email: '',
     plan_id: '',
-    plan: ''
+    plan: '',
+    metodoPago: 'efectivo'
   });
 
   const [cierreCajaModalOpen, setCierreCajaModalOpen] = useState(false);
@@ -284,13 +218,15 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     return () => clearInterval(intervalId);
   }, []);
 
-  // Cargar únicamente catálogo (planes activos) para sincronizar en tiempo real al abrir modal o volver a la pestaña
+  // Cargar catálogo real (planes + productos con stock e imagen) al abrir modal, cambiar a POS o volver a la pestaña
   const cargarCatalogoRecepcion = useCallback(async () => {
     setCargandoPlanes(true);
     try {
       const catalogo = await recepcionService.getCatalogoPos();
       const planes = Array.isArray(catalogo?.planes) ? catalogo.planes : [];
+      const productos = Array.isArray(catalogo?.productos) ? catalogo.productos : [];
       setPlanesDisponibles(planes);
+      setProductosDisponibles(productos);
       setNuevoSocioForm((prev) => {
         if (planes.length === 0) return { ...prev, plan_id: '', plan: '' };
         const stillActive = planes.find((p) => String(p.id) === String(prev.plan_id));
@@ -337,8 +273,13 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         if (r.ventaMostradorTurno > 0) setVentasTurno(485.0 + Number(r.ventaMostradorTurno));
       }
 
-      if (catalogoRes.status === 'fulfilled' && Array.isArray(catalogoRes.value?.planes)) {
-        setPlanesDisponibles(catalogoRes.value.planes);
+      if (catalogoRes.status === 'fulfilled') {
+        if (Array.isArray(catalogoRes.value?.planes)) {
+          setPlanesDisponibles(catalogoRes.value.planes);
+        }
+        if (Array.isArray(catalogoRes.value?.productos)) {
+          setProductosDisponibles(catalogoRes.value.productos);
+        }
       }
     } finally {
       setCargandoSocios(false);
@@ -372,6 +313,9 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   const switchView = (viewId) => {
     setActiveView(viewId);
     setSidebarOpen(false);
+    if (viewId === 'pos') {
+      cargarCatalogoRecepcion();
+    }
   };
 
   // --- Lógica de Torniquete y Monitor de Accesos ---
@@ -527,22 +471,49 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     }, 6000);
   };
 
-  // --- Lógica del Punto de Venta (POS) ---
+  // --- Lógica del Punto de Venta (POS Exclusivo de Productos) ---
   const addToCart = useCallback(
-    (name, price, category) => {
+    (producto) => {
+      const maxStock = Number(producto.stock_actual || 0);
+      if (maxStock <= 0) {
+        showToast('Sin Stock', `"${producto.nombre}" se encuentra agotado.`);
+        return;
+      }
+
+      let reachedLimit = false;
       setCart((prev) => {
-        const existingIndex = prev.findIndex((item) => item.name === name);
+        const existingIndex = prev.findIndex((item) => item.producto_id === producto.id);
         if (existingIndex > -1) {
+          if (prev[existingIndex].quantity >= maxStock) {
+            reachedLimit = true;
+            return prev;
+          }
           const updated = [...prev];
           updated[existingIndex] = {
             ...updated[existingIndex],
-            quantity: updated[existingIndex].quantity + 1
+            quantity: updated[existingIndex].quantity + 1,
+            maxStock
           };
           return updated;
         }
-        return [...prev, { name, price, quantity: 1, category }];
+        return [
+          ...prev,
+          {
+            producto_id: producto.id,
+            name: producto.nombre,
+            price: Number(producto.precio_venta || 0),
+            quantity: 1,
+            category: producto.categoria || 'producto',
+            maxStock
+          }
+        ];
       });
-      showToast('Producto Añadido', `"${name}" agregado al ticket.`);
+
+      if (reachedLimit) {
+        showToast('Límite de Stock', `Solo hay ${maxStock} unidad(es) disponibles de "${producto.nombre}".`);
+      } else {
+        showToast('Producto Añadido', `"${producto.nombre}" agregado al ticket.`);
+      }
     },
     [showToast]
   );
@@ -554,6 +525,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       const newQty = updated[index].quantity + delta;
       if (newQty <= 0) {
         updated.splice(index, 1);
+      } else if (updated[index].maxStock !== undefined && newQty > updated[index].maxStock) {
+        return prev;
       } else {
         updated[index] = { ...updated[index], quantity: newQty };
       }
@@ -572,58 +545,70 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     }
   };
 
+  const openCobrarMembresiaModal = (socio) => {
+    setSocioParaCobrarMembresia(socio);
+    cargarCatalogoRecepcion();
+  };
+
+  const handleConfirmarCobroMembresia = async (payload) => {
+    setProcesandoCobroMembresia(true);
+    try {
+      const data = await recepcionService.cobrarMembresia(payload);
+      if (data?.socio) {
+        setSociosList((prev) =>
+          prev.map((s) => (s.id === data.socio.id ? data.socio : s))
+        );
+      } else {
+        await cargarDatosRecepcion();
+      }
+      if (data?.monto) {
+        setVentasTurno((prev) => prev + Number(data.monto));
+      }
+      setSocioParaCobrarMembresia(null);
+      showToast('¡Membresía Cobrada!', data?.mensaje || 'Plan activado y pago registrado en caja.');
+    } catch (error) {
+      showToast(
+        'Error al Cobrar Plan',
+        getApiErrorMessage(error, 'No se pudo registrar el cobro de membresía.')
+      );
+    } finally {
+      setProcesandoCobroMembresia(false);
+    }
+  };
+
   const goToPosToRenew = () => {
-    switchView('pos');
-    setSelectedClient('Laura Medina');
-    addToCart('Membresía Activa (1 Mes)', 99.0, 'membresia');
-    showToast('Socio en Mostrador', 'Se preparó la renovación para Laura Medina en el POS.');
+    switchView('crm');
+    showToast('Gestión de Socios', 'Selecciona al socio vencido para renovar su plan.');
   };
 
   const renovarSocioDesdeDni = () => {
     if (!currentFoundSocio) return;
-    switchView('pos');
-    setSelectedClient(currentFoundSocio.nombre);
-    addToCart('Membresía Activa (1 Mes)', 99.0, 'membresia');
-    showToast(
-      'Socio en Mostrador',
-      `Se preparó la renovación para ${currentFoundSocio.nombre} en el POS.`
-    );
-  };
-
-  const openCobroSocioPOS = (socioNombre, planNombre, precio) => {
-    switchView('pos');
-    setSelectedClient(socioNombre);
-    addToCart(planNombre, precio, 'membresia');
-    showToast('Cobro Preparado', `Cargando cobro de "${planNombre}" para ${socioNombre}.`);
+    openCobrarMembresiaModal(currentFoundSocio);
   };
 
   const openSelectSocioModal = () => {
     const nuevoNombre = window.prompt(
-      'Ingresa el nombre o DNI del socio para este ticket:',
-      'Carlos Mendoza'
+      'Ingresa el nombre o DNI del cliente para este ticket (deja vacío para Mostrador):',
+      selectedClient === 'Cliente General / Mostrador' ? '' : selectedClient
     );
-    if (nuevoNombre && nuevoNombre.trim()) {
-      setSelectedClient(nuevoNombre.trim());
-      showToast('Socio Asignado', `Venta vinculada a: ${nuevoNombre.trim()}`);
-    }
-  };
-
-  const simulateBarcodeScan = () => {
-    showToast('Lector de Barras', 'Escaneado: SKU-SUP-WH-001 (Proteína Whey)');
-    addToCart('Proteína Whey 2kg (NutriCorp)', 180.0, 'suplemento');
+    if (nuevoNombre === null) return;
+    const clean = nuevoNombre.trim() || 'Cliente General / Mostrador';
+    setSelectedClient(clean);
+    showToast('Cliente Asignado', `Venta vinculada a: ${clean}`);
   };
 
   const processPayment = async () => {
     if (cart.length === 0) {
-      showToast('Ticket Vacío', 'Agrega al menos un producto o plan antes de cobrar.');
+      showToast('Ticket Vacío', 'Agrega al menos un producto antes de cobrar.');
       return;
     }
 
     const total = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
     const ticketId = Math.floor(1000 + Math.random() * 9000);
 
+    setProcesandoCobroPos(true);
     try {
-      await api.post('/recepcion/pos/cobrar', {
+      await recepcionService.cobrarPos({
         clienteNombre: selectedClient,
         metodoPago: paymentMethod,
         items: cart
@@ -631,18 +616,21 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
 
       setVentasTurno((prev) => prev + total);
       showToast(
-        '¡Cobro Exitoso!',
-        `Ticket #${ticketId} por S/ ${total.toFixed(2)} pagado con ${paymentMethod}. Recibo impreso.`
+        '¡Venta Registrada!',
+        `Ticket #${ticketId} por S/ ${total.toFixed(2)} pagado con ${paymentMethod}. Stock actualizado.`
       );
 
       setCart([]);
       setSelectedClient('Cliente General / Mostrador');
       setTicketNumber(`Ticket #REC-${ticketId + 1}`);
+      cargarCatalogoRecepcion();
     } catch (error) {
       showToast(
         'Error al Cobrar',
-        getApiErrorMessage(error, 'No se pudo registrar el cobro en caja. Intenta nuevamente.')
+        getApiErrorMessage(error, 'No se pudo registrar la venta en caja. Intenta nuevamente.')
       );
+    } finally {
+      setProcesandoCobroPos(false);
     }
   };
 
@@ -765,7 +753,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         telefono,
         email,
         plan_id: selectedPlan.id,
-        plan: selectedPlan.nombre
+        plan: selectedPlan.nombre,
+        metodoPago: nuevoSocioForm.metodoPago || 'efectivo'
       });
 
       const socioCreado = data?.socio;
@@ -775,19 +764,15 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         await cargarDatosRecepcion();
       }
 
+      if (data?.montoCobrado) {
+        setVentasTurno((prev) => prev + Number(data.montoCobrado));
+      }
+
       closeNuevoSocioModal();
       showToast(
-        '¡Socio Registrado!',
-        `"${nombreCompleto}" fue dado de alta con ${selectedPlan.nombre}.`
+        '¡Socio Registrado y Cobrado!',
+        `"${nombreCompleto}" quedó activo con ${selectedPlan.nombre} (S/ ${Number(selectedPlan.precio || 0).toFixed(2)}).`
       );
-
-      setTimeout(() => {
-        openCobroSocioPOS(
-          nombreCompleto,
-          selectedPlan.nombre,
-          Number(selectedPlan.precio || 0)
-        );
-      }, 600);
     } catch (error) {
       const msg = getApiErrorMessage(
         error,
@@ -848,15 +833,15 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     showToast('Socio Inscrito', `Se confirmó el cupo para ${socio}.`);
   };
 
-  // Cálculos derivados para POS y CRM
-  const filteredPosProducts = POS_CATALOG.filter((item) => {
-    const matchCat = posCategory === 'todos' || item.category === posCategory;
+  // Cálculos derivados para POS (Productos reales de BD) y CRM
+  const filteredPosProducts = productosDisponibles.filter((prod) => {
+    const cat = prod.categoria || 'General';
+    const matchCat = posCategory === 'todos' || cat === posCategory;
     const q = posSearchQuery.toLowerCase().trim();
     const matchQuery =
       !q ||
-      item.title.toLowerCase().includes(q) ||
-      item.searchName.toLowerCase().includes(q) ||
-      item.cartName.toLowerCase().includes(q);
+      String(prod.nombre || '').toLowerCase().includes(q) ||
+      cat.toLowerCase().includes(q);
     return matchCat && matchQuery;
   });
 
@@ -1549,255 +1534,34 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
           )}
 
           {/* =================================================== */}
-          {/* VISTA 2: PUNTO DE VENTA (POS / MOSTRADOR) */}
+          {/* VISTA 2: PUNTO DE VENTA (POS EXCLUSIVO DE PRODUCTOS) */}
           {/* =================================================== */}
           {activeView === 'pos' && (
-            <div id="view-pos" className="rec-view space-y-6 block animate-fade-in">
-              <div className="flex flex-col lg:flex-row gap-6 items-start">
-                {/* Catálogo de Productos y Membresías (2/3) */}
-                <div className="w-full lg:w-2/3 space-y-4">
-                  {/* Barra de Búsqueda y Código de Barras */}
-                  <div className="bg-white p-3 sm:p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-3">
-                    <div className="relative flex-1">
-                      <i className="ph ph-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-lg"></i>
-                      <input
-                        type="text"
-                        value={posSearchQuery}
-                        onChange={(e) => setPosSearchQuery(e.target.value)}
-                        placeholder="Buscar producto por nombre, SKU o código de barras..."
-                        className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl pl-10 pr-9 py-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                      />
-                      {posSearchQuery.trim().length > 0 && (
-                        <button
-                          onClick={() => setPosSearchQuery('')}
-                          className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
-                        >
-                          <i className="ph ph-x-circle text-lg"></i>
-                        </button>
-                      )}
-                    </div>
-                    <button
-                      onClick={simulateBarcodeScan}
-                      className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 flex-shrink-0"
-                    >
-                      <i className="ph ph-barcode text-lg"></i>
-                      <span>Pistola Lector</span>
-                    </button>
-                  </div>
-
-                  {/* Filtros por Categoría de Mostrador */}
-                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                    {[
-                      { id: 'todos', label: 'Todos' },
-                      { id: 'membresia', label: 'Membresías' },
-                      { id: 'suplemento', label: 'Suplementos' },
-                      { id: 'bebida', label: 'Bebidas & Snacks' },
-                      { id: 'accesorio', label: 'Accesorios' }
-                    ].map((cat) => (
-                      <button
-                        key={cat.id}
-                        onClick={() => setPosCategory(cat.id)}
-                        className={`pos-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
-                          posCategory === cat.id
-                            ? 'bg-panda-blue text-white shadow-sm'
-                            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
-                        }`}
-                      >
-                        {cat.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Grilla de Productos/Planes */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-                    {filteredPosProducts.map((item) => (
-                      <div
-                        key={item.id}
-                        onClick={() => addToCart(item.cartName, item.price, item.category)}
-                        className="pos-card bg-white p-4 rounded-xl border border-gray-200 shadow-sm cursor-pointer hover:border-panda-blue hover:shadow-md transition-all group flex flex-col justify-between"
-                      >
-                        <div>
-                          <div
-                            className={`h-20 rounded-lg mb-3 flex items-center justify-center group-hover:scale-105 transition-transform border ${item.iconBoxClass}`}
-                          >
-                            <i className={`ph ${item.icon} text-3xl`}></i>
-                          </div>
-                          <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${item.badgeClass}`}
-                          >
-                            {item.badgeText}
-                          </span>
-                          <h4 className="font-bold text-gray-900 text-xs sm:text-sm leading-tight mt-1 group-hover:text-panda-blue transition-colors">
-                            {item.title}
-                          </h4>
-                        </div>
-                        <div className="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between">
-                          <span className="text-panda-blue font-black text-base sm:text-lg">
-                            S/ {item.price.toFixed(2)}
-                          </span>
-                          <span className="w-7 h-7 rounded-lg bg-blue-50 text-panda-blue flex items-center justify-center text-sm font-bold group-hover:bg-panda-blue group-hover:text-white transition-colors">
-                            +
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Carrito / Ticket de Venta (1/3) */}
-                <div className="w-full lg:w-1/3 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden">
-                  {/* Header del Ticket */}
-                  <div className="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-                    <div>
-                      <h3 className="font-bold text-gray-900 text-sm sm:text-base">
-                        Ticket de Venta
-                      </h3>
-                      <p className="text-xs text-gray-500">{ticketNumber}</p>
-                    </div>
-                    <button
-                      onClick={clearCart}
-                      className="text-xs font-semibold text-gray-400 hover:text-panda-red transition-colors flex items-center gap-1"
-                      title="Vaciar Carrito"
-                    >
-                      <i className="ph ph-trash text-base"></i>
-                      <span>Vaciar</span>
-                    </button>
-                  </div>
-
-                  {/* Selector de Socio Vinculado */}
-                  <div className="p-3 bg-blue-50/50 border-b border-gray-100 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <i className="ph ph-user text-panda-blue text-base"></i>
-                      <span className="text-xs text-gray-700 font-medium truncate">
-                        {selectedClient}
-                      </span>
-                    </div>
-                    <button
-                      onClick={openSelectSocioModal}
-                      className="text-xs text-panda-blue font-bold hover:underline flex-shrink-0"
-                    >
-                      Cambiar
-                    </button>
-                  </div>
-
-                  {/* Lista de Ítems en Carrito */}
-                  <div className="p-4 space-y-3 overflow-y-auto no-scrollbar max-h-64 min-h-[140px]">
-                    {cart.length === 0 ? (
-                      <div className="text-center text-gray-400 py-8 text-xs italic">
-                        <i className="ph ph-shopping-bag text-3xl mb-1 text-gray-300 block"></i>
-                        El ticket está vacío. Haz clic en un producto o plan para agregar.
-                      </div>
-                    ) : (
-                      cart.map((item, index) => {
-                        const itemTotal = item.price * item.quantity;
-                        return (
-                          <div
-                            key={`${item.name}-${index}`}
-                            className="flex justify-between items-center py-2.5 border-b border-gray-100 animate-fade-in"
-                          >
-                            <div className="flex-1 min-w-0 pr-2">
-                              <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">
-                                {item.name}
-                              </p>
-                              <p className="text-[11px] text-gray-500">
-                                S/ {item.price.toFixed(2)} c/u
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2 flex-shrink-0">
-                              <div className="flex items-center border border-gray-200 rounded-lg bg-gray-50">
-                                <button
-                                  onClick={() => changeItemQty(index, -1)}
-                                  className="w-6 h-6 flex items-center justify-center text-xs font-bold text-gray-600 hover:bg-gray-200 rounded-l-lg"
-                                >
-                                  -
-                                </button>
-                                <span className="w-6 text-center text-xs font-bold text-gray-900">
-                                  {item.quantity}
-                                </span>
-                                <button
-                                  onClick={() => changeItemQty(index, 1)}
-                                  className="w-6 h-6 flex items-center justify-center text-xs font-bold text-gray-600 hover:bg-gray-200 rounded-r-lg"
-                                >
-                                  +
-                                </button>
-                              </div>
-                              <p className="font-bold text-xs sm:text-sm text-gray-900 w-16 text-right">
-                                S/ {itemTotal.toFixed(2)}
-                              </p>
-                              <button
-                                onClick={() => removeFromCart(index)}
-                                className="text-gray-400 hover:text-panda-red transition-colors ml-1"
-                                title="Eliminar ítem"
-                              >
-                                <i className="ph ph-trash text-base"></i>
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-
-                  {/* Resumen y Cobro */}
-                  <div className="p-4 border-t border-gray-100 bg-gray-50 space-y-3">
-                    <div className="space-y-1.5 text-xs text-gray-600">
-                      <div className="flex justify-between">
-                        <span>Subtotal</span>
-                        <span className="font-semibold text-gray-900">
-                          S/ {cartSubtotal.toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>I.G.V. (18% Incluido)</span>
-                        <span className="font-semibold text-gray-900">S/ {cartIgv.toFixed(2)}</span>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-gray-200 flex justify-between items-baseline">
-                      <span className="text-sm font-bold text-gray-900">Total a Cobrar</span>
-                      <span className="text-2xl font-black text-panda-blue">
-                        S/ {cartTotal.toFixed(2)}
-                      </span>
-                    </div>
-
-                    {/* Métodos de Pago */}
-                    <div>
-                      <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">
-                        Método de Pago
-                      </label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {[
-                          { id: 'efectivo', label: 'Efectivo', icon: 'ph-money' },
-                          { id: 'tarjeta', label: 'Tarjeta POS', icon: 'ph-credit-card' },
-                          { id: 'digital', label: 'Yape / Plin', icon: 'ph-device-mobile' }
-                        ].map((m) => (
-                          <button
-                            key={m.id}
-                            onClick={() => setPaymentMethod(m.id)}
-                            className={`pay-method-btn py-2 rounded-xl text-xs flex flex-col items-center justify-center gap-1 transition-all ${
-                              paymentMethod === m.id
-                                ? 'active border-2 border-panda-blue bg-blue-50 text-panda-blue font-bold'
-                                : 'border border-gray-200 text-gray-600 font-semibold hover:bg-gray-100'
-                            }`}
-                          >
-                            <i className={`ph ${m.icon} text-lg`}></i> {m.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Botón Principal Cobrar */}
-                    <button
-                      onClick={processPayment}
-                      className="w-full bg-panda-blue hover:bg-panda-blueHover text-white py-3 rounded-xl font-bold text-sm shadow-md shadow-panda-blue/20 active:scale-[0.98] transition-all flex justify-center items-center gap-2"
-                    >
-                      <i className="ph ph-check-bold text-base"></i>
-                      <span>Confirmar Cobro e Imprimir</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <PosProductosView
+              productosDisponibles={productosDisponibles}
+              filteredPosProducts={filteredPosProducts}
+              cargandoCatalogo={cargandoPlanes}
+              posSearchQuery={posSearchQuery}
+              setPosSearchQuery={setPosSearchQuery}
+              posCategory={posCategory}
+              setPosCategory={setPosCategory}
+              onRecargarCatalogo={cargarCatalogoRecepcion}
+              cart={cart}
+              onAddToCart={addToCart}
+              onChangeItemQty={changeItemQty}
+              onRemoveFromCart={removeFromCart}
+              onClearCart={clearCart}
+              selectedClient={selectedClient}
+              onOpenSelectSocioModal={openSelectSocioModal}
+              paymentMethod={paymentMethod}
+              setPaymentMethod={setPaymentMethod}
+              ticketNumber={ticketNumber}
+              cartSubtotal={cartSubtotal}
+              cartIgv={cartIgv}
+              cartTotal={cartTotal}
+              procesandoCobro={procesandoCobroPos}
+              onProcessPayment={processPayment}
+            />
           )}
 
           {/* =================================================== */}
@@ -1815,7 +1579,7 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
               setCrmStatusFilter={setCrmStatusFilter}
               onRecargarSocios={cargarDatosRecepcion}
               openNuevoSocioModal={openNuevoSocioModal}
-              openCobroSocioPOS={openCobroSocioPOS}
+              onOpenCobrarMembresia={openCobrarMembresiaModal}
               showToast={showToast}
             />
           )}
@@ -1953,6 +1717,18 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         guardandoSocio={guardandoSocio}
         onConsultarDni={handleConsultarDniSocio}
         onSubmit={handleNuevoSocioSubmit}
+      />
+
+      {/* ======================================================= */}
+      {/* MODAL: COBRO / RENOVACIÓN DE MEMBRESÍA */}
+      {/* ======================================================= */}
+      <CobrarMembresiaModal
+        socio={socioParaCobrarMembresia}
+        onClose={() => setSocioParaCobrarMembresia(null)}
+        planesDisponibles={planesDisponibles}
+        cargandoPlanes={cargandoPlanes}
+        procesandoCobro={procesandoCobroMembresia}
+        onConfirmarCobro={handleConfirmarCobroMembresia}
       />
 
       {/* ======================================================= */}

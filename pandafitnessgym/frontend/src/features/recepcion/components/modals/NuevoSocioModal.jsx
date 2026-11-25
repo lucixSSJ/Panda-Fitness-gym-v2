@@ -297,6 +297,36 @@ export default function NuevoSocioModal({
                       </div>
                     </div>
                   )}
+
+                  {/* Método de pago para el plan inicial */}
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                      Método de Pago
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { id: 'efectivo', label: 'Efectivo', icon: 'ph-money' },
+                        { id: 'tarjeta', label: 'Tarjeta POS', icon: 'ph-credit-card' },
+                        { id: 'digital', label: 'Yape / Plin', icon: 'ph-device-mobile' }
+                      ].map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() =>
+                            setNuevoSocioForm((prev) => ({ ...prev, metodoPago: m.id }))
+                          }
+                          className={`py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all ${
+                            (nuevoSocioForm.metodoPago || 'efectivo') === m.id
+                              ? 'border-2 border-panda-blue bg-blue-50 text-panda-blue font-bold'
+                              : 'border border-gray-200 text-gray-600 font-semibold hover:bg-gray-50'
+                          }`}
+                        >
+                          <i className={`ph ${m.icon} text-base`}></i>
+                          <span>{m.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -322,7 +352,9 @@ export default function NuevoSocioModal({
                     <span>Registrando...</span>
                   </>
                 ) : (
-                  <span>Registrar y Pasar a Caja</span>
+                  <span>
+                    Registrar y Cobrar (S/ {Number(selectedPlan?.precio || 0).toFixed(2)})
+                  </span>
                 )}
               </button>
             </div>

@@ -20,7 +20,7 @@ export default function SociosCrmView({
   setCrmStatusFilter,
   onRecargarSocios,
   openNuevoSocioModal,
-  openCobroSocioPOS,
+  onOpenCobrarMembresia,
   showToast
 }) {
   const totalActivos = sociosList.filter((s) => s.estado === 'Activo').length;
@@ -241,15 +241,9 @@ export default function SociosCrmView({
                         {isVencido ? (
                           <button
                             type="button"
-                            onClick={() =>
-                              openCobroSocioPOS(
-                                socio.nombre,
-                                `${planName === 'Sin plan' ? 'Plan Pro Panda' : planName} (1 Mes)`,
-                                precioPlan || 149.0
-                              )
-                            }
+                            onClick={() => onOpenCobrarMembresia(socio)}
                             className="bg-panda-blue hover:bg-panda-blueHover text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm"
-                            title="Renovar ahora en POS"
+                            title="Renovar membresía del socio"
                           >
                             Renovar Plan
                           </button>
@@ -257,13 +251,11 @@ export default function SociosCrmView({
                           <>
                             <button
                               type="button"
-                              onClick={() =>
-                                openCobroSocioPOS(socio.nombre, `${planName} (1 Mes)`, precioPlan)
-                              }
-                              className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors"
-                              title="Cobro en POS"
+                              onClick={() => onOpenCobrarMembresia(socio)}
+                              className="bg-blue-50 hover:bg-blue-100 text-panda-blue border border-blue-100 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                              title="Cobrar o extender plan"
                             >
-                              Cobrar POS
+                              Renovar / Plan
                             </button>
                             <button
                               type="button"
