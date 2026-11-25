@@ -80,12 +80,12 @@ export default function ProductoModal({
               className="hidden"
             />
             <div className="flex items-center gap-4 p-3 rounded-xl bg-gray-50 border border-dashed border-gray-300">
-              <div className="w-20 h-20 rounded-xl bg-white border border-gray-200 overflow-hidden flex items-center justify-center flex-shrink-0 shadow-xs">
+              <div className="w-20 h-20 p-1.5 rounded-xl bg-white border border-gray-200 overflow-hidden flex items-center justify-center flex-shrink-0 shadow-xs">
                 {productoImagenPreview ? (
                   <img
                     src={productoImagenPreview}
                     alt={productoForm.nombre || 'Vista previa del producto'}
-                    className="w-full h-full object-cover"
+                    className="max-h-full max-w-full object-contain"
                   />
                 ) : (
                   <i className="ph ph-image text-3xl text-gray-300"></i>

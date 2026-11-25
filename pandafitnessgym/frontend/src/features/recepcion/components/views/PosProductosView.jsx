@@ -151,13 +151,13 @@ export default function PosProductosView({
                   >
                     <div>
                       {/* Imagen de Cloudinary o placeholder */}
-                      <div className="h-28 w-full rounded-lg mb-3 overflow-hidden bg-gray-50 border border-gray-100 flex items-center justify-center relative">
+                      <div className="h-36 w-full rounded-lg mb-3 p-2.5 overflow-hidden bg-white border border-gray-100 flex items-center justify-center relative">
                         {prod.imagen_url ? (
                           <img
                             src={prod.imagen_url}
                             alt={prod.nombre}
                             loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                           />
                         ) : (
                           <i className="ph ph-package text-4xl text-gray-300"></i>

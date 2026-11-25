@@ -172,14 +172,14 @@ export default function InventarioProductosTab({
                             <button
                               type="button"
                               onClick={() => setPreviewProducto(prod)}
-                              className="w-11 h-11 rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex-shrink-0 hover:ring-2 hover:ring-panda-blue/40 transition-all cursor-pointer"
+                              className="w-11 h-11 p-1 rounded-xl overflow-hidden border border-gray-200 bg-white flex items-center justify-center flex-shrink-0 hover:ring-2 hover:ring-panda-blue/40 transition-all cursor-pointer"
                               title={`Ver imagen de ${prod.nombre}`}
                             >
                               <img
                                 src={prod.imagen_url}
                                 alt={prod.nombre}
                                 loading="lazy"
-                                className="w-full h-full object-cover"
+                                className="max-h-full max-w-full object-contain"
                               />
                             </button>
                           ) : (
