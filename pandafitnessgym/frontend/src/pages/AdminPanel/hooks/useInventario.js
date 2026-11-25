@@ -16,6 +16,7 @@ export function useInventario({ triggerToast }) {
 
   const [inventarioSubTab, setInventarioSubTab] = useState('productos');
   const [filtroCategoriaId, setFiltroCategoriaId] = useState('todas');
+  const [filtroEstadoProducto, setFiltroEstadoProducto] = useState('activos');
   const [soloStockBajo, setSoloStockBajo] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -328,9 +329,13 @@ export function useInventario({ triggerToast }) {
     const coincideTexto = !term || `${p.nombre} ${p.categoria || ''}`.toLowerCase().includes(term);
     const coincideCategoria =
       filtroCategoriaId === 'todas' || String(p.categoria_id) === String(filtroCategoriaId);
+    const isActivo = Boolean(p.activo);
+    const coincideEstado =
+      filtroEstadoProducto === 'todos' ||
+      (filtroEstadoProducto === 'activos' ? isActivo : !isActivo);
     const coincideStockBajo = !soloStockBajo || Number(p.stock_actual ?? 0) <= 5;
 
-    return coincideTexto && coincideCategoria && coincideStockBajo;
+    return coincideTexto && coincideCategoria && coincideEstado && coincideStockBajo;
   });
 
   const sortedProductos = [...filteredProductos].sort((a, b) => {
@@ -364,6 +369,8 @@ export function useInventario({ triggerToast }) {
     setInventarioSubTab,
     filtroCategoriaId,
     setFiltroCategoriaId,
+    filtroEstadoProducto,
+    setFiltroEstadoProducto,
     soloStockBajo,
     setSoloStockBajo,
     searchTerm,

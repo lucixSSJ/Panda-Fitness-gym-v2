@@ -5,6 +5,8 @@ export default function InventarioProductosTab({
   setSearchTerm,
   filtroCategoriaId,
   setFiltroCategoriaId,
+  filtroEstadoProducto,
+  setFiltroEstadoProducto,
   productos,
   categorias,
   soloStockBajo,
@@ -34,6 +36,33 @@ export default function InventarioProductosTab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Filtro por Estado (Activos por defecto) */}
+          <div className="inline-flex items-center bg-gray-100 p-1 rounded-lg">
+            {[
+              { value: 'activos', label: 'Activos' },
+              { value: 'inactivos', label: 'Inactivos' },
+              { value: 'todos', label: 'Todos' }
+            ].map((opt) => {
+              const selected = filtroEstadoProducto === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setFiltroEstadoProducto(opt.value)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    selected
+                      ? opt.value === 'inactivos'
+                        ? 'bg-gray-700 text-white shadow-sm'
+                        : 'bg-panda-blue text-white shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
           {/* Filtro por Categoría */}
           <select
             value={filtroCategoriaId}

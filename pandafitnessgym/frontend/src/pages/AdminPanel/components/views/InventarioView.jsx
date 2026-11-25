@@ -17,6 +17,8 @@ export default function InventarioView({
   setSearchTerm,
   filtroCategoriaId,
   setFiltroCategoriaId,
+  filtroEstadoProducto,
+  setFiltroEstadoProducto,
   soloStockBajo,
   setSoloStockBajo,
   sortedProductos,
@@ -130,6 +132,8 @@ export default function InventarioView({
           setSearchTerm={setSearchTerm}
           filtroCategoriaId={filtroCategoriaId}
           setFiltroCategoriaId={setFiltroCategoriaId}
+          filtroEstadoProducto={filtroEstadoProducto}
+          setFiltroEstadoProducto={setFiltroEstadoProducto}
           productos={productos}
           categorias={categorias}
           soloStockBajo={soloStockBajo}

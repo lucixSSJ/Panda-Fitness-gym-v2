@@ -107,6 +107,8 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
     setInventarioSubTab,
     filtroCategoriaId,
     setFiltroCategoriaId,
+    filtroEstadoProducto,
+    setFiltroEstadoProducto,
     soloStockBajo,
     setSoloStockBajo,
     searchTerm,
@@ -323,6 +325,8 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
               setSearchTerm={setSearchTerm}
               filtroCategoriaId={filtroCategoriaId}
               setFiltroCategoriaId={setFiltroCategoriaId}
+              filtroEstadoProducto={filtroEstadoProducto}
+              setFiltroEstadoProducto={setFiltroEstadoProducto}
               soloStockBajo={soloStockBajo}
               setSoloStockBajo={setSoloStockBajo}
               sortedProductos={sortedProductos}
