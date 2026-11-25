@@ -15,11 +15,11 @@ const pool = mysql.createPool({
 export const testConnection = async () => {
     try {
         const connection = await pool.getConnection();
-        console.log(`✅ Conectado exitosamente a la base de datos MySQL: ${env.DB_NAME}`);
+        console.log(`-- Conectado exitosamente a la base de datos MySQL: ${env.DB_NAME} --`);
         connection.release();
         return true;
     } catch (error) {
-        console.error('❌ Error al conectar a la base de datos MySQL:', error.message);
+        console.error('-- Error al conectar a la base de datos MySQL:', error.message);
         return false;
     }
 };

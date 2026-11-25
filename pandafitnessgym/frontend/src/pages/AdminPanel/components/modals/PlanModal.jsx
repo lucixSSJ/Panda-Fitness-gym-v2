@@ -117,19 +117,21 @@ export default function PlanModal({
             ></textarea>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-              Estado del Plan
-            </label>
-            <select
-              value={planForm.activo ? '1' : '0'}
-              onChange={(e) => setPlanForm({ ...planForm, activo: e.target.value === '1' })}
-              className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer"
-            >
-              <option value="1">Activo (Visible y disponible para venta/asignación)</option>
-              <option value="0">Inactivo (Desactivado / Pausado)</option>
-            </select>
-          </div>
+          {editingPlanId === null && (
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
+                Estado del Plan
+              </label>
+              <select
+                value={planForm.activo ? '1' : '0'}
+                onChange={(e) => setPlanForm({ ...planForm, activo: e.target.value === '1' })}
+                className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all cursor-pointer"
+              >
+                <option value="1">Activo (Visible y disponible para venta/asignación)</option>
+                <option value="0">Inactivo (Desactivado / Pausado)</option>
+              </select>
+            </div>
+          )}
 
           <div className="pt-4 border-t border-gray-100 flex items-center justify-end space-x-3">
             <button

@@ -49,13 +49,12 @@ export default function InventarioProductosTab({
                   key={opt.value}
                   type="button"
                   onClick={() => setFiltroEstadoProducto(opt.value)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                    selected
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${selected
                       ? opt.value === 'inactivos'
                         ? 'bg-gray-700 text-white shadow-sm'
                         : 'bg-panda-blue text-white shadow-sm'
                       : 'text-gray-600 hover:text-gray-900'
-                  }`}
+                    }`}
                 >
                   {opt.label}
                 </button>
@@ -81,10 +80,10 @@ export default function InventarioProductosTab({
           <button
             onClick={() => setSoloStockBajo(!soloStockBajo)}
             className={`px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all border cursor-pointer ${soloStockBajo
-                ? 'bg-amber-600 text-white border-amber-700 shadow-sm'
-                : lowStockCount > 0
-                  ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                  : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+              ? 'bg-amber-600 text-white border-amber-700 shadow-sm'
+              : lowStockCount > 0
+                ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
               }`}
           >
             <i className="ph ph-warning text-sm"></i>
@@ -96,26 +95,6 @@ export default function InventarioProductosTab({
           </button>
         </div>
       </div>
-
-      {/* Banner informativo si hay productos con stock crítico */}
-      {lowStockCount > 0 && !soloStockBajo && (
-        <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900 shadow-sm">
-          <div className="flex items-center gap-2">
-            <i className="ph ph-warning-circle text-amber-700 text-lg flex-shrink-0"></i>
-            <span>
-              <strong>Prioridad de inventario:</strong> Los productos con{' '}
-              <strong>Stock Bajo o Agotados</strong> se ordenan automáticamente al{' '}
-              <strong>inicio de la tabla</strong> para facilitar su reposición.
-            </span>
-          </div>
-          <button
-            onClick={() => setSoloStockBajo(true)}
-            className="text-amber-800 underline font-bold hover:text-amber-950 whitespace-nowrap self-start sm:self-auto cursor-pointer"
-          >
-            Ver solo stock crítico
-          </button>
-        </div>
-      )}
 
       {/* Tabla de Productos */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -297,8 +276,8 @@ export default function InventarioProductosTab({
                           <button
                             onClick={() => toggleActivoProducto(prod)}
                             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${isActivo
-                                ? 'text-gray-400 hover:text-amber-600 hover:bg-amber-50'
-                                : 'text-green-600 hover:text-green-700 hover:bg-green-50'
+                              ? 'text-gray-400 hover:text-amber-600 hover:bg-amber-50'
+                              : 'text-green-600 hover:text-green-700 hover:bg-green-50'
                               }`}
                             title={isActivo ? 'Desactivar producto' : 'Activar producto'}
                           >

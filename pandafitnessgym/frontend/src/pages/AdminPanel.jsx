@@ -52,6 +52,11 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
   // Hook 3: Planes y Membresías
   const {
     planes,
+    planesFiltrados,
+    filtroEstadoPlan,
+    setFiltroEstadoPlan,
+    busquedaPlan,
+    setBusquedaPlan,
     cargandoPlanes,
     guardandoPlan,
     togglingPlanId,
@@ -279,6 +284,11 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
           {activeView === 'planes' && (
             <PlanesView
               planes={planes}
+              planesFiltrados={planesFiltrados}
+              filtroEstadoPlan={filtroEstadoPlan}
+              setFiltroEstadoPlan={setFiltroEstadoPlan}
+              busquedaPlan={busquedaPlan}
+              setBusquedaPlan={setBusquedaPlan}
               cargandoPlanes={cargandoPlanes}
               cargarPlanesDesdeBD={cargarPlanesDesdeBD}
               openNewPlanModal={openNewPlanModal}

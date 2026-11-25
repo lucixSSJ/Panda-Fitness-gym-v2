@@ -6,6 +6,8 @@ export function usePlanes({ triggerToast }) {
   const [cargandoPlanes, setCargandoPlanes] = useState(false);
   const [guardandoPlan, setGuardandoPlan] = useState(false);
   const [togglingPlanId, setTogglingPlanId] = useState(null);
+  const [filtroEstadoPlan, setFiltroEstadoPlan] = useState('activos');
+  const [busquedaPlan, setBusquedaPlan] = useState('');
 
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [editingPlanId, setEditingPlanId] = useState(null);
@@ -148,8 +150,27 @@ export function usePlanes({ triggerToast }) {
     }
   };
 
+  const planesFiltrados = planes.filter((plan) => {
+    const isActivo = Boolean(plan.activo);
+    const coincideEstado =
+      filtroEstadoPlan === 'todos' ||
+      (filtroEstadoPlan === 'activos' ? isActivo : !isActivo);
+
+    const term = busquedaPlan.toLowerCase().trim();
+    const coincideTexto =
+      !term ||
+      `${plan.nombre || ''} ${plan.descripcion || ''}`.toLowerCase().includes(term);
+
+    return coincideEstado && coincideTexto;
+  });
+
   return {
     planes,
+    planesFiltrados,
+    filtroEstadoPlan,
+    setFiltroEstadoPlan,
+    busquedaPlan,
+    setBusquedaPlan,
     cargandoPlanes,
     guardandoPlan,
     togglingPlanId,
