@@ -75,9 +75,11 @@ export const getSociosRecepcion = async (req, res, next) => {
     try {
         const [rows] = await pool.query(
             `SELECT u.id, u.nombre, u.apellido, u.dni, u.email, u.telefono, u.activo, u.fecha_registro,
+                    ps.codigo_socio,
                     m.id AS membresia_id, m.fecha_inicio, m.fecha_fin, m.estado AS estado_membresia,
                     pm.id AS plan_id, pm.nombre AS plan_nombre, pm.precio AS plan_precio
              FROM usuarios u
+             LEFT JOIN perfil_socios ps ON ps.usuario_id = u.id
              LEFT JOIN membresias m ON m.id = (
                  SELECT m2.id FROM membresias m2
                  WHERE m2.usuario_id = u.id
@@ -92,12 +94,15 @@ export const getSociosRecepcion = async (req, res, next) => {
         const socios = rows.map((r) => {
             const hoy = new Date();
             hoy.setHours(0, 0, 0, 0);
+            const tieneMembresia = Boolean(r.membresia_id);
             const fechaFin = r.fecha_fin ? new Date(r.fecha_fin) : null;
-            const vencidoPorFecha = fechaFin ? fechaFin < hoy : false;
+            if (fechaFin) fechaFin.setHours(0, 0, 0, 0);
+
+            const vencidoPorFecha = fechaFin ? fechaFin < hoy : true;
             const esActivo =
-                r.activo &&
-                r.estado_membresia !== 'expirado' &&
-                r.estado_membresia !== 'cancelado' &&
+                Boolean(r.activo) &&
+                tieneMembresia &&
+                r.estado_membresia === 'activo' &&
                 !vencidoPorFecha;
 
             const vencimientoTexto = fechaFin
@@ -106,25 +111,28 @@ export const getSociosRecepcion = async (req, res, next) => {
                       month: 'short',
                       year: 'numeric'
                   })
-                : '30 Días (Activo)';
+                : 'Sin membresía';
 
             return {
                 id: r.id,
+                codigoSocio: r.codigo_socio || `PF-${String(r.id).padStart(4, '0')}`,
                 dni: r.dni,
                 nombre: `${r.nombre} ${r.apellido}`.trim(),
                 nombres: r.nombre,
                 apellidos: r.apellido,
                 email: r.email,
                 telefono: r.telefono || 'Sin registrar',
-                plan: r.plan_nombre || 'Plan Pro Panda',
-                precioPlan: Number(r.plan_precio || 149.0),
+                plan: r.plan_nombre || 'Sin plan',
+                precioPlan: Number(r.plan_precio || 0),
                 estado: esActivo ? 'Activo' : 'Vencido',
                 vencimiento: vencimientoTexto,
                 fecha_fin: r.fecha_fin,
-                foto: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop',
+                foto: null,
                 reserva: esActivo
                     ? 'Acceso Sala General • Membresía Vigente'
-                    : 'Sin reserva activa (Membresía Vencida)'
+                    : tieneMembresia
+                      ? 'Sin reserva activa (Membresía Vencida)'
+                      : 'Sin membresía asignada'
             };
         });
 
@@ -158,12 +166,17 @@ export const createSocioRecepcion = async (req, res, next) => {
         const encryptedPassword = hashPassword(dni);
 
         const [userResult] = await conn.query(
-            `INSERT INTO usuarios (nombre, apellido, dni, email, password_hash, telefono, rol_id, activo)
-             VALUES (?, ?, ?, ?, ?, ?, 4, 1)`,
+            `INSERT INTO usuarios (nombre, apellido, dni, email, password_hash, telefono, rol_id, activo, debe_cambiar_password)
+             VALUES (?, ?, ?, ?, ?, ?, 4, 1, 1)`,
             [nombre, apellido, dni, cleanEmail, encryptedPassword, telefono]
         );
 
         const nuevoUsuarioId = userResult.insertId;
+        const codigoSocio = `PF-${String(nuevoUsuarioId).padStart(4, '0')}`;
+        await conn.query(
+            'INSERT IGNORE INTO perfil_socios (usuario_id, codigo_socio) VALUES (?, ?)',
+            [nuevoUsuarioId, codigoSocio]
+        );
         const precioPorDefecto = plan.toLowerCase().includes('pro') ? 149.0 : 99.0;
 
         const [planesRows] = await conn.query(

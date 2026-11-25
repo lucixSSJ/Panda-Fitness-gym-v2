@@ -1,0 +1,28 @@
+import api from '../../../services/api';
+
+export const recepcionService = {
+    async getSocios() {
+        const res = await api.get('/recepcion/socios');
+        return Array.isArray(res.data?.socios) ? res.data.socios : [];
+    },
+
+    async getResumen() {
+        const res = await api.get('/recepcion/resumen');
+        return res.data;
+    },
+
+    async consultarDni(dni) {
+        const res = await api.get(`/recepcion/dni/${dni}`);
+        return res.data;
+    },
+
+    async createSocio(payload) {
+        const res = await api.post('/recepcion/socios', payload);
+        return res.data;
+    },
+
+    async getCatalogoPos() {
+        const res = await api.get('/recepcion/catalogo');
+        return res.data;
+    }
+};

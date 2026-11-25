@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api, { getApiErrorMessage } from '../services/api';
 import { clearSession } from '../utils/auth';
+import { recepcionService } from '../features/recepcion/services/recepcion.service';
+import SociosCrmView from '../features/recepcion/components/views/SociosCrmView';
 
 const VIEW_TITLES = {
   accesos: 'Control de Accesos',
@@ -8,86 +10,6 @@ const VIEW_TITLES = {
   crm: 'Gestión de Socios',
   agenda: 'Agenda & Clases'
 };
-
-const INITIAL_SOCIOS = [
-  {
-    dni: '71234567',
-    nombre: 'Carlos Mendoza',
-    plan: 'Plan Pro Panda',
-    precioPlan: 149.0,
-    estado: 'Activo',
-    vencimiento: '15 Nov 2026',
-    telefono: '981 234 567',
-    foto: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop',
-    reserva: 'Turno Tarde • Musculación & Cardio (Confirmada)'
-  },
-  {
-    dni: '74581290',
-    nombre: 'Ana Lucía Ríos',
-    plan: 'Membresía Activa',
-    precioPlan: 99.0,
-    estado: 'Activo',
-    vencimiento: '30 Nov 2026',
-    telefono: '987 654 321',
-    foto: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&auto=format&fit=crop',
-    reserva: 'Clase Spinning 17:30 hrs • Bicicleta #08'
-  },
-  {
-    dni: '45678912',
-    nombre: 'Laura Medina',
-    plan: 'Membresía Activa',
-    precioPlan: 99.0,
-    estado: 'Vencido',
-    vencimiento: 'Ayer (Vencida)',
-    telefono: '999 888 777',
-    foto: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop',
-    reserva: 'Sin reserva activa (Membresía Vencida)'
-  },
-  {
-    dni: '72345678',
-    nombre: 'Roberto Silva Ruiz',
-    plan: 'Plan Pro Panda',
-    precioPlan: 149.0,
-    estado: 'Activo',
-    vencimiento: '05 Dic 2026',
-    telefono: '983 456 789',
-    foto: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop',
-    reserva: 'CrossFit WOD 18:00 hrs • Box 1'
-  },
-  {
-    dni: '73456789',
-    nombre: 'Valeria Torres Paz',
-    plan: 'Plan Estudiante',
-    precioPlan: 70.0,
-    estado: 'Activo',
-    vencimiento: '10 Nov 2026',
-    telefono: '965 432 198',
-    foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop',
-    reserva: 'Acceso Sala General • Turno Tarde'
-  },
-  {
-    dni: '78901234',
-    nombre: 'Miguel Rojas Salazar',
-    plan: 'Plan Pro Panda',
-    precioPlan: 149.0,
-    estado: 'Activo',
-    vencimiento: '15 Nov 2026',
-    telefono: '945 678 123',
-    foto: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&auto=format&fit=crop',
-    reserva: 'Pase Libre Diario • Rutina Hipertrofia Día 1'
-  },
-  {
-    dni: '74567890',
-    nombre: 'Diego Salazar Campos',
-    plan: 'Plan Pro Panda',
-    precioPlan: 149.0,
-    estado: 'Activo',
-    vencimiento: '22 Nov 2026',
-    telefono: '951 890 234',
-    foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop',
-    reserva: 'Entrenamiento Personalizado Coach Luis'
-  }
-];
 
 const INITIAL_SCAN_HISTORY = [
   {
@@ -242,8 +164,10 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   });
   const monitorTimerRef = useRef(null);
 
-  // Estado de Búsqueda Manual por DNI / Nombre
-  const [sociosList, setSociosList] = useState(INITIAL_SOCIOS);
+  // Estado de Búsqueda Manual por DNI / Nombre y Lista de Socios desde BD
+  const [sociosList, setSociosList] = useState([]);
+  const [cargandoSocios, setCargandoSocios] = useState(true);
+  const [errorSocios, setErrorSocios] = useState(null);
   const [dniSearchQuery, setDniSearchQuery] = useState('');
   const [dniSearchStatus, setDniSearchStatus] = useState('empty'); // 'empty' | 'found' | 'notfound'
   const [currentFoundSocio, setCurrentFoundSocio] = useState(null);
@@ -352,33 +276,32 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
 
   // Cargar socios y resumen desde la BD pandafitnessv2
   const cargarDatosRecepcion = useCallback(async () => {
+    setCargandoSocios(true);
+    setErrorSocios(null);
     try {
       const [sociosRes, resumenRes] = await Promise.allSettled([
-        api.get('/recepcion/socios'),
-        api.get('/recepcion/resumen')
+        recepcionService.getSocios(),
+        recepcionService.getResumen()
       ]);
 
-      if (
-        sociosRes.status === 'fulfilled' &&
-        Array.isArray(sociosRes.value.data?.socios) &&
-        sociosRes.value.data.socios.length > 0
-      ) {
-        const dbSocios = sociosRes.value.data.socios;
-        setSociosList((prev) => {
-          const existingDnis = new Set(dbSocios.map((s) => s.dni));
-          const merged = [...dbSocios, ...prev.filter((p) => !existingDnis.has(p.dni))];
-          return merged;
-        });
+      if (sociosRes.status === 'fulfilled') {
+        setSociosList(sociosRes.value);
+      } else {
+        const msg = getApiErrorMessage(
+          sociosRes.reason,
+          'No se pudo obtener la lista de socios desde la base de datos.'
+        );
+        setErrorSocios(msg);
       }
 
-      if (resumenRes.status === 'fulfilled' && resumenRes.value.data?.resumen) {
-        const r = resumenRes.value.data.resumen;
+      if (resumenRes.status === 'fulfilled' && resumenRes.value?.resumen) {
+        const r = resumenRes.value.resumen;
         if (r.maxCapacidad) setMaxCapacidad(r.maxCapacidad);
         if (r.ingresosHoy > 0) setDailyScansCount(142 + r.ingresosHoy);
         if (r.ventaMostradorTurno > 0) setVentasTurno(485.0 + Number(r.ventaMostradorTurno));
       }
-    } catch {
-      // Mantiene datos iniciales del prototipo si hay error de red
+    } finally {
+      setCargandoSocios(false);
     }
   }, []);
 
@@ -853,9 +776,11 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     const q = crmSearchQuery.toLowerCase().trim();
     const matchQuery =
       !q ||
-      socio.nombre.toLowerCase().includes(q) ||
-      socio.dni.toLowerCase().includes(q) ||
-      socio.plan.toLowerCase().includes(q);
+      String(socio.nombre || '').toLowerCase().includes(q) ||
+      String(socio.dni || '').toLowerCase().includes(q) ||
+      String(socio.email || '').toLowerCase().includes(q) ||
+      String(socio.telefono || '').toLowerCase().includes(q) ||
+      String(socio.plan || '').toLowerCase().includes(q);
     return matchStatus && matchQuery;
   });
 
@@ -1786,185 +1711,20 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
           {/* VISTA 3: GESTIÓN DE SOCIOS (CRM DE MOSTRADOR) */}
           {/* =================================================== */}
           {activeView === 'crm' && (
-            <div id="view-crm" className="rec-view space-y-6 block animate-fade-in">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div>
-                  <h2 className="text-lg font-bold text-gray-900 sm:hidden">Socios Registrados</h2>
-                  <p className="text-xs sm:text-sm text-gray-500">
-                    Gestión de membresías, estado de pagos y datos de contacto de socios.
-                  </p>
-                </div>
-                <button
-                  onClick={openNuevoSocioModal}
-                  className="w-full sm:w-auto bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center shadow-md shadow-panda-blue/20"
-                >
-                  <i className="ph ph-user-plus font-bold mr-2"></i> Nuevo Socio
-                </button>
-              </div>
-
-              {/* Buscador y Filtros */}
-              <div className="bg-white p-3 sm:p-4 rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-1">
-                  <i className="ph ph-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-lg"></i>
-                  <input
-                    type="text"
-                    value={crmSearchQuery}
-                    onChange={(e) => setCrmSearchQuery(e.target.value)}
-                    placeholder="Buscar por DNI, nombres o plan..."
-                    className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg pl-10 pr-4 py-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                  />
-                </div>
-                <div className="flex gap-2 overflow-x-auto no-scrollbar">
-                  {[
-                    { id: 'todos', label: 'Todos' },
-                    { id: 'Activo', label: 'Activos' },
-                    { id: 'Vencido', label: 'Vencidos' }
-                  ].map((f) => (
-                    <button
-                      key={f.id}
-                      onClick={() => setCrmStatusFilter(f.id)}
-                      className={`crm-status-filter px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${
-                        crmStatusFilter === f.id
-                          ? 'bg-panda-blue text-white shadow-sm'
-                          : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Tabla de Socios */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="overflow-x-auto custom-scrollbar">
-                  <table className="w-full text-left border-collapse min-w-[650px]">
-                    <thead>
-                      <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
-                        <th className="p-4 font-semibold">Socio / DNI</th>
-                        <th className="p-4 font-semibold">Plan Actual</th>
-                        <th className="p-4 font-semibold">Fecha Vencimiento</th>
-                        <th className="p-4 font-semibold">Estado</th>
-                        <th className="p-4 font-semibold text-right">Acciones de Mostrador</th>
-                      </tr>
-                    </thead>
-                    <tbody className="text-sm divide-y divide-gray-100">
-                      {filteredCrmSocios.map((socio) => {
-                        const isVencido = socio.estado === 'Vencido';
-                        const isPro = socio.plan.toLowerCase().includes('pro');
-                        const precioPlan = socio.precioPlan || (isPro ? 149.0 : 99.0);
-                        return (
-                          <tr
-                            key={socio.dni}
-                            className={`hover:bg-gray-50 transition-colors crm-row ${
-                              isVencido ? 'bg-red-50/40' : ''
-                            }`}
-                          >
-                            <td className="p-4">
-                              <div className="flex items-center">
-                                {socio.dni === '74581290' || socio.dni === '45678912' ? (
-                                  <img
-                                    src={socio.foto}
-                                    alt={socio.nombre}
-                                    className={`w-10 h-10 rounded-full object-cover flex-shrink-0 border ${
-                                      isVencido ? 'border-red-200' : 'border-gray-200'
-                                    }`}
-                                  />
-                                ) : (
-                                  <div className="w-10 h-10 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-sm border border-blue-100 flex-shrink-0">
-                                    {getInitials(socio.nombre)}
-                                  </div>
-                                )}
-                                <div className="ml-3">
-                                  <p className="font-bold text-gray-900">{socio.nombre}</p>
-                                  <p className="text-xs text-gray-500">
-                                    DNI: {socio.dni} • {socio.telefono}
-                                  </p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="p-4 font-medium text-gray-900">
-                              <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                                  isPro
-                                    ? 'bg-blue-100 text-panda-blue'
-                                    : 'bg-purple-100 text-purple-700'
-                                }`}
-                              >
-                                {socio.plan}
-                              </span>
-                            </td>
-                            <td
-                              className={`p-4 ${
-                                isVencido ? 'text-panda-red font-bold' : 'text-gray-600'
-                              }`}
-                            >
-                              {socio.vencimiento}
-                            </td>
-                            <td className="p-4">
-                              {isVencido ? (
-                                <span className="px-2.5 py-1 bg-red-100 text-panda-red rounded-full text-xs font-bold">
-                                  Vencido
-                                </span>
-                              ) : (
-                                <span className="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                                  Activo
-                                </span>
-                              )}
-                            </td>
-                            <td className="p-4 text-right space-x-1">
-                              {isVencido ? (
-                                <button
-                                  onClick={() =>
-                                    openCobroSocioPOS(
-                                      socio.nombre,
-                                      `${socio.plan} (1 Mes)`,
-                                      precioPlan
-                                    )
-                                  }
-                                  className="bg-panda-blue hover:bg-panda-blueHover text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm"
-                                  title="Renovar ahora en POS"
-                                >
-                                  Renovar Plan
-                                </button>
-                              ) : (
-                                <>
-                                  <button
-                                    onClick={() =>
-                                      openCobroSocioPOS(
-                                        socio.nombre,
-                                        `${socio.plan} (1 Mes)`,
-                                        precioPlan
-                                      )
-                                    }
-                                    className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors"
-                                    title="Cobro en POS"
-                                  >
-                                    Cobrar POS
-                                  </button>
-                                  <button
-                                    onClick={() =>
-                                      showToast(
-                                        'Socio Congelado',
-                                        `Se aplicó congelamiento temporal a ${socio.nombre}.`
-                                      )
-                                    }
-                                    className="p-1.5 text-gray-400 hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-colors"
-                                    title="Congelar días"
-                                  >
-                                    <i className="ph ph-snowflake text-lg"></i>
-                                  </button>
-                                </>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+            <SociosCrmView
+              sociosList={sociosList}
+              filteredCrmSocios={filteredCrmSocios}
+              cargandoSocios={cargandoSocios}
+              errorSocios={errorSocios}
+              crmSearchQuery={crmSearchQuery}
+              setCrmSearchQuery={setCrmSearchQuery}
+              crmStatusFilter={crmStatusFilter}
+              setCrmStatusFilter={setCrmStatusFilter}
+              onRecargarSocios={cargarDatosRecepcion}
+              openNuevoSocioModal={openNuevoSocioModal}
+              openCobroSocioPOS={openCobroSocioPOS}
+              showToast={showToast}
+            />
           )}
 
           {/* =================================================== */}
