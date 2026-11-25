@@ -147,7 +147,7 @@ export const createSocioRecepcion = async (req, res, next) => {
     try {
         await conn.beginTransaction();
 
-        const { dni, nombre, apellido, telefono, email, plan } = req.body;
+        const { dni, nombre, apellido, telefono, email, plan_id, plan } = req.body;
         const cleanEmail = email || `socio.${dni}@pandafitness.com`;
 
         const [existentes] = await conn.query(
@@ -156,12 +156,52 @@ export const createSocioRecepcion = async (req, res, next) => {
         );
 
         if (existentes.length > 0) {
+            const dup = existentes[0];
+            if (dup.dni === dni) {
+                throw new AppError(
+                    `Ya existe un usuario registrado con el DNI ${dni}.`,
+                    409,
+                    'MEMBER_DUPLICATE_DNI'
+                );
+            }
             throw new AppError(
-                'Ya existe un usuario registrado con ese DNI o correo electrónico.',
+                `Ya existe un usuario registrado con el correo ${cleanEmail}.`,
                 409,
-                'MEMBER_DUPLICATE'
+                'MEMBER_DUPLICATE_EMAIL'
             );
         }
+
+        // Resolver plan real desde planes_membresia (por plan_id o nombre)
+        let planesRows = [];
+        if (plan_id) {
+            [planesRows] = await conn.query(
+                'SELECT id, nombre, duracion_dias, precio FROM planes_membresia WHERE id = ? AND activo = 1 LIMIT 1',
+                [plan_id]
+            );
+        } else if (plan) {
+            [planesRows] = await conn.query(
+                'SELECT id, nombre, duracion_dias, precio FROM planes_membresia WHERE nombre = ? AND activo = 1 LIMIT 1',
+                [plan]
+            );
+        } else {
+            [planesRows] = await conn.query(
+                'SELECT id, nombre, duracion_dias, precio FROM planes_membresia WHERE activo = 1 ORDER BY id ASC LIMIT 1'
+            );
+        }
+
+        if (planesRows.length === 0) {
+            throw new AppError(
+                'El plan seleccionado no existe o está inactivo. Actualiza el catálogo de planes.',
+                404,
+                'PLAN_NOT_FOUND'
+            );
+        }
+
+        const selectedPlan = planesRows[0];
+        const planId = selectedPlan.id;
+        const nombrePlan = selectedPlan.nombre;
+        const duracionDias = Number(selectedPlan.duracion_dias || 30);
+        const precioPlan = Number(selectedPlan.precio || 0);
 
         const encryptedPassword = hashPassword(dni);
 
@@ -177,29 +217,6 @@ export const createSocioRecepcion = async (req, res, next) => {
             'INSERT IGNORE INTO perfil_socios (usuario_id, codigo_socio) VALUES (?, ?)',
             [nuevoUsuarioId, codigoSocio]
         );
-        const precioPorDefecto = plan.toLowerCase().includes('pro') ? 149.0 : 99.0;
-
-        const [planesRows] = await conn.query(
-            'SELECT id, nombre, duracion_dias, precio FROM planes_membresia WHERE nombre = ? LIMIT 1',
-            [plan]
-        );
-
-        let planId;
-        let duracionDias = 30;
-        let precioPlan = precioPorDefecto;
-
-        if (planesRows.length > 0) {
-            planId = planesRows[0].id;
-            duracionDias = Number(planesRows[0].duracion_dias || 30);
-            precioPlan = Number(planesRows[0].precio || precioPorDefecto);
-        } else {
-            const [insertPlan] = await conn.query(
-                `INSERT INTO planes_membresia (nombre, duracion_dias, precio, descripcion, activo)
-                 VALUES (?, 30, ?, 'Plan registrado desde recepción', 1)`,
-                [plan, precioPorDefecto]
-            );
-            planId = insertPlan.insertId;
-        }
 
         await conn.query(
             `INSERT INTO membresias (usuario_id, plan_id, fecha_inicio, fecha_fin, estado)
@@ -209,6 +226,14 @@ export const createSocioRecepcion = async (req, res, next) => {
 
         await conn.commit();
 
+        const fechaFin = new Date();
+        fechaFin.setDate(fechaFin.getDate() + duracionDias);
+        const vencimientoTexto = fechaFin.toLocaleDateString('es-PE', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        });
+
         const nombreCompleto = `${nombre} ${apellido}`.trim();
 
         return sendSuccess(
@@ -217,18 +242,22 @@ export const createSocioRecepcion = async (req, res, next) => {
                 mensaje: `Socio "${nombreCompleto}" registrado correctamente en la base de datos.`,
                 socio: {
                     id: nuevoUsuarioId,
+                    codigoSocio,
                     dni,
                     nombre: nombreCompleto,
                     nombres: nombre,
                     apellidos: apellido,
                     email: cleanEmail,
                     telefono: telefono || 'Sin registrar',
-                    plan,
+                    plan: nombrePlan,
+                    planId,
+                    duracionDias,
                     precioPlan,
                     estado: 'Activo',
-                    vencimiento: `${duracionDias} Días (Nuevo)`,
-                    foto: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop',
-                    reserva: 'Acceso General • Alta Reciente en Mostrador'
+                    vencimiento: vencimientoTexto,
+                    fecha_fin: fechaFin.toISOString(),
+                    foto: null,
+                    reserva: 'Acceso Sala General • Membresía Vigente'
                 }
             },
             201

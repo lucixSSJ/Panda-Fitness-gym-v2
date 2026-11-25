@@ -3,6 +3,11 @@ import api, { getApiErrorMessage } from '../services/api';
 import { clearSession } from '../utils/auth';
 import { recepcionService } from '../features/recepcion/services/recepcion.service';
 import SociosCrmView from '../features/recepcion/components/views/SociosCrmView';
+import NuevoSocioModal from '../features/recepcion/components/modals/NuevoSocioModal';
+import {
+  validateEmail,
+  validatePhone
+} from './AdminPanel/utils/personalValidation';
 
 const VIEW_TITLES = {
   accesos: 'Control de Accesos',
@@ -185,6 +190,10 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   const [crmSearchQuery, setCrmSearchQuery] = useState('');
   const [crmStatusFilter, setCrmStatusFilter] = useState('todos');
 
+  // Planes activos cargados desde BD
+  const [planesDisponibles, setPlanesDisponibles] = useState([]);
+  const [cargandoPlanes, setCargandoPlanes] = useState(true);
+
   // Modales
   const [nuevoSocioModalOpen, setNuevoSocioModalOpen] = useState(false);
   const [consultandoDni, setConsultandoDni] = useState(false);
@@ -195,7 +204,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     apellido: '',
     telefono: '',
     email: '',
-    plan: 'Plan Pro Panda'
+    plan_id: '',
+    plan: ''
   });
 
   const [cierreCajaModalOpen, setCierreCajaModalOpen] = useState(false);
@@ -274,14 +284,40 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     return () => clearInterval(intervalId);
   }, []);
 
-  // Cargar socios y resumen desde la BD pandafitnessv2
+  // Cargar únicamente catálogo (planes activos) para sincronizar en tiempo real al abrir modal o volver a la pestaña
+  const cargarCatalogoRecepcion = useCallback(async () => {
+    setCargandoPlanes(true);
+    try {
+      const catalogo = await recepcionService.getCatalogoPos();
+      const planes = Array.isArray(catalogo?.planes) ? catalogo.planes : [];
+      setPlanesDisponibles(planes);
+      setNuevoSocioForm((prev) => {
+        if (planes.length === 0) return { ...prev, plan_id: '', plan: '' };
+        const stillActive = planes.find((p) => String(p.id) === String(prev.plan_id));
+        if (stillActive) return prev;
+        return {
+          ...prev,
+          plan_id: String(planes[0].id),
+          plan: planes[0].nombre
+        };
+      });
+    } catch {
+      // Mantiene el catálogo actual si falla el refresco silencioso
+    } finally {
+      setCargandoPlanes(false);
+    }
+  }, []);
+
+  // Cargar socios, resumen y planes activos desde la BD pandafitnessv2
   const cargarDatosRecepcion = useCallback(async () => {
     setCargandoSocios(true);
+    setCargandoPlanes(true);
     setErrorSocios(null);
     try {
-      const [sociosRes, resumenRes] = await Promise.allSettled([
+      const [sociosRes, resumenRes, catalogoRes] = await Promise.allSettled([
         recepcionService.getSocios(),
-        recepcionService.getResumen()
+        recepcionService.getResumen(),
+        recepcionService.getCatalogoPos()
       ]);
 
       if (sociosRes.status === 'fulfilled') {
@@ -300,14 +336,38 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         if (r.ingresosHoy > 0) setDailyScansCount(142 + r.ingresosHoy);
         if (r.ventaMostradorTurno > 0) setVentasTurno(485.0 + Number(r.ventaMostradorTurno));
       }
+
+      if (catalogoRes.status === 'fulfilled' && Array.isArray(catalogoRes.value?.planes)) {
+        setPlanesDisponibles(catalogoRes.value.planes);
+      }
     } finally {
       setCargandoSocios(false);
+      setCargandoPlanes(false);
     }
   }, []);
 
   useEffect(() => {
     cargarDatosRecepcion();
   }, [cargarDatosRecepcion]);
+
+  // Refrescar planes automáticamente al volver a enfocar la pestaña (sincroniza cambios del Admin)
+  useEffect(() => {
+    const handleFocus = () => {
+      cargarCatalogoRecepcion();
+    };
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        cargarCatalogoRecepcion();
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [cargarCatalogoRecepcion]);
 
   const switchView = (viewId) => {
     setActiveView(viewId);
@@ -588,28 +648,34 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
 
   // --- Lógica de Nuevo Socio + API Decolecta RENIEC ---
   const openNuevoSocioModal = () => {
+    const defaultPlan = planesDisponibles[0];
     setNuevoSocioForm({
       dni: '',
       nombre: '',
       apellido: '',
       telefono: '',
       email: '',
-      plan: 'Plan Pro Panda'
+      plan_id: defaultPlan ? String(defaultPlan.id) : '',
+      plan: defaultPlan ? defaultPlan.nombre : ''
     });
     setNuevoSocioModalOpen(true);
+    cargarCatalogoRecepcion();
   };
 
   const openNuevoSocioModalWithPreFill = () => {
     const val = dniSearchQuery.trim();
+    const defaultPlan = planesDisponibles[0];
     setNuevoSocioForm({
-      dni: /^\d+$/.test(val) ? val : '',
+      dni: /^\d+$/.test(val) ? val.slice(0, 8) : '',
       nombre: !/^\d+$/.test(val) && val.length > 0 ? val : '',
       apellido: '',
       telefono: '',
       email: '',
-      plan: 'Plan Pro Panda'
+      plan_id: defaultPlan ? String(defaultPlan.id) : '',
+      plan: defaultPlan ? defaultPlan.nombre : ''
     });
     setNuevoSocioModalOpen(true);
+    cargarCatalogoRecepcion();
   };
 
   const closeNuevoSocioModal = () => {
@@ -625,16 +691,16 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
 
     try {
       setConsultandoDni(true);
-      const res = await api.get(`/recepcion/dni/${dniLimpio}`);
-      if (res.data?.ok) {
+      const data = await recepcionService.consultarDni(dniLimpio);
+      if (data?.ok) {
         setNuevoSocioForm((prev) => ({
           ...prev,
-          nombre: res.data.nombres || prev.nombre,
-          apellido: res.data.apellidos || prev.apellido
+          nombre: data.nombres || prev.nombre,
+          apellido: data.apellidos || prev.apellido
         }));
         showToast(
           'DNI Encontrado (RENIEC)',
-          `Datos cargados: ${res.data.nombres} ${res.data.apellidos}`
+          `Datos cargados: ${data.nombres} ${data.apellidos}`
         );
       }
     } catch (error) {
@@ -655,11 +721,36 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     const apellido = nuevoSocioForm.apellido.trim();
     const telefono = nuevoSocioForm.telefono.trim();
     const email = nuevoSocioForm.email.trim();
-    const plan = nuevoSocioForm.plan || 'Plan Pro Panda';
-    const precio = plan === 'Plan Pro Panda' ? 149.0 : 99.0;
+    const selectedPlan =
+      planesDisponibles.find((p) => String(p.id) === String(nuevoSocioForm.plan_id)) ||
+      planesDisponibles[0];
 
-    if (!dni || !nombre) {
-      showToast('Campos Requeridos', 'Completa el DNI y nombres del socio.');
+    if (!/^\d{8}$/.test(dni)) {
+      showToast('DNI Inválido', 'El DNI debe tener exactamente 8 dígitos numéricos.');
+      return;
+    }
+
+    if (!nombre || !apellido) {
+      showToast('Campos Requeridos', 'Completa los nombres y apellidos del socio.');
+      return;
+    }
+
+    const phoneCheck = validatePhone(telefono);
+    if (!phoneCheck.valid) {
+      showToast('Teléfono Inválido', phoneCheck.message);
+      return;
+    }
+
+    if (email) {
+      const emailCheck = validateEmail(email);
+      if (!emailCheck.valid) {
+        showToast('Correo Inválido', emailCheck.message);
+        return;
+      }
+    }
+
+    if (!selectedPlan) {
+      showToast('Plan Requerido', 'Selecciona un plan de membresía activo.');
       return;
     }
 
@@ -667,33 +758,35 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
 
     try {
       setGuardandoSocio(true);
-      const res = await api.post('/recepcion/socios', {
+      const data = await recepcionService.createSocio({
         dni,
         nombre,
         apellido,
         telefono,
         email,
-        plan
+        plan_id: selectedPlan.id,
+        plan: selectedPlan.nombre
       });
 
-      const socioCreado = res.data?.socio || {
-        dni,
-        nombre: nombreCompleto,
-        plan,
-        precioPlan: precio,
-        estado: 'Activo',
-        vencimiento: '30 Días (Nuevo)',
-        telefono: telefono || 'Sin registrar',
-        foto: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop',
-        reserva: 'Acceso General • Alta Reciente en Mostrador'
-      };
+      const socioCreado = data?.socio;
+      if (socioCreado) {
+        setSociosList((prev) => [socioCreado, ...prev.filter((s) => s.dni !== dni)]);
+      } else {
+        await cargarDatosRecepcion();
+      }
 
-      setSociosList((prev) => [socioCreado, ...prev.filter((s) => s.dni !== dni)]);
       closeNuevoSocioModal();
-      showToast('¡Socio Registrado!', `"${nombreCompleto}" fue dado de alta con ${plan}.`);
+      showToast(
+        '¡Socio Registrado!',
+        `"${nombreCompleto}" fue dado de alta con ${selectedPlan.nombre}.`
+      );
 
       setTimeout(() => {
-        openCobroSocioPOS(nombreCompleto, `${plan} (1 Mes)`, precio);
+        openCobroSocioPOS(
+          nombreCompleto,
+          selectedPlan.nombre,
+          Number(selectedPlan.precio || 0)
+        );
       }, 600);
     } catch (error) {
       const msg = getApiErrorMessage(
@@ -1849,228 +1942,18 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       {/* ======================================================= */}
       {/* MODAL: ALTA DE NUEVO SOCIO */}
       {/* ======================================================= */}
-      {nuevoSocioModalOpen && (
-        <div
-          id="modal-nuevo-socio"
-          className="fixed inset-0 z-50 animate-fade-in bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <div className="bg-white rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh] border border-gray-100">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-xl font-bold flex-shrink-0">
-                  <i className="ph ph-user-plus"></i>
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900 text-base sm:text-lg">Nuevo Socio</h3>
-                  <p className="text-xs text-gray-500">
-                    Registra los datos personales y asigna su membresía
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={closeNuevoSocioModal}
-                className="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg"
-              >
-                <i className="ph ph-x text-xl"></i>
-              </button>
-            </div>
-
-            <div className="p-6 overflow-y-auto no-scrollbar">
-              <form className="space-y-5" onSubmit={handleNuevoSocioSubmit}>
-                {/* Fila superior: Foto + DNI, Nombres y Apellidos */}
-                <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
-                  <div className="w-full sm:w-1/3 flex flex-col items-center gap-2">
-                    <div
-                      className="w-28 h-28 rounded-full bg-gray-50 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 relative overflow-hidden group hover:border-panda-blue transition-colors cursor-pointer"
-                      onClick={() =>
-                        showToast('Cámara Web', 'Simulando captura de foto de socio...')
-                      }
-                    >
-                      <i className="ph ph-camera text-3xl mb-1 text-gray-400 group-hover:text-panda-blue"></i>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 group-hover:text-panda-blue">
-                        Tomar Foto
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-gray-400 text-center">
-                      Foto para verificación en torniquete
-                    </p>
-                  </div>
-
-                  {/* DNI, Nombres y Apellidos al lado de la foto */}
-                  <div className="w-full sm:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
-                        DNI / Documento *
-                      </label>
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="text"
-                          required
-                          maxLength={8}
-                          placeholder="8 dígitos"
-                          value={nuevoSocioForm.dni}
-                          onChange={(e) =>
-                            setNuevoSocioForm((prev) => ({
-                              ...prev,
-                              dni: e.target.value.replace(/\D/g, '')
-                            }))
-                          }
-                          className="flex-1 bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                        />
-                        <button
-                          type="button"
-                          disabled={consultandoDni}
-                          onClick={handleConsultarDniSocio}
-                          className="h-11 whitespace-nowrap bg-panda-blue hover:bg-panda-blueHover disabled:opacity-60 text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-blue/20"
-                        >
-                          {consultandoDni ? 'Consultando...' : 'Consultar DNI'}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
-                        Nombres*
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="Ej: Diego"
-                        value={nuevoSocioForm.nombre}
-                        onChange={(e) =>
-                          setNuevoSocioForm((prev) => ({ ...prev, nombre: e.target.value }))
-                        }
-                        className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
-                        Apellidos*
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="Ej: Salazar Rivera"
-                        value={nuevoSocioForm.apellido}
-                        onChange={(e) =>
-                          setNuevoSocioForm((prev) => ({ ...prev, apellido: e.target.value }))
-                        }
-                        className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Fila completa: Teléfono y Correo Electrónico */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
-                      Teléfono *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="987 654 321"
-                      value={nuevoSocioForm.telefono}
-                      onChange={(e) =>
-                        setNuevoSocioForm((prev) => ({ ...prev, telefono: e.target.value }))
-                      }
-                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
-                      Correo Electrónico
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="diego.salazar@correo.com"
-                      value={nuevoSocioForm.email}
-                      onChange={(e) =>
-                        setNuevoSocioForm((prev) => ({ ...prev, email: e.target.value }))
-                      }
-                      className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                    />
-                  </div>
-                </div>
-
-                {/* Selección de Plan Inicial */}
-                <div className="border-t border-gray-100 pt-4">
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2.5">
-                    Plan o Membresía Inicial
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label
-                      className={`p-3 rounded-xl flex items-center cursor-pointer transition-all ${
-                        nuevoSocioForm.plan === 'Plan Pro Panda'
-                          ? 'border-2 border-panda-blue bg-blue-50/50'
-                          : 'border border-gray-200 hover:bg-gray-50'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="plan-inicial"
-                        value="Plan Pro Panda"
-                        checked={nuevoSocioForm.plan === 'Plan Pro Panda'}
-                        onChange={(e) =>
-                          setNuevoSocioForm((prev) => ({ ...prev, plan: e.target.value }))
-                        }
-                        className="text-panda-blue focus:ring-panda-blue mr-3"
-                      />
-                      <div>
-                        <p className="text-sm font-bold text-gray-900">Plan Pro Panda</p>
-                        <p className="text-xs text-gray-500">S/ 149.00 / mes • Acceso Total</p>
-                      </div>
-                    </label>
-
-                    <label
-                      className={`p-3 rounded-xl flex items-center cursor-pointer transition-all ${
-                        nuevoSocioForm.plan === 'Membresía Activa'
-                          ? 'border-2 border-panda-blue bg-blue-50/50'
-                          : 'border border-gray-200 hover:bg-gray-50'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="plan-inicial"
-                        value="Membresía Activa"
-                        checked={nuevoSocioForm.plan === 'Membresía Activa'}
-                        onChange={(e) =>
-                          setNuevoSocioForm((prev) => ({ ...prev, plan: e.target.value }))
-                        }
-                        className="text-panda-blue focus:ring-panda-blue mr-3"
-                      />
-                      <div>
-                        <p className="text-sm font-bold text-gray-900">Membresía Activa</p>
-                        <p className="text-xs text-gray-500">S/ 99.00 / mes • Sala Musculación</p>
-                      </div>
-                    </label>
-                  </div>
-                </div>
-
-                {/* Acciones */}
-                <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
-                  <button
-                    type="button"
-                    onClick={closeNuevoSocioModal}
-                    className="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={guardandoSocio}
-                    className="bg-panda-blue hover:bg-panda-blueHover disabled:opacity-60 text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-blue/20"
-                  >
-                    {guardandoSocio ? 'Registrando...' : 'Registrar y Pasar a Caja'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
+      <NuevoSocioModal
+        isOpen={nuevoSocioModalOpen}
+        onClose={closeNuevoSocioModal}
+        nuevoSocioForm={nuevoSocioForm}
+        setNuevoSocioForm={setNuevoSocioForm}
+        planesDisponibles={planesDisponibles}
+        cargandoPlanes={cargandoPlanes}
+        consultandoDni={consultandoDni}
+        guardandoSocio={guardandoSocio}
+        onConsultarDni={handleConsultarDniSocio}
+        onSubmit={handleNuevoSocioSubmit}
+      />
 
       {/* ======================================================= */}
       {/* MODAL: CIERRE DE TURNO DE CAJA */}

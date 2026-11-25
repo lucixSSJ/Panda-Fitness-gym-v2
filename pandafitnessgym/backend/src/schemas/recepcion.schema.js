@@ -1,23 +1,26 @@
 import { z } from 'zod';
 
 export const createSocioSchema = z.object({
-    dni: z.string().trim().min(1, 'El DNI del socio es obligatorio.'),
-    nombre: z.string().trim().min(1, 'El nombre del socio es obligatorio.'),
-    apellido: z
+    dni: z
         .string()
-        .optional()
-        .transform((v) => (v && v.trim() ? v.trim() : 'Socio')),
+        .trim()
+        .regex(/^\d{8}$/, 'El DNI debe tener exactamente 8 dígitos numéricos.'),
+    nombre: z.string().trim().min(1, 'El nombre del socio es obligatorio.'),
+    apellido: z.string().trim().min(1, 'El apellido del socio es obligatorio.'),
     telefono: z
         .string()
-        .optional()
-        .nullable()
-        .transform((v) => (v && v.trim() ? v.trim() : null)),
+        .trim()
+        .regex(
+            /^9\d{8}$/,
+            'El teléfono es obligatorio, debe empezar con 9 y tener exactamente 9 dígitos.'
+        ),
     email: z
-        .string()
+        .union([z.literal(''), z.string().trim().email('Ingresa un correo electrónico válido.')])
         .optional()
         .nullable()
         .transform((v) => (v && v.trim() ? v.trim().toLowerCase() : null)),
-    plan: z.string().trim().optional().default('Plan Pro Panda')
+    plan_id: z.coerce.number().int().positive('Selecciona un plan válido.').optional(),
+    plan: z.string().trim().optional()
 });
 
 export const registrarAsistenciaSchema = z
