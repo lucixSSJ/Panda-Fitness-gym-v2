@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import HistorialVentasPanel from '../../../ventas/components/HistorialVentasPanel';
+
 export default function PosProductosView({
   productosDisponibles,
   filteredPosProducts,
@@ -12,7 +15,9 @@ export default function PosProductosView({
   onChangeItemQty,
   onRemoveFromCart,
   onClearCart,
-  selectedClient,
+  staffFullName,
+  selectedSocio,
+  onClearSelectedSocio,
   onOpenSelectSocioModal,
   paymentMethod,
   setPaymentMethod,
@@ -21,8 +26,12 @@ export default function PosProductosView({
   cartIgv,
   cartTotal,
   procesandoCobro,
-  onProcessPayment
+  onProcessPayment,
+  ventasRefreshSignal = 0,
+  showToast
 }) {
+  const [posSubTab, setPosSubTab] = useState('nueva_venta');
+
   const categoriasUnicas = Array.from(
     new Set(productosDisponibles.map((p) => p.categoria || 'General'))
   ).sort((a, b) => a.localeCompare(b));
@@ -33,7 +42,48 @@ export default function PosProductosView({
   };
 
   return (
-    <div id="view-pos" className="rec-view space-y-6 block animate-fade-in">
+    <div id="view-pos" className="rec-view space-y-5 block animate-fade-in">
+      {/* Sub-pestañas de Punto de Venta: Nueva Venta | Mis Ventas */}
+      <div className="flex items-center space-x-2 border-b border-gray-200 bg-white px-4 pt-2 rounded-xl shadow-sm">
+        <button
+          type="button"
+          onClick={() => setPosSubTab('nueva_venta')}
+          className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${
+            posSubTab === 'nueva_venta'
+              ? 'border-panda-blue text-panda-blue'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <i className="ph ph-shopping-cart-simple text-lg"></i>
+          <span>Nueva Venta</span>
+          {cart.length > 0 && (
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-panda-blue text-white">
+              {cart.reduce((acc, item) => acc + Number(item.quantity || 0), 0)}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setPosSubTab('mis_ventas')}
+          className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${
+            posSubTab === 'mis_ventas'
+              ? 'border-panda-blue text-panda-blue'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <i className="ph ph-receipt text-lg"></i>
+          <span>Mis Ventas</span>
+        </button>
+      </div>
+
+      {posSubTab === 'mis_ventas' ? (
+        <HistorialVentasPanel
+          mode="recepcion"
+          refreshSignal={ventasRefreshSignal}
+          triggerToast={showToast}
+        />
+      ) : (
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         {/* Catálogo Exclusivo de Productos de Tienda (2/3) */}
         <div className="w-full lg:w-2/3 space-y-4">
@@ -220,16 +270,18 @@ export default function PosProductosView({
         {/* Carrito / Ticket de Venta de Productos (1/3) */}
         <div className="w-full lg:w-1/3 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden">
           <div className="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-            <div>
+            <div className="min-w-0">
               <h3 className="font-bold text-gray-900 text-sm sm:text-base">
                 Ticket de Tienda
               </h3>
-              <p className="text-xs text-gray-500">{ticketNumber}</p>
+              <p className="text-xs text-gray-500 truncate">
+                {ticketNumber} · Cajero: <span className="font-semibold text-gray-700">{staffFullName}</span>
+              </p>
             </div>
             <button
               type="button"
               onClick={onClearCart}
-              className="text-xs font-semibold text-gray-400 hover:text-panda-red transition-colors flex items-center gap-1"
+              className="text-xs font-semibold text-gray-400 hover:text-panda-red transition-colors flex items-center gap-1 flex-shrink-0"
               title="Vaciar Carrito"
             >
               <i className="ph ph-trash text-base"></i>
@@ -237,19 +289,56 @@ export default function PosProductosView({
             </button>
           </div>
 
-          {/* Cliente vinculado (opcional, por defecto Mostrador) */}
-          <div className="p-3 bg-blue-50/50 border-b border-gray-100 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <i className="ph ph-user text-panda-blue text-base"></i>
-              <span className="text-xs text-gray-700 font-medium truncate">{selectedClient}</span>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenSelectSocioModal}
-              className="text-xs text-panda-blue font-bold hover:underline flex-shrink-0"
-            >
-              Cambiar
-            </button>
+          {/* Venta anónima por defecto + vinculación opcional a un socio */}
+          <div className="p-3 bg-blue-50/40 border-b border-gray-100 flex items-center justify-between gap-2">
+            {selectedSocio ? (
+              <>
+                <div className="flex items-center gap-2 min-w-0">
+                  <i className="ph-fill ph-user-check text-panda-blue text-base flex-shrink-0"></i>
+                  <div className="min-w-0">
+                    <p className="text-xs text-gray-900 font-bold truncate">
+                      {selectedSocio.nombre}
+                    </p>
+                    <p className="text-[10px] text-gray-500 font-mono">DNI: {selectedSocio.dni}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={onOpenSelectSocioModal}
+                    className="text-xs text-panda-blue font-bold hover:underline"
+                  >
+                    Cambiar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClearSelectedSocio}
+                    className="p-1 rounded-md text-gray-400 hover:text-panda-red hover:bg-red-50 transition-colors"
+                    title="Volver a venta anónima"
+                    aria-label="Quitar socio vinculado"
+                  >
+                    <i className="ph ph-x text-sm"></i>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 min-w-0">
+                  <i className="ph ph-storefront text-gray-500 text-base flex-shrink-0"></i>
+                  <span className="text-xs text-gray-600 font-medium truncate">
+                    Venta de Mostrador (Anónima)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenSelectSocioModal}
+                  className="text-xs text-panda-blue font-bold hover:underline flex-shrink-0 flex items-center gap-1"
+                >
+                  <i className="ph ph-user-plus text-sm"></i>
+                  <span>Vincular socio</span>
+                </button>
+              </>
+            )}
           </div>
 
           {/* Lista de Ítems en Carrito */}
@@ -383,6 +472,7 @@ export default function PosProductosView({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

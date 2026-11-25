@@ -2,6 +2,7 @@ import pool from '../config/db.js';
 import { ROLE_PERMISSIONS } from '../middleware/auth.middleware.js';
 import DniService from '../services/DniService.js';
 import { productoService } from '../services/producto.service.js';
+import { ventasService } from '../services/ventas.service.js';
 import { hashPassword } from '../utils/password.js';
 import { AppError } from '../utils/AppError.js';
 import { sendSuccess } from '../utils/response.js';
@@ -426,6 +427,15 @@ export const getSesionesCajaAdmin = async (req, res, next) => {
              ORDER BY s.fecha_apertura DESC`
         );
         return sendSuccess(res, { sesiones });
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const getVentasAdmin = async (req, res, next) => {
+    try {
+        const data = await ventasService.getHistorialAdmin(req.validatedQuery || req.query);
+        return sendSuccess(res, data);
     } catch (error) {
         return next(error);
     }

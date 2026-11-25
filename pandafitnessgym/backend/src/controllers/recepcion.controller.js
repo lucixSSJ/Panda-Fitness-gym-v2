@@ -1,5 +1,6 @@
 import pool from '../config/db.js';
 import DniService from '../services/DniService.js';
+import { ventasService } from '../services/ventas.service.js';
 import { hashPassword } from '../utils/password.js';
 import { AppError } from '../utils/AppError.js';
 import { sendSuccess } from '../utils/response.js';
@@ -499,7 +500,7 @@ export const registrarCobroPosRecepcion = async (req, res, next) => {
     try {
         await conn.beginTransaction();
 
-        const { clienteNombre, clienteDni, metodoPago, items } = req.body;
+        const { cliente_id, clienteNombre, clienteDni, metodoPago, items } = req.body;
         const vendedorId = req.user.id;
 
         // Verificar o abrir sesión de caja activa para el recepcionista
@@ -519,9 +520,15 @@ export const registrarCobroPosRecepcion = async (req, res, next) => {
             sesionCajaId = nuevaSesion.insertId;
         }
 
-        // Buscar cliente si se proporcionó DNI o nombre
+        // Buscar cliente solo si se vinculó un socio (venta anónima si queda en null)
         let clienteId = null;
-        if (clienteDni) {
+        if (cliente_id) {
+            const [uRows] = await conn.query(
+                'SELECT id FROM usuarios WHERE id = ? AND rol_id = 4 LIMIT 1',
+                [cliente_id]
+            );
+            if (uRows.length > 0) clienteId = uRows[0].id;
+        } else if (clienteDni) {
             const [uRows] = await conn.query('SELECT id FROM usuarios WHERE dni = ? LIMIT 1', [clienteDni]);
             if (uRows.length > 0) clienteId = uRows[0].id;
         } else if (clienteNombre && clienteNombre !== 'Cliente General / Mostrador') {
@@ -681,6 +688,18 @@ export const cerrarCajaRecepcion = async (req, res, next) => {
         return sendSuccess(res, {
             mensaje: 'Se generó el reporte Z y el arqueo de caja con éxito.'
         });
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const getVentasRecepcion = async (req, res, next) => {
+    try {
+        const data = await ventasService.getHistorialRecepcion(
+            req.user.id,
+            req.validatedQuery || req.query
+        );
+        return sendSuccess(res, data);
     } catch (error) {
         return next(error);
     }

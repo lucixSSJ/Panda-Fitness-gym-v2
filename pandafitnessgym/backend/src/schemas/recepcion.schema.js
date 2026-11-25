@@ -51,6 +51,7 @@ const posItemSchema = z.object({
 });
 
 export const cobroPosSchema = z.object({
+    cliente_id: z.coerce.number().int().positive().optional().nullable(),
     clienteNombre: z.string().trim().optional(),
     clienteDni: z.string().trim().optional(),
     metodoPago: z.string().trim().min(1).default('efectivo'),

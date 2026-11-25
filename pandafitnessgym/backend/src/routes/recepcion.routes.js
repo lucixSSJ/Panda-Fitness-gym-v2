@@ -8,7 +8,8 @@ import {
     getCatalogoPosRecepcion,
     cobrarMembresiaRecepcion,
     registrarCobroPosRecepcion,
-    cerrarCajaRecepcion
+    cerrarCajaRecepcion,
+    getVentasRecepcion
 } from '../controllers/recepcion.controller.js';
 import {
     verifyToken,
@@ -25,6 +26,7 @@ import {
     cobroPosSchema,
     cerrarCajaSchema
 } from '../schemas/recepcion.schema.js';
+import { ventasRecepcionQuerySchema } from '../schemas/ventas.schema.js';
 
 const router = Router();
 
@@ -63,6 +65,12 @@ router.post(
     authorizePermissions('ventas:pos'),
     validateRequest({ body: cobroPosSchema }),
     registrarCobroPosRecepcion
+);
+router.get(
+    '/ventas',
+    authorizePermissions('ventas:pos'),
+    validateRequest({ query: ventasRecepcionQuerySchema }),
+    getVentasRecepcion
 );
 router.post(
     '/caja/cerrar',

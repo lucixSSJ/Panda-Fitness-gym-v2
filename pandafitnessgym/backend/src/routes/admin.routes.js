@@ -17,7 +17,8 @@ import {
     createCategoriaAdmin,
     updateCategoriaAdmin,
     deleteCategoriaAdmin,
-    getSesionesCajaAdmin
+    getSesionesCajaAdmin,
+    getVentasAdmin
 } from '../controllers/admin.controller.js';
 import {
     verifyToken,
@@ -39,6 +40,7 @@ import {
     updateProductoSchema,
     categoriaBodySchema
 } from '../schemas/admin.schema.js';
+import { ventasAdminQuerySchema } from '../schemas/ventas.schema.js';
 
 const router = Router();
 
@@ -131,5 +133,11 @@ router.delete(
 );
 
 router.get('/caja', authorizePermissions('caja:read'), getSesionesCajaAdmin);
+router.get(
+    '/ventas',
+    authorizePermissions('caja:read'),
+    validateRequest({ query: ventasAdminQuerySchema }),
+    getVentasAdmin
+);
 
 export default router;

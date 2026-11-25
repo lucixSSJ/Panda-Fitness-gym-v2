@@ -6,6 +6,7 @@ import SociosCrmView from '../features/recepcion/components/views/SociosCrmView'
 import PosProductosView from '../features/recepcion/components/views/PosProductosView';
 import NuevoSocioModal from '../features/recepcion/components/modals/NuevoSocioModal';
 import CobrarMembresiaModal from '../features/recepcion/components/modals/CobrarMembresiaModal';
+import SeleccionarSocioModal from '../features/recepcion/components/modals/SeleccionarSocioModal';
 import {
   validateEmail,
   validatePhone
@@ -109,9 +110,11 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   const [posSearchQuery, setPosSearchQuery] = useState('');
   const [posCategory, setPosCategory] = useState('todos');
   const [cart, setCart] = useState([]);
-  const [selectedClient, setSelectedClient] = useState('Cliente General / Mostrador');
+  const [selectedSocio, setSelectedSocio] = useState(null); // null = Venta anónima de mostrador
+  const [selectSocioModalOpen, setSelectSocioModalOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('efectivo');
   const [ticketNumber, setTicketNumber] = useState('Ticket #REC-1042');
+  const [ventasRefreshSignal, setVentasRefreshSignal] = useState(0);
 
   // Estado de CRM Socios
   const [crmSearchQuery, setCrmSearchQuery] = useState('');
@@ -587,14 +590,16 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   };
 
   const openSelectSocioModal = () => {
-    const nuevoNombre = window.prompt(
-      'Ingresa el nombre o DNI del cliente para este ticket (deja vacío para Mostrador):',
-      selectedClient === 'Cliente General / Mostrador' ? '' : selectedClient
-    );
-    if (nuevoNombre === null) return;
-    const clean = nuevoNombre.trim() || 'Cliente General / Mostrador';
-    setSelectedClient(clean);
-    showToast('Cliente Asignado', `Venta vinculada a: ${clean}`);
+    setSelectSocioModalOpen(true);
+  };
+
+  const handleSelectSocioPos = (socio) => {
+    setSelectedSocio(socio);
+    if (socio) {
+      showToast('Socio Vinculado', `Esta compra quedará en el historial de ${socio.nombre}.`);
+    } else {
+      showToast('Venta de Mostrador', 'El ticket se cobrará como venta anónima.');
+    }
   };
 
   const processPayment = async () => {
@@ -609,7 +614,9 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     setProcesandoCobroPos(true);
     try {
       await recepcionService.cobrarPos({
-        clienteNombre: selectedClient,
+        cliente_id: selectedSocio?.id || null,
+        clienteDni: selectedSocio?.dni || undefined,
+        clienteNombre: selectedSocio?.nombre || undefined,
         metodoPago: paymentMethod,
         items: cart
       });
@@ -621,8 +628,9 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       );
 
       setCart([]);
-      setSelectedClient('Cliente General / Mostrador');
+      setSelectedSocio(null);
       setTicketNumber(`Ticket #REC-${ticketId + 1}`);
+      setVentasRefreshSignal((n) => n + 1);
       cargarCatalogoRecepcion();
     } catch (error) {
       showToast(
@@ -1551,7 +1559,9 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
               onChangeItemQty={changeItemQty}
               onRemoveFromCart={removeFromCart}
               onClearCart={clearCart}
-              selectedClient={selectedClient}
+              staffFullName={staffFullName}
+              selectedSocio={selectedSocio}
+              onClearSelectedSocio={() => setSelectedSocio(null)}
               onOpenSelectSocioModal={openSelectSocioModal}
               paymentMethod={paymentMethod}
               setPaymentMethod={setPaymentMethod}
@@ -1561,6 +1571,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
               cartTotal={cartTotal}
               procesandoCobro={procesandoCobroPos}
               onProcessPayment={processPayment}
+              ventasRefreshSignal={ventasRefreshSignal}
+              showToast={showToast}
             />
           )}
 
@@ -1717,6 +1729,17 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         guardandoSocio={guardandoSocio}
         onConsultarDni={handleConsultarDniSocio}
         onSubmit={handleNuevoSocioSubmit}
+      />
+
+      {/* ======================================================= */}
+      {/* MODAL: VINCULAR SOCIO OPCIONAL EN TICKET POS */}
+      {/* ======================================================= */}
+      <SeleccionarSocioModal
+        isOpen={selectSocioModalOpen}
+        onClose={() => setSelectSocioModalOpen(false)}
+        sociosList={sociosList}
+        selectedSocio={selectedSocio}
+        onSelectSocio={handleSelectSocioPos}
       />
 
       {/* ======================================================= */}
