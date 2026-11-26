@@ -1,3 +1,5 @@
+import ModalPortal from '../../../components/ModalPortal';
+
 export default function InscritosClaseModal({
   isOpen,
   onClose,
@@ -13,12 +15,13 @@ export default function InscritosClaseModal({
   const resumen = data?.resumen;
 
   return (
-    <div
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className="fixed inset-0 z-50 bg-gray-900/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
-    >
+    <ModalPortal>
+      <div
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+        className="fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+      >
       <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[88vh]">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
           <div className="min-w-0">
@@ -126,5 +129,6 @@ export default function InscritosClaseModal({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

@@ -1,3 +1,5 @@
+import ModalPortal from '../../../components/ModalPortal';
+
 const PAYMENT_LABELS = {
   efectivo: { label: 'Efectivo', badge: 'bg-green-100 text-green-700', icon: 'ph-money' },
   tarjeta: { label: 'Tarjeta POS', badge: 'bg-blue-100 text-panda-blue', icon: 'ph-credit-card' },
@@ -22,13 +24,14 @@ export default function VentaDetalleModal({ venta, onClose }) {
   const items = venta.items || [];
 
   return (
-    <div
-      id="modal-detalle-venta"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
-    >
+    <ModalPortal>
+      <div
+        id="modal-detalle-venta"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+        className="fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+      >
       <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col max-h-[90vh]">
         {/* Cabecera */}
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
@@ -162,5 +165,6 @@ export default function VentaDetalleModal({ venta, onClose }) {
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

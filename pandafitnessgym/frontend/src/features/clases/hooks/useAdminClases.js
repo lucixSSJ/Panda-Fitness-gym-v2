@@ -2,18 +2,26 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { clasesService } from '../services/clases.service';
 import { getApiErrorMessage } from '../../../services/api';
 
-const EMPTY_FORM = {
-    nombre: '',
-    entrenador_id: '',
-    dia_semana: 'Lunes a Viernes',
-    hora_inicio: '18:00',
-    hora_fin: '19:00',
-    sala: 'Sala Funcional',
-    cupo_maximo: 20,
-    nivel: 'Todos los niveles',
-    categoria: 'funcional',
-    activo: true
-};
+const WEEKDAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+function getTodayWeekdayName() {
+    return WEEKDAY_NAMES[new Date().getDay()] || 'Lunes';
+}
+
+function buildDefaultForm(defaultEntrenadorId = '') {
+    return {
+        nombre: '',
+        entrenador_id: defaultEntrenadorId,
+        dia_semana: getTodayWeekdayName(),
+        hora_inicio: '18:00',
+        hora_fin: '19:30',
+        sala: 'Sala Funcional',
+        cupo_maximo: 20,
+        nivel: 'Todos los niveles',
+        categoria: 'funcional',
+        activo: true
+    };
+}
 
 export function useAdminClases({ mode = 'admin', triggerToast, onChanged } = {}) {
     const isRecepcion = mode === 'recepcion';
@@ -28,7 +36,7 @@ export function useAdminClases({ mode = 'admin', triggerToast, onChanged } = {})
 
     const [modalOpen, setModalOpen] = useState(false);
     const [editingClaseId, setEditingClaseId] = useState(null);
-    const [form, setForm] = useState(EMPTY_FORM);
+    const [form, setForm] = useState(() => buildDefaultForm());
     const [guardando, setGuardando] = useState(false);
     const [togglingId, setTogglingId] = useState(null);
 
@@ -54,10 +62,7 @@ export function useAdminClases({ mode = 'admin', triggerToast, onChanged } = {})
 
     const openNewModal = () => {
         setEditingClaseId(null);
-        setForm({
-            ...EMPTY_FORM,
-            entrenador_id: entrenadores[0] ? String(entrenadores[0].id) : ''
-        });
+        setForm(buildDefaultForm(entrenadores[0] ? String(entrenadores[0].id) : ''));
         setModalOpen(true);
     };
 
