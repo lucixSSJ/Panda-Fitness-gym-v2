@@ -1,6 +1,7 @@
 import pool from '../config/db.js';
 import DniService from '../services/DniService.js';
 import { ventasService } from '../services/ventas.service.js';
+import { accesosService } from '../services/accesos.service.js';
 import { hashPassword } from '../utils/password.js';
 import { AppError } from '../utils/AppError.js';
 import { sendSuccess } from '../utils/response.js';
@@ -16,57 +17,8 @@ export const consultarDniRecepcion = async (req, res, next) => {
 
 export const getResumenRecepcion = async (req, res, next) => {
     try {
-        const [[ingresosHoyRow]] = await pool.query(
-            'SELECT COUNT(*) AS totalHoy FROM asistencias WHERE DATE(hora_entrada) = CURDATE()'
-        );
-        const [[aforoRow]] = await pool.query(
-            'SELECT COUNT(*) AS enSala FROM asistencias WHERE hora_salida IS NULL'
-        );
-        const [[capRow]] = await pool.query(
-            "SELECT valor FROM configuracion WHERE clave = 'max_capacidad' LIMIT 1"
-        );
-        const [[ventasHoyRow]] = await pool.query(
-            'SELECT COALESCE(SUM(total), 0) AS totalVentasHoy FROM ventas WHERE DATE(fecha_venta) = CURDATE()'
-        );
-        const [[pagosHoyRow]] = await pool.query(
-            'SELECT COALESCE(SUM(monto), 0) AS totalPagosHoy FROM pagos WHERE DATE(fecha_pago) = CURDATE()'
-        );
-        const [[vencidosRow]] = await pool.query(
-            "SELECT COUNT(*) AS totalVencidos FROM membresias WHERE estado = 'expirado' OR fecha_fin < CURDATE()"
-        );
-
-        const [ultimosEscaneos] = await pool.query(
-            `SELECT a.id, a.hora_entrada, u.nombre, u.apellido, u.dni,
-                    COALESCE(pm.nombre, 'Membresía Activa') AS plan_nombre,
-                    COALESCE(m.estado, 'activo') AS membresia_estado
-             FROM asistencias a
-             INNER JOIN usuarios u ON a.usuario_id = u.id
-             LEFT JOIN membresias m ON m.id = (
-                 SELECT m2.id FROM membresias m2
-                 WHERE m2.usuario_id = u.id
-                 ORDER BY m2.fecha_fin DESC, m2.id DESC
-                 LIMIT 1
-             )
-             LEFT JOIN planes_membresia pm ON m.plan_id = pm.id
-             ORDER BY a.hora_entrada DESC
-             LIMIT 10`
-        );
-
-        const maxCapacidad = Number(capRow?.valor || 80);
-        const enSala = Number(aforoRow?.enSala || 0);
-        const ventaMostradorTurno =
-            Number(ventasHoyRow?.totalVentasHoy || 0) + Number(pagosHoyRow?.totalPagosHoy || 0);
-
-        return sendSuccess(res, {
-            resumen: {
-                ingresosHoy: Number(ingresosHoyRow?.totalHoy || 0),
-                aforoActual: enSala,
-                maxCapacidad,
-                rechazosVencidos: Number(vencidosRow?.totalVencidos || 0),
-                ventaMostradorTurno
-            },
-            ultimosEscaneos
-        });
+        const data = await accesosService.getPanelResumen();
+        return sendSuccess(res, data);
     } catch (error) {
         return next(error);
     }
@@ -299,38 +251,17 @@ export const createSocioRecepcion = async (req, res, next) => {
 
 export const registrarAsistenciaRecepcion = async (req, res, next) => {
     try {
-        const { dni, usuario_id } = req.body;
-        let targetUserId = usuario_id;
+        const result = await accesosService.registrarIngreso(req.body);
+        return sendSuccess(res, result, result.permitido ? 201 : 200);
+    } catch (error) {
+        return next(error);
+    }
+};
 
-        if (!targetUserId && dni) {
-            const [users] = await pool.query('SELECT id FROM usuarios WHERE dni = ? LIMIT 1', [dni]);
-            if (users.length > 0) {
-                targetUserId = users[0].id;
-            }
-        }
-
-        if (!targetUserId) {
-            throw new AppError(
-                'No se encontró ningún socio registrado con los datos proporcionados.',
-                404,
-                'MEMBER_NOT_FOUND'
-            );
-        }
-
-        const [result] = await pool.query(
-            'INSERT INTO asistencias (usuario_id, hora_entrada) VALUES (?, NOW())',
-            [targetUserId]
-        );
-
-        return sendSuccess(
-            res,
-            {
-                id: result.insertId,
-                usuario_id: targetUserId,
-                mensaje: 'Asistencia registrada correctamente.'
-            },
-            201
-        );
+export const registrarSalidaRecepcion = async (req, res, next) => {
+    try {
+        const result = await accesosService.registrarSalida(Number(req.params.id));
+        return sendSuccess(res, result);
     } catch (error) {
         return next(error);
     }

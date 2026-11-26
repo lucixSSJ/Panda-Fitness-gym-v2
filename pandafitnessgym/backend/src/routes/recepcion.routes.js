@@ -5,6 +5,7 @@ import {
     getSociosRecepcion,
     createSocioRecepcion,
     registrarAsistenciaRecepcion,
+    registrarSalidaRecepcion,
     getCatalogoPosRecepcion,
     cobrarMembresiaRecepcion,
     registrarCobroPosRecepcion,
@@ -21,11 +22,11 @@ import { validateRequest } from '../middleware/validate.middleware.js';
 import { dniParamSchema } from '../schemas/admin.schema.js';
 import {
     createSocioSchema,
-    registrarAsistenciaSchema,
     cobrarMembresiaSchema,
     cobroPosSchema,
     cerrarCajaSchema
 } from '../schemas/recepcion.schema.js';
+import { checkInSchema, asistenciaIdParamSchema } from '../schemas/accesos.schema.js';
 import { ventasRecepcionQuerySchema } from '../schemas/ventas.schema.js';
 
 const router = Router();
@@ -50,8 +51,14 @@ router.post(
 router.post(
     '/asistencias',
     authorizePermissions('asistencias:write'),
-    validateRequest({ body: registrarAsistenciaSchema }),
+    validateRequest({ body: checkInSchema }),
     registrarAsistenciaRecepcion
+);
+router.patch(
+    '/asistencias/:id/salida',
+    authorizePermissions('asistencias:write'),
+    validateRequest({ params: asistenciaIdParamSchema }),
+    registrarSalidaRecepcion
 );
 router.get('/catalogo', authorizePermissions('ventas:pos'), getCatalogoPosRecepcion);
 router.post(

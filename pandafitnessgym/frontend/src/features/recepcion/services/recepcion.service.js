@@ -34,5 +34,15 @@ export const recepcionService = {
     async cobrarMembresia(payload) {
         const res = await api.post('/recepcion/membresias/cobrar', payload);
         return res.data;
+    },
+
+    async registrarIngreso(payload) {
+        const res = await api.post('/recepcion/asistencias', payload);
+        return res.data;
+    },
+
+    async registrarSalida(asistenciaId) {
+        const res = await api.patch(`/recepcion/asistencias/${asistenciaId}/salida`);
+        return res.data;
     }
 };

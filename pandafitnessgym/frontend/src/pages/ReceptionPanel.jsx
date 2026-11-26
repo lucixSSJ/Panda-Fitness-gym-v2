@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import api, { getApiErrorMessage } from '../services/api';
 import { clearSession } from '../utils/auth';
 import { recepcionService } from '../features/recepcion/services/recepcion.service';
+import { useControlAcceso } from '../features/recepcion/hooks/useControlAcceso';
+import ControlAccesoView from '../features/recepcion/components/views/ControlAccesoView';
 import SociosCrmView from '../features/recepcion/components/views/SociosCrmView';
 import PosProductosView from '../features/recepcion/components/views/PosProductosView';
 import NuevoSocioModal from '../features/recepcion/components/modals/NuevoSocioModal';
@@ -18,39 +20,6 @@ const VIEW_TITLES = {
   crm: 'Gestión de Socios',
   agenda: 'Agenda & Clases'
 };
-
-const INITIAL_SCAN_HISTORY = [
-  {
-    id: 'scan-1',
-    name: 'Carlos Mendoza',
-    initials: 'CM',
-    imgSrc: null,
-    planText: 'Plan Pro',
-    planColorClass: 'text-panda-blue font-semibold',
-    timeText: 'Hace 2 min',
-    success: true
-  },
-  {
-    id: 'scan-2',
-    name: 'Ana Lucía Ríos',
-    initials: 'AL',
-    imgSrc: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop',
-    planText: 'Membresía Activa',
-    planColorClass: 'text-purple-700 font-semibold',
-    timeText: 'Hace 5 min',
-    success: true
-  },
-  {
-    id: 'scan-3',
-    name: 'Laura Medina',
-    initials: 'LM',
-    imgSrc: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop',
-    planText: 'Plan Vencido (Ayer)',
-    planColorClass: 'text-panda-red font-semibold',
-    timeText: 'Hace 12 min',
-    success: false
-  }
-];
 
 function getInitials(nameStr) {
   if (!nameStr) return 'RC';
@@ -78,33 +47,10 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   const [clockText, setClockText] = useState('10:45:00 AM');
   const [dateText, setDateText] = useState('Viernes, 23 Octubre 2026');
 
-  // KPIs y Monitor de Accesos
-  const [dailyScansCount, setDailyScansCount] = useState(142);
-  const [aforoActual, setAforoActual] = useState(42);
-  const [maxCapacidad, setMaxCapacidad] = useState(80);
-  const [ventasTurno, setVentasTurno] = useState(485.0);
-  const [scanHistory, setScanHistory] = useState(INITIAL_SCAN_HISTORY);
-
-  // Estado del visor de torniquete en vivo
-  const [monitorState, setMonitorState] = useState({
-    mode: 'waiting', // 'waiting' | 'active'
-    type: 'success', // 'success' | 'error'
-    imgSrc: '',
-    name: '',
-    plan: '',
-    alertText: '',
-    showRenewBtn: false
-  });
-  const monitorTimerRef = useRef(null);
-
-  // Estado de Búsqueda Manual por DNI / Nombre y Lista de Socios desde BD
+  // Lista real de Socios desde BD
   const [sociosList, setSociosList] = useState([]);
   const [cargandoSocios, setCargandoSocios] = useState(true);
   const [errorSocios, setErrorSocios] = useState(null);
-  const [dniSearchQuery, setDniSearchQuery] = useState('');
-  const [dniSearchStatus, setDniSearchStatus] = useState('empty'); // 'empty' | 'found' | 'notfound'
-  const [currentFoundSocio, setCurrentFoundSocio] = useState(null);
-  const [accesoConcedidoFeedback, setAccesoConcedidoFeedback] = useState(false);
 
   // Estado del Punto de Venta (POS)
   const [posSearchQuery, setPosSearchQuery] = useState('');
@@ -170,6 +116,9 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       setToast((prev) => ({ ...prev, visible: false }));
     }, 3500);
   }, []);
+
+  // Hook dedicado de Control de Acceso (100% conectado a BD)
+  const controlAcceso = useControlAcceso({ sociosList, showToast });
 
   // Sincronizar tema Claro/Oscuro
   useEffect(() => {
@@ -247,15 +196,14 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     }
   }, []);
 
-  // Cargar socios, resumen y planes activos desde la BD pandafitnessv2
+  // Cargar socios y catálogo activo desde la BD pandafitnessv2
   const cargarDatosRecepcion = useCallback(async () => {
     setCargandoSocios(true);
     setCargandoPlanes(true);
     setErrorSocios(null);
     try {
-      const [sociosRes, resumenRes, catalogoRes] = await Promise.allSettled([
+      const [sociosRes, catalogoRes] = await Promise.allSettled([
         recepcionService.getSocios(),
-        recepcionService.getResumen(),
         recepcionService.getCatalogoPos()
       ]);
 
@@ -267,13 +215,6 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
           'No se pudo obtener la lista de socios desde la base de datos.'
         );
         setErrorSocios(msg);
-      }
-
-      if (resumenRes.status === 'fulfilled' && resumenRes.value?.resumen) {
-        const r = resumenRes.value.resumen;
-        if (r.maxCapacidad) setMaxCapacidad(r.maxCapacidad);
-        if (r.ingresosHoy > 0) setDailyScansCount(142 + r.ingresosHoy);
-        if (r.ventaMostradorTurno > 0) setVentasTurno(485.0 + Number(r.ventaMostradorTurno));
       }
 
       if (catalogoRes.status === 'fulfilled') {
@@ -294,7 +235,7 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     cargarDatosRecepcion();
   }, [cargarDatosRecepcion]);
 
-  // Refrescar planes automáticamente al volver a enfocar la pestaña (sincroniza cambios del Admin)
+  // Refrescar catálogo automáticamente al volver a enfocar la pestaña (sincroniza cambios del Admin)
   useEffect(() => {
     const handleFocus = () => {
       cargarCatalogoRecepcion();
@@ -318,160 +259,9 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     setSidebarOpen(false);
     if (viewId === 'pos') {
       cargarCatalogoRecepcion();
+    } else if (viewId === 'accesos') {
+      controlAcceso.cargarResumen();
     }
-  };
-
-  // --- Lógica de Torniquete y Monitor de Accesos ---
-  const resetMonitorToWaiting = useCallback(() => {
-    if (monitorTimerRef.current) clearTimeout(monitorTimerRef.current);
-    setMonitorState((prev) => ({ ...prev, mode: 'waiting' }));
-  }, []);
-
-  const addHistoryItem = useCallback((name, imgSrc, success, planText) => {
-    const newItem = {
-      id: `scan-${Date.now()}-${Math.random()}`,
-      name,
-      initials: getInitials(name),
-      imgSrc,
-      planText,
-      planColorClass: success ? 'text-gray-500' : 'text-panda-red font-semibold',
-      timeText: 'Ahora mismo',
-      success
-    };
-    setScanHistory((prev) => [newItem, ...prev]);
-  }, []);
-
-  const simulateScan = (type) => {
-    if (monitorTimerRef.current) clearTimeout(monitorTimerRef.current);
-
-    if (type === 'success') {
-      const imgSrc =
-        'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400&auto=format&fit=crop';
-      setMonitorState({
-        mode: 'active',
-        type: 'success',
-        imgSrc,
-        name: 'Miguel Rojas Salazar',
-        plan: 'Plan Pro Panda • Vigente hasta 15 Nov 2026',
-        alertText: 'ACCESO PERMITIDO - BIENVENIDO',
-        showRenewBtn: false
-      });
-
-      setDailyScansCount((prev) => prev + 1);
-      setAforoActual((prev) => Math.min(maxCapacidad, prev + 1));
-      addHistoryItem('Miguel Rojas', imgSrc, true, 'Plan Pro');
-      showToast('Pase Permitido', 'Torniquete 1 desbloqueado para Miguel Rojas.');
-
-      api.post('/recepcion/asistencias', { dni: '78901234' }).catch((error) => {
-        showToast(
-          'Aviso de Asistencia',
-          getApiErrorMessage(error, 'No se pudo registrar la asistencia en el servidor.')
-        );
-      });
-
-      monitorTimerRef.current = setTimeout(() => {
-        resetMonitorToWaiting();
-      }, 6000);
-    } else {
-      const imgSrc =
-        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop';
-      setMonitorState({
-        mode: 'active',
-        type: 'error',
-        imgSrc,
-        name: 'Laura Medina Prado',
-        plan: 'Membresía Activa • Vencida Ayer',
-        alertText: 'ACCESO DENEGADO - MEMBRESÍA VENCIDA',
-        showRenewBtn: true
-      });
-
-      addHistoryItem('Laura Medina', imgSrc, false, 'Plan Vencido');
-      showToast('Acceso Denegado', 'Socio con membresía vencida. Derivado a mostrador.');
-    }
-  };
-
-  // --- Lógica de Búsqueda Manual por DNI / Nombre ---
-  const resetDniSearchToEmpty = () => {
-    setCurrentFoundSocio(null);
-    setDniSearchStatus('empty');
-  };
-
-  const clearDniSearchInput = () => {
-    setDniSearchQuery('');
-    resetDniSearchToEmpty();
-  };
-
-  const handleDniSearchSubmit = () => {
-    const q = dniSearchQuery.toLowerCase().trim();
-    if (!q) {
-      showToast('Consulta de Acceso', 'Por favor ingresa un número de DNI o nombre del socio.');
-      return;
-    }
-
-    const match = sociosList.find(
-      (s) =>
-        s.dni.toLowerCase() === q ||
-        s.dni.toLowerCase().includes(q) ||
-        s.nombre.toLowerCase().includes(q)
-    );
-
-    if (match) {
-      setCurrentFoundSocio(match);
-      setDniSearchStatus('found');
-      showToast(
-        'Socio Identificado',
-        `${match.nombre} (${match.estado === 'Activo' ? 'Activo' : 'Vencido'}).`
-      );
-    } else {
-      setCurrentFoundSocio(null);
-      setDniSearchStatus('notfound');
-      showToast('No Encontrado', `No se hallaron registros para "${dniSearchQuery.trim()}".`);
-    }
-  };
-
-  const autorizarAccesoPorDni = () => {
-    if (!currentFoundSocio) return;
-    if (monitorTimerRef.current) clearTimeout(monitorTimerRef.current);
-
-    setMonitorState({
-      mode: 'active',
-      type: 'success',
-      imgSrc: currentFoundSocio.foto,
-      name: currentFoundSocio.nombre,
-      plan: `${currentFoundSocio.plan} • DNI ${currentFoundSocio.dni} (Ingreso Manual)`,
-      alertText: `ACCESO PERMITIDO - DNI: ${currentFoundSocio.dni}`,
-      showRenewBtn: false
-    });
-
-    setDailyScansCount((prev) => prev + 1);
-    setAforoActual((prev) => Math.min(maxCapacidad, prev + 1));
-    addHistoryItem(
-      currentFoundSocio.nombre,
-      currentFoundSocio.foto,
-      true,
-      `${currentFoundSocio.plan} • DNI ${currentFoundSocio.dni}`
-    );
-
-    api
-      .post('/recepcion/asistencias', {
-        dni: currentFoundSocio.dni,
-        usuario_id: currentFoundSocio.id
-      })
-      .catch(() => {});
-
-    setAccesoConcedidoFeedback(true);
-    setTimeout(() => {
-      setAccesoConcedidoFeedback(false);
-    }, 2500);
-
-    showToast(
-      'Torniquete Habilitado',
-      `Acceso registrado por DNI para ${currentFoundSocio.nombre}.`
-    );
-
-    monitorTimerRef.current = setTimeout(() => {
-      resetMonitorToWaiting();
-    }, 6000);
   };
 
   // --- Lógica del Punto de Venta (POS Exclusivo de Productos) ---
@@ -564,10 +354,9 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       } else {
         await cargarDatosRecepcion();
       }
-      if (data?.monto) {
-        setVentasTurno((prev) => prev + Number(data.monto));
-      }
       setSocioParaCobrarMembresia(null);
+      controlAcceso.resetMonitor();
+      controlAcceso.cargarResumen();
       showToast('¡Membresía Cobrada!', data?.mensaje || 'Plan activado y pago registrado en caja.');
     } catch (error) {
       showToast(
@@ -577,16 +366,6 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     } finally {
       setProcesandoCobroMembresia(false);
     }
-  };
-
-  const goToPosToRenew = () => {
-    switchView('crm');
-    showToast('Gestión de Socios', 'Selecciona al socio vencido para renovar su plan.');
-  };
-
-  const renovarSocioDesdeDni = () => {
-    if (!currentFoundSocio) return;
-    openCobrarMembresiaModal(currentFoundSocio);
   };
 
   const openSelectSocioModal = () => {
@@ -621,7 +400,6 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         items: cart
       });
 
-      setVentasTurno((prev) => prev + total);
       showToast(
         '¡Venta Registrada!',
         `Ticket #${ticketId} por S/ ${total.toFixed(2)} pagado con ${paymentMethod}. Stock actualizado.`
@@ -632,6 +410,7 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       setTicketNumber(`Ticket #REC-${ticketId + 1}`);
       setVentasRefreshSignal((n) => n + 1);
       cargarCatalogoRecepcion();
+      controlAcceso.cargarResumen();
     } catch (error) {
       showToast(
         'Error al Cobrar',
@@ -659,7 +438,7 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   };
 
   const openNuevoSocioModalWithPreFill = () => {
-    const val = dniSearchQuery.trim();
+    const val = controlAcceso.searchQuery.trim();
     const defaultPlan = planesDisponibles[0];
     setNuevoSocioForm({
       dni: /^\d+$/.test(val) ? val.slice(0, 8) : '',
@@ -668,7 +447,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       telefono: '',
       email: '',
       plan_id: defaultPlan ? String(defaultPlan.id) : '',
-      plan: defaultPlan ? defaultPlan.nombre : ''
+      plan: defaultPlan ? defaultPlan.nombre : '',
+      metodoPago: 'efectivo'
     });
     setNuevoSocioModalOpen(true);
     cargarCatalogoRecepcion();
@@ -772,11 +552,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         await cargarDatosRecepcion();
       }
 
-      if (data?.montoCobrado) {
-        setVentasTurno((prev) => prev + Number(data.montoCobrado));
-      }
-
       closeNuevoSocioModal();
+      controlAcceso.cargarResumen();
       showToast(
         '¡Socio Registrado y Cobrado!',
         `"${nombreCompleto}" quedó activo con ${selectedPlan.nombre} (S/ ${Number(selectedPlan.precio || 0).toFixed(2)}).`
@@ -795,9 +572,10 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   // --- Cierre de Turno de Caja y Logout ---
   const confirmarCierreCaja = async (cerrarSesionAlFinal = false) => {
     try {
+      const montoActual = Number(controlAcceso.resumen.ventaMostradorTurno || 0);
       await api.post('/recepcion/caja/cerrar', {
-        montoFinalCalculado: Number(ventasTurno || 0),
-        montoFinalReal: Number(ventasTurno || 0),
+        montoFinalCalculado: montoActual,
+        montoFinalReal: montoActual,
         observaciones: observacionesCaja
       });
 
@@ -875,7 +653,6 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       ? `${user.nombre} ${user.apellido}`
       : user?.nombre || 'Roberto Carlos';
   const staffInitials = getInitials(staffFullName);
-  const capacidadPorcentaje = Math.round((aforoActual / (maxCapacidad || 80)) * 100);
 
   return (
     <div
@@ -1094,451 +871,36 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         {/* Contenedor Principal con Scroll */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 no-scrollbar bg-gray-50 relative">
           {/* =================================================== */}
-          {/* VISTA 1: MONITOR DE ACCESOS (TORNIQUETE EN TIEMPO REAL) */}
+          {/* VISTA 1: CONTROL DE ACCESO (100% CONECTADO A BD) */}
           {/* =================================================== */}
           {activeView === 'accesos' && (
-            <div id="view-accesos" className="rec-view space-y-6 block animate-fade-in">
-              {/* KPIs de Recepción */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-xs sm:text-sm font-medium text-gray-500">Ingresos Hoy</p>
-                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
-                        {dailyScansCount}
-                      </h3>
-                    </div>
-                    <div className="p-2 bg-green-50 rounded-lg text-green-600">
-                      <i className="ph ph-user-check text-xl sm:text-2xl"></i>
-                    </div>
-                  </div>
-                  <p className="text-xs text-green-600 mt-2 font-medium flex items-center">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5 animate-pulse"></span>
-                    Acceso normal
-                  </p>
-                </div>
-
-                <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-xs sm:text-sm font-medium text-gray-500">
-                        Aforo Actual en Sala
-                      </p>
-                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
-                        {aforoActual} / {maxCapacidad}
-                      </h3>
-                    </div>
-                    <div className="p-2 bg-blue-50 rounded-lg text-panda-blue">
-                      <i className="ph ph-users text-xl sm:text-2xl"></i>
-                    </div>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-2 font-medium">
-                    Capacidad al {capacidadPorcentaje}%
-                  </p>
-                </div>
-
-                <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-xs sm:text-sm font-medium text-gray-500">
-                        Rechazos / Vencidos
-                      </p>
-                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">4</h3>
-                    </div>
-                    <div className="p-2 bg-red-50 rounded-lg text-panda-red">
-                      <i className="ph ph-warning-circle text-xl sm:text-2xl"></i>
-                    </div>
-                  </div>
-                  <p className="text-xs text-panda-red mt-2 font-medium">Derivados a mostrador</p>
-                </div>
-
-                <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-xs sm:text-sm font-medium text-gray-500">
-                        Venta Mostrador Turno
-                      </p>
-                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
-                        S/ {ventasTurno.toFixed(2)}
-                      </h3>
-                    </div>
-                    <div className="p-2 bg-purple-50 rounded-lg text-purple-600">
-                      <i className="ph ph-cash-register text-xl sm:text-2xl"></i>
-                    </div>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-2 font-medium">Cobrado en caja activa</p>
-                </div>
-              </div>
-
-              {/* MÓDULO DE ACCESO MANUAL: BÚSQUEDA POR DNI O NOMBRE */}
-              <div className="bg-white dark:bg-[#18181B] rounded-2xl border border-gray-200 dark:border-[#27272A] shadow-sm p-4 sm:p-5 transition-all">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-                  {/* Columna Izquierda: Input y Botón Consultar */}
-                  <div className="md:col-span-5 lg:col-span-4 flex flex-col justify-between space-y-3">
-                    <div>
-                      <label
-                        htmlFor="input-dni-search"
-                        className="block font-bold text-gray-900 dark:text-white text-sm sm:text-base mb-2"
-                      >
-                        Escanear DNI o nombre
-                      </label>
-                      <div className="relative">
-                        <input
-                          type="text"
-                          id="input-dni-search"
-                          placeholder="DNI o nombre completo"
-                          autoComplete="off"
-                          value={dniSearchQuery}
-                          onChange={(e) => setDniSearchQuery(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleDniSearchSubmit();
-                          }}
-                          className="w-full bg-white dark:bg-[#141416] border border-gray-300 dark:border-[#333338] text-gray-900 dark:text-white text-sm rounded-xl pl-3.5 pr-8 py-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all shadow-sm"
-                        />
-                        {dniSearchQuery.trim().length > 0 && (
-                          <button
-                            onClick={clearDniSearchInput}
-                            className="absolute right-2.5 top-2.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-0.5"
-                          >
-                            <i className="ph ph-x-circle text-lg"></i>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={handleDniSearchSubmit}
-                      className="w-full bg-[#3F444E] hover:bg-[#2F333B] dark:bg-[#2D3139] dark:hover:bg-[#383D47] text-white py-2.5 sm:py-3 rounded-xl font-bold text-sm shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-                    >
-                      <i className="ph ph-magnifying-glass font-bold text-base"></i>
-                      <span>Consultar</span>
-                    </button>
-                  </div>
-
-                  {/* Columna Derecha: Panel de resultado */}
-                  <div
-                    id="panel-reserva-display"
-                    className={`md:col-span-7 lg:col-span-8 bg-gray-50/70 dark:bg-[#151518] rounded-xl border border-gray-200/80 dark:border-[#27272A] border-l-4 ${
-                      dniSearchStatus === 'notfound' ||
-                      (dniSearchStatus === 'found' && currentFoundSocio?.estado !== 'Activo')
-                        ? 'border-l-panda-red'
-                        : 'border-l-[#008060]'
-                    } p-4 sm:p-5 flex flex-col justify-center min-h-[140px] transition-all relative`}
-                  >
-                    {/* Estado 1: Vacío */}
-                    {dniSearchStatus === 'empty' && (
-                      <div className="block space-y-1.5">
-                        <h4 className="font-bold text-gray-900 dark:text-white text-sm sm:text-base">
-                          No hay datos cargados.
-                        </h4>
-                        <div className="h-px bg-gray-200 dark:bg-[#27272A] w-full my-2"></div>
-                        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-                          Busca un socio por DNI o nombre.
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Estado 2: Socio Encontrado */}
-                    {dniSearchStatus === 'found' && currentFoundSocio && (
-                      <div className="animate-fade-in w-full">
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                          <div className="flex items-center gap-3.5 min-w-0">
-                            <img
-                              src={currentFoundSocio.foto}
-                              style={{
-                                borderColor:
-                                  currentFoundSocio.estado === 'Activo' ? '#22c55e' : '#ef4444'
-                              }}
-                              className="w-13 h-13 sm:w-14 sm:h-14 rounded-full object-cover border-2 flex-shrink-0 shadow-sm"
-                              alt="Socio"
-                            />
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <h4 className="font-bold text-gray-900 dark:text-white text-sm sm:text-base truncate">
-                                  {currentFoundSocio.nombre}
-                                </h4>
-                                {currentFoundSocio.estado === 'Activo' ? (
-                                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-green-100 dark:bg-green-950/60 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/40">
-                                    Membresía Activa
-                                  </span>
-                                ) : (
-                                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-100 dark:bg-red-950/60 text-panda-red dark:text-red-400 border border-red-200 dark:border-red-800/40">
-                                    Membresía Vencida
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-                                DNI: {currentFoundSocio.dni} • {currentFoundSocio.plan} • Vence:{' '}
-                                {currentFoundSocio.vencimiento}
-                              </p>
-                              <div
-                                className={`mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold ${
-                                  currentFoundSocio.estado === 'Activo'
-                                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40'
-                                    : 'bg-red-50 dark:bg-red-950/40 text-panda-red dark:text-red-400 border border-red-200 dark:border-red-800/40'
-                                }`}
-                              >
-                                <i className="ph ph-calendar-check text-sm"></i>
-                                <span>
-                                  {currentFoundSocio.estado === 'Activo'
-                                    ? currentFoundSocio.reserva
-                                    : 'Acceso Restringido • Membresía no regularizada'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Acciones para el socio */}
-                          <div className="flex flex-wrap items-center gap-2 flex-shrink-0 w-full sm:w-auto pt-2 sm:pt-0">
-                            {currentFoundSocio.estado === 'Activo' ? (
-                              <button
-                                onClick={autorizarAccesoPorDni}
-                                className={`flex-1 sm:flex-none ${
-                                  accesoConcedidoFeedback
-                                    ? 'bg-emerald-800'
-                                    : 'bg-green-600 hover:bg-green-700'
-                                } text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-green-600/20 active:scale-95 transition-all flex items-center justify-center gap-2`}
-                              >
-                                {accesoConcedidoFeedback ? (
-                                  <>
-                                    <i className="ph ph-check-circle font-bold text-lg"></i>
-                                    <span>¡Ingreso Concedido!</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <i className="ph ph-door-open font-bold text-base"></i>
-                                    <span>Permitir Acceso</span>
-                                  </>
-                                )}
-                              </button>
-                            ) : (
-                              <button
-                                onClick={renovarSocioDesdeDni}
-                                className="flex-1 sm:flex-none bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5"
-                              >
-                                <i className="ph ph-credit-card text-base"></i>
-                                <span>Renovar POS</span>
-                              </button>
-                            )}
-                            <button
-                              onClick={resetDniSearchToEmpty}
-                              className="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-[#27272A] dark:hover:bg-[#333338] text-gray-600 dark:text-gray-300 transition-colors"
-                              title="Limpiar consulta y volver a inicio"
-                            >
-                              <i className="ph ph-arrow-counter-clockwise text-base"></i>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Estado 3: No Encontrado */}
-                    {dniSearchStatus === 'notfound' && (
-                      <div className="animate-fade-in space-y-2.5">
-                        <div className="flex items-center gap-2 text-panda-red">
-                          <i className="ph ph-warning-circle text-xl flex-shrink-0"></i>
-                          <h4 className="font-bold text-sm sm:text-base">
-                            No se encontró ningún socio registrado
-                          </h4>
-                        </div>
-                        <div className="h-px bg-gray-200 dark:bg-[#27272A] w-full"></div>
-                        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-                          El DNI o nombre ingresado no coincide con ningún registro activo o
-                          vencido.
-                        </p>
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          <button
-                            onClick={openNuevoSocioModalWithPreFill}
-                            className="bg-panda-blue hover:bg-panda-blueHover text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5"
-                          >
-                            <i className="ph ph-user-plus text-sm"></i>
-                            <span>Registrar como Nuevo Socio</span>
-                          </button>
-                          <button
-                            onClick={resetDniSearchToEmpty}
-                            className="bg-gray-100 hover:bg-gray-200 dark:bg-[#27272A] dark:hover:bg-[#333338] text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                          >
-                            Limpiar
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Contenedor Dividido: Historial Reciente + Visor de Torniquete */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Columna Izquierda: Historial Reciente de Escaneos */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden">
-                  <div className="p-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-                    <div>
-                      <h3 className="font-bold text-gray-900 text-sm sm:text-base">
-                        Últimos Escaneos
-                      </h3>
-                      <p className="text-xs text-gray-500">Registro en tiempo real del lector</p>
-                    </div>
-                    <span className="flex h-2.5 w-2.5 relative">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-                    </span>
-                  </div>
-
-                  <div className="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar max-h-[480px]">
-                    {scanHistory.map((scan) => (
-                      <div
-                        key={scan.id}
-                        className={`flex items-center p-3 rounded-xl border transition-colors animate-fade-in ${
-                          scan.success
-                            ? 'bg-gray-50 border-gray-100 hover:border-gray-200'
-                            : 'bg-red-50/50 border-red-100 hover:border-red-200'
-                        }`}
-                      >
-                        {scan.imgSrc ? (
-                          <img
-                            src={scan.imgSrc}
-                            alt={scan.name}
-                            className={`w-10 h-10 rounded-full object-cover flex-shrink-0 border ${
-                              scan.success ? 'border-gray-200' : 'border-red-200'
-                            }`}
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-full bg-blue-50 text-panda-blue flex items-center justify-center font-bold text-sm flex-shrink-0 border border-blue-100">
-                            {scan.initials}
-                          </div>
-                        )}
-                        <div className="ml-3 flex-1 min-w-0">
-                          <p className="text-sm font-bold text-gray-900 truncate">{scan.name}</p>
-                          <p className="text-xs text-gray-500 flex items-center gap-1.5 truncate">
-                            <span className={scan.planColorClass}>{scan.planText}</span> •{' '}
-                            {scan.timeText}
-                          </p>
-                        </div>
-                        {scan.success ? (
-                          <span className="p-1 rounded-lg bg-green-100 text-green-700 flex-shrink-0">
-                            <i className="ph-bold ph-check text-base"></i>
-                          </span>
-                        ) : (
-                          <span className="p-1 rounded-lg bg-red-100 text-panda-red flex-shrink-0">
-                            <i className="ph-bold ph-x text-base"></i>
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Columna Derecha (2/3): Visor Principal de Torniquete */}
-                <div className="lg:col-span-2 flex flex-col">
-                  <div
-                    id="live-monitor-card"
-                    className={`flex-1 bg-white rounded-2xl border-2 border-gray-200 shadow-sm flex flex-col items-center justify-center p-6 sm:p-10 text-center transition-all duration-300 min-h-[440px] ${
-                      monitorState.mode === 'active'
-                        ? monitorState.type === 'success'
-                          ? 'alert-green'
-                          : 'alert-red'
-                        : ''
-                    }`}
-                  >
-                    {monitorState.mode === 'waiting' ? (
-                      <div className="block space-y-4 max-w-md">
-                        <div className="w-20 h-20 rounded-2xl bg-blue-50 text-panda-blue flex items-center justify-center mx-auto text-4xl shadow-sm border border-blue-100 animate-pulse">
-                          <i className="ph ph-qr-code"></i>
-                        </div>
-                        <div>
-                          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-                            Esperando Escaneo de Socio...
-                          </h2>
-                          <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                            El socio debe acercar su carnet digital QR, código de barras o pulsera
-                            RFID al torniquete de entrada.
-                          </p>
-                        </div>
-
-                        <div className="pt-4 flex flex-wrap gap-2.5 justify-center">
-                          <button
-                            onClick={() => simulateScan('success')}
-                            className="px-4 py-2 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-lg text-xs font-semibold transition-all flex items-center shadow-sm active:scale-95"
-                          >
-                            <i className="ph ph-check-circle mr-1.5 text-base"></i> Simular Acceso
-                            Válido
-                          </button>
-                          <button
-                            onClick={() => simulateScan('error')}
-                            className="px-4 py-2 bg-red-50 hover:bg-red-100 text-panda-red border border-red-200 rounded-lg text-xs font-semibold transition-all flex items-center shadow-sm active:scale-95"
-                          >
-                            <i className="ph ph-warning-circle mr-1.5 text-base"></i> Simular
-                            Membresía Vencida
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="w-full max-w-lg space-y-4 animate-fade-in">
-                        <div className="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto">
-                          <img
-                            src={monitorState.imgSrc}
-                            alt={monitorState.name}
-                            style={{
-                              borderColor:
-                                monitorState.type === 'success' ? '#22c55e' : '#ef4444'
-                            }}
-                            className="w-full h-full rounded-full object-cover border-4 shadow-md"
-                          />
-                          <div
-                            className={`absolute bottom-0 right-0 w-10 h-10 rounded-full border-2 border-white flex items-center justify-center text-white text-xl shadow-sm ${
-                              monitorState.type === 'success' ? 'bg-green-500' : 'bg-panda-red'
-                            }`}
-                          >
-                            <i
-                              className={`ph-bold ${
-                                monitorState.type === 'success' ? 'ph-check' : 'ph-x'
-                              }`}
-                            ></i>
-                          </div>
-                        </div>
-
-                        <div>
-                          <h2 className="text-2xl sm:text-3xl font-black text-gray-900">
-                            {monitorState.name}
-                          </h2>
-                          <p className="text-sm font-semibold text-gray-600 mt-0.5">
-                            {monitorState.plan}
-                          </p>
-                        </div>
-
-                        <div
-                          className={`w-full py-3.5 px-4 rounded-xl font-bold text-base sm:text-lg uppercase tracking-wider shadow-sm ${
-                            monitorState.type === 'success'
-                              ? 'bg-green-100 text-green-700 border border-green-200'
-                              : 'bg-red-100 text-panda-red border border-red-200'
-                          }`}
-                        >
-                          {monitorState.alertText}
-                        </div>
-
-                        <div className="pt-2 flex flex-col sm:flex-row gap-2.5 justify-center">
-                          {monitorState.showRenewBtn && (
-                            <button
-                              onClick={goToPosToRenew}
-                              className="bg-gray-900 hover:bg-black text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5"
-                            >
-                              <i className="ph ph-credit-card text-lg"></i>
-                              <span>Renovar en Mostrador (POS)</span>
-                            </button>
-                          )}
-                          <button
-                            onClick={resetMonitorToWaiting}
-                            className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-xl font-medium text-xs transition-colors"
-                          >
-                            Volver a Espera
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ControlAccesoView
+              resumen={controlAcceso.resumen}
+              capacidadPorcentaje={controlAcceso.capacidadPorcentaje}
+              enSala={controlAcceso.enSala}
+              enSalaByUsuarioId={controlAcceso.enSalaByUsuarioId}
+              movimientosHoy={controlAcceso.movimientosHoy}
+              loadingResumen={controlAcceso.loadingResumen}
+              errorResumen={controlAcceso.errorResumen}
+              onRecargarResumen={controlAcceso.cargarResumen}
+              searchQuery={controlAcceso.searchQuery}
+              setSearchQuery={controlAcceso.setSearchQuery}
+              searchStatus={controlAcceso.searchStatus}
+              searchMatches={controlAcceso.searchMatches}
+              selectedSocio={controlAcceso.selectedSocio}
+              monitorState={controlAcceso.monitorState}
+              procesandoAcceso={controlAcceso.procesandoAcceso}
+              procesandoSalidaId={controlAcceso.procesandoSalidaId}
+              onSearchSubmit={controlAcceso.handleSearchSubmit}
+              onSelectMatchSocio={controlAcceso.selectMatchSocio}
+              onRegistrarIngreso={controlAcceso.handleRegistrarIngreso}
+              onRegistrarSalida={controlAcceso.handleRegistrarSalida}
+              onResetSearch={controlAcceso.resetSearch}
+              onClearSearchInput={controlAcceso.clearSearchInput}
+              onResetMonitor={controlAcceso.resetMonitor}
+              onRenovarSocio={openCobrarMembresiaModal}
+              onRegistrarNuevoSocioConPreFill={openNuevoSocioModalWithPreFill}
+            />
           )}
 
           {/* =================================================== */}
