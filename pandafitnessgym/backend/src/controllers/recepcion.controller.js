@@ -2,6 +2,7 @@ import pool from '../config/db.js';
 import DniService from '../services/DniService.js';
 import { ventasService } from '../services/ventas.service.js';
 import { accesosService } from '../services/accesos.service.js';
+import { clasesService } from '../services/clases.service.js';
 import { hashPassword } from '../utils/password.js';
 import { AppError } from '../utils/AppError.js';
 import { sendSuccess } from '../utils/response.js';
@@ -630,6 +631,48 @@ export const getVentasRecepcion = async (req, res, next) => {
             req.user.id,
             req.validatedQuery || req.query
         );
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const getAgendaClasesRecepcion = async (req, res, next) => {
+    try {
+        const { fecha } = req.validatedQuery || req.query;
+        const data = await clasesService.getAgendaRecepcion(fecha);
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const getInscritosClaseRecepcion = async (req, res, next) => {
+    try {
+        const { fecha } = req.validatedQuery || req.query;
+        const data = await clasesService.getInscritosRecepcion(Number(req.params.id), fecha);
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const inscribirSocioClaseRecepcion = async (req, res, next) => {
+    try {
+        const data = await clasesService.inscribirSocioRecepcion({
+            claseId: Number(req.params.id),
+            socioId: Number(req.body.socio_id),
+            fechaClase: req.body.fecha_clase
+        });
+        return sendSuccess(res, data, 201);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const cancelarReservaClaseRecepcion = async (req, res, next) => {
+    try {
+        const data = await clasesService.cancelarReservaRecepcion(Number(req.params.id));
         return sendSuccess(res, data);
     } catch (error) {
         return next(error);

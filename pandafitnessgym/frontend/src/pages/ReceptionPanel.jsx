@@ -3,7 +3,9 @@ import api, { getApiErrorMessage } from '../services/api';
 import { clearSession } from '../utils/auth';
 import { recepcionService } from '../features/recepcion/services/recepcion.service';
 import { useControlAcceso } from '../features/recepcion/hooks/useControlAcceso';
+import { useRecepcionAgenda } from '../features/clases/hooks/useRecepcionAgenda';
 import ControlAccesoView from '../features/recepcion/components/views/ControlAccesoView';
+import RecepcionAgendaView from '../features/clases/components/RecepcionAgendaView';
 import SociosCrmView from '../features/recepcion/components/views/SociosCrmView';
 import PosProductosView from '../features/recepcion/components/views/PosProductosView';
 import NuevoSocioModal from '../features/recepcion/components/modals/NuevoSocioModal';
@@ -94,13 +96,6 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
   const [cierreCajaModalOpen, setCierreCajaModalOpen] = useState(false);
   const [observacionesCaja, setObservacionesCaja] = useState('');
 
-  const [inscribirClaseModal, setInscribirClaseModal] = useState({
-    open: false,
-    claseNombre: '',
-    horario: '',
-    socioSeleccionado: 'Carlos Mendoza'
-  });
-
   // Toast Notification
   const [toast, setToast] = useState({
     visible: false,
@@ -119,6 +114,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
 
   // Hook dedicado de Control de Acceso (100% conectado a BD)
   const controlAcceso = useControlAcceso({ sociosList, showToast });
+  // Hook dedicado de Agenda & Clases Grupales (100% conectado a BD)
+  const recepcionAgenda = useRecepcionAgenda({ showToast });
 
   // Sincronizar tema Claro/Oscuro
   useEffect(() => {
@@ -261,6 +258,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       cargarCatalogoRecepcion();
     } else if (viewId === 'accesos') {
       controlAcceso.cargarResumen();
+    } else if (viewId === 'agenda') {
+      recepcionAgenda.cargarAgenda();
     }
   };
 
@@ -598,27 +597,6 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
     }
   };
 
-  // --- Modal de Inscribir a Clase ---
-  const openInscribirClaseModal = (claseNombre, horario) => {
-    setInscribirClaseModal({
-      open: true,
-      claseNombre,
-      horario,
-      socioSeleccionado: sociosList[0]?.nombre || 'Carlos Mendoza'
-    });
-  };
-
-  const closeInscribirClaseModal = () => {
-    setInscribirClaseModal((prev) => ({ ...prev, open: false }));
-  };
-
-  const handleInscribirClaseSubmit = (e) => {
-    e.preventDefault();
-    const socio = inscribirClaseModal.socioSeleccionado;
-    closeInscribirClaseModal();
-    showToast('Socio Inscrito', `Se confirmó el cupo para ${socio}.`);
-  };
-
   // Cálculos derivados para POS (Productos reales de BD) y CRM
   const filteredPosProducts = productosDisponibles.filter((prod) => {
     const cat = prod.categoria || 'General';
@@ -656,9 +634,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
 
   return (
     <div
-      className={`admin-panel-root antialiased flex h-screen overflow-hidden bg-gray-100 font-sans ${
-        theme === 'dark' ? 'dark' : ''
-      }`}
+      className={`admin-panel-root antialiased flex h-screen overflow-hidden bg-gray-100 font-sans ${theme === 'dark' ? 'dark' : ''
+        }`}
     >
       {/* Backdrop para cerrar Sidebar en pantallas pequeñas */}
       {sidebarOpen && (
@@ -671,9 +648,8 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       {/* Sidebar idéntico en estructura y estilo a panel_de_recepcion.html */}
       <aside
         id="sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 flex flex-col h-full flex-shrink-0 shadow-xl lg:shadow-sm transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 flex flex-col h-full flex-shrink-0 shadow-xl lg:shadow-sm transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
       >
         {/* Logo Area */}
         <div className="h-16 sm:h-20 flex items-center justify-between px-6 border-b border-gray-100 flex-shrink-0">
@@ -708,36 +684,32 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
         <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1 no-scrollbar">
           <button
             onClick={() => switchView('accesos')}
-            className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${
-              activeView === 'accesos'
+            className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${activeView === 'accesos'
                 ? 'bg-blue-50 text-panda-blue font-semibold'
                 : 'text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium'
-            }`}
+              }`}
           >
             <i
-              className={`ph ph-scan text-xl mr-3 transition-colors ${
-                activeView === 'accesos'
+              className={`ph ph-scan text-xl mr-3 transition-colors ${activeView === 'accesos'
                   ? 'text-panda-blue'
                   : 'text-gray-400 group-hover:text-panda-blue'
-              }`}
+                }`}
             ></i>
             <span>Monitor Accesos</span>
           </button>
 
           <button
             onClick={() => switchView('pos')}
-            className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${
-              activeView === 'pos'
+            className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${activeView === 'pos'
                 ? 'bg-blue-50 text-panda-blue font-semibold'
                 : 'text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium'
-            }`}
+              }`}
           >
             <i
-              className={`ph ph-storefront text-xl mr-3 transition-colors ${
-                activeView === 'pos'
+              className={`ph ph-storefront text-xl mr-3 transition-colors ${activeView === 'pos'
                   ? 'text-panda-blue'
                   : 'text-gray-400 group-hover:text-panda-blue'
-              }`}
+                }`}
             ></i>
             <span>Punto de Venta (POS)</span>
           </button>
@@ -750,39 +722,34 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
 
           <button
             onClick={() => switchView('crm')}
-            className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${
-              activeView === 'crm'
+            className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${activeView === 'crm'
                 ? 'bg-blue-50 text-panda-blue font-semibold'
                 : 'text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium'
-            }`}
+              }`}
           >
             <i
-              className={`ph ph-users text-xl mr-3 transition-colors ${
-                activeView === 'crm'
+              className={`ph ph-users text-xl mr-3 transition-colors ${activeView === 'crm'
                   ? 'text-panda-blue'
                   : 'text-gray-400 group-hover:text-panda-blue'
-              }`}
+                }`}
             ></i>
             <span>Socios (CRM)</span>
           </button>
 
           <button
             onClick={() => switchView('agenda')}
-            className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${
-              activeView === 'agenda'
+            className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${activeView === 'agenda'
                 ? 'bg-blue-50 text-panda-blue font-semibold'
                 : 'text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium'
-            }`}
+              }`}
           >
             <i
-              className={`ph ph-calendar-check text-xl mr-3 transition-colors ${
-                activeView === 'agenda'
+              className={`ph ph-calendar-check text-xl mr-3 transition-colors ${activeView === 'agenda'
                   ? 'text-panda-blue'
                   : 'text-gray-400 group-hover:text-panda-blue'
-              }`}
+                }`}
             ></i>
             <span className="flex-1 text-left">Agenda & Clases</span>
-            <span className="w-2 h-2 rounded-full bg-panda-red"></span>
           </button>
         </nav>
 
@@ -959,120 +926,32 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
           )}
 
           {/* =================================================== */}
-          {/* VISTA 4: AGENDA & CLASES GRUPALES */}
+          {/* VISTA 4: AGENDA & CLASES GRUPALES (100% BD) */}
           {/* =================================================== */}
           {activeView === 'agenda' && (
-            <div
-              id="view-agenda"
-              className="rec-view space-y-6 block animate-fade-in max-w-4xl mx-auto"
-            >
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div>
-                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
-                    Horario y Asistencia a Clases
-                  </h2>
-                  <p className="text-xs sm:text-sm text-gray-500">
-                    Consulta de aforo en tiempo real e inscripción de socios desde recepción.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-gray-200 text-xs sm:text-sm font-medium text-gray-700 shadow-sm">
-                  <i className="ph ph-calendar text-panda-blue text-base"></i>
-                  <span>{dateText}</span>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {/* Clase 1: Pasada */}
-                <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 opacity-70 hover:opacity-100 transition-opacity">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs font-bold text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-md">
-                      07:00 AM - 08:00 AM
-                    </span>
-                    <span className="px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">
-                      Finalizada
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-gray-900 text-base sm:text-lg">
-                    Entrenamiento Funcional
-                  </h3>
-                  <p className="text-xs text-gray-500 mt-1 flex items-center gap-3">
-                    <span>
-                      <i className="ph ph-user mr-1 text-gray-400"></i> Coach Valeria Torres
-                    </span>
-                    <span>
-                      <i className="ph ph-users mr-1 text-gray-400"></i> 12/15 Asistentes Marcados
-                    </span>
-                  </p>
-                </div>
-
-                {/* Clase 2: En Vivo / Próxima */}
-                <div className="bg-white rounded-xl border-2 border-panda-blue p-4 sm:p-5 shadow-md shadow-panda-blue/10 relative overflow-hidden">
-                  <div className="absolute top-0 left-0 w-1.5 h-full bg-panda-blue"></div>
-                  <div className="flex justify-between items-center mb-2 pl-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-panda-blue bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">
-                        18:00 PM - 19:00 PM
-                      </span>
-                      <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>{' '}
-                        En Curso
-                      </span>
-                    </div>
-                    <span className="text-xs font-semibold text-panda-blue">Sala Principal</span>
-                  </div>
-                  <div className="pl-2">
-                    <h3 className="font-bold text-gray-900 text-lg sm:text-xl">
-                      CrossFit WOD de Potencia
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-500 mt-1 mb-4 flex items-center gap-3">
-                      <span>
-                        <i className="ph ph-user mr-1 text-panda-blue font-bold"></i> Coach Luis
-                        Gómez
-                      </span>
-                      <span>
-                        <i className="ph ph-users mr-1 text-panda-blue font-bold"></i>{' '}
-                        <strong>18/20 Inscritos</strong> (90% aforo)
-                      </span>
-                    </p>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => openInscribirClaseModal('CrossFit WOD', '18:00 PM')}
-                        className="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all shadow-md shadow-panda-blue/20"
-                      >
-                        Inscribir Socio (2 Cupos)
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Clase 3: Zumba Masterclass */}
-                <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs font-bold text-gray-700 bg-gray-100 px-2.5 py-0.5 rounded-md">
-                      20:00 PM - 21:00 PM
-                    </span>
-                    <span className="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs font-semibold">
-                      Últimos Cupos
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-gray-900 text-base sm:text-lg">Zumba Masterclass</h3>
-                  <p className="text-xs text-gray-500 mt-1 mb-3 flex items-center gap-3">
-                    <span>
-                      <i className="ph ph-map-pin mr-1 text-gray-400"></i> Salón de Baile A
-                    </span>
-                    <span>
-                      <i className="ph ph-users mr-1 text-gray-400"></i> 23/25 Inscritos
-                    </span>
-                  </p>
-                  <button
-                    onClick={() => openInscribirClaseModal('Zumba Masterclass', '20:00 PM')}
-                    className="bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-sm"
-                  >
-                    Inscribir Socio a Zumba
-                  </button>
-                </div>
-              </div>
-            </div>
+            <RecepcionAgendaView
+              fecha={recepcionAgenda.fecha}
+              setFecha={recepcionAgenda.setFecha}
+              clases={recepcionAgenda.clases}
+              clasesFiltradas={recepcionAgenda.clasesFiltradas}
+              loading={recepcionAgenda.loading}
+              error={recepcionAgenda.error}
+              filtroCategoria={recepcionAgenda.filtroCategoria}
+              setFiltroCategoria={recepcionAgenda.setFiltroCategoria}
+              onRecargar={recepcionAgenda.cargarAgenda}
+              sociosList={sociosList}
+              inscribirClase={recepcionAgenda.inscribirClase}
+              setInscribirClase={recepcionAgenda.setInscribirClase}
+              procesandoInscripcion={recepcionAgenda.procesandoInscripcion}
+              onInscribirSocio={recepcionAgenda.inscribirSocio}
+              inscritosModalOpen={recepcionAgenda.inscritosModalOpen}
+              setInscritosModalOpen={recepcionAgenda.setInscritosModalOpen}
+              inscritosData={recepcionAgenda.inscritosData}
+              cargandoInscritos={recepcionAgenda.cargandoInscritos}
+              procesandoCancelacionId={recepcionAgenda.procesandoCancelacionId}
+              onOpenInscritosModal={recepcionAgenda.openInscritosModal}
+              onCancelarReserva={recepcionAgenda.cancelarReserva}
+            />
           )}
         </div>
       </main>
@@ -1206,91 +1085,14 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
       )}
 
       {/* ======================================================= */}
-      {/* MODAL: INSCRIBIR SOCIO A CLASE GRUPAL */}
-      {/* ======================================================= */}
-      {inscribirClaseModal.open && (
-        <div
-          id="modal-inscribir-clase"
-          className="fixed inset-0 z-50 animate-fade-in bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-gray-100">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-panda-blue flex items-center justify-center text-xl font-bold flex-shrink-0">
-                  <i className="ph ph-calendar-plus"></i>
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900 text-base">
-                    Inscribir a: {inscribirClaseModal.claseNombre}
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Horario: {inscribirClaseModal.horario} • Recepción
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={closeInscribirClaseModal}
-                className="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg"
-              >
-                <i className="ph ph-x text-xl"></i>
-              </button>
-            </div>
-
-            <form onSubmit={handleInscribirClaseSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Seleccionar Socio *
-                </label>
-                <select
-                  value={inscribirClaseModal.socioSeleccionado}
-                  onChange={(e) =>
-                    setInscribirClaseModal((prev) => ({
-                      ...prev,
-                      socioSeleccionado: e.target.value
-                    }))
-                  }
-                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none transition-all"
-                >
-                  <option value="Carlos Mendoza">
-                    Carlos Mendoza (Plan Pro Panda - Habilitado)
-                  </option>
-                  <option value="Ana Lucía Ríos">
-                    Ana Lucía Ríos (Membresía Activa - Habilitada)
-                  </option>
-                  <option value="Valeria Torres">Valeria Torres (Plan Estudiante)</option>
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={closeInscribirClaseModal}
-                  className="px-4 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="bg-panda-blue hover:bg-panda-blueHover text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all shadow-md shadow-panda-blue/20"
-                >
-                  Confirmar Reserva
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================= */}
       {/* TOAST DE NOTIFICACIÓN FLOTANTE */}
       {/* ======================================================= */}
       <div
         id="toast-notification"
-        className={`fixed bottom-6 right-6 z-50 flex items-center px-4 py-3 bg-gray-900 text-white rounded-xl shadow-2xl space-x-3 transition-all duration-300 transform border border-gray-800 ${
-          toast.visible
+        className={`fixed bottom-6 right-6 z-50 flex items-center px-4 py-3 bg-gray-900 text-white rounded-xl shadow-2xl space-x-3 transition-all duration-300 transform border border-gray-800 ${toast.visible
             ? 'translate-y-0 opacity-100'
             : 'translate-y-20 opacity-0 pointer-events-none'
-        }`}
+          }`}
       >
         <div className="p-1.5 rounded-lg bg-green-500/20 text-green-400 flex-shrink-0">
           <i className="ph ph-check-circle text-xl"></i>

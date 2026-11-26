@@ -184,3 +184,59 @@ test('registrarSalida cierra asistencia abierta y lanza 404 si no existe', async
         (err) => err instanceof AppError && err.statusCode === 404 && err.errorCode === 'CHECKIN_NOT_FOUND'
     );
 });
+
+test('registrarIngreso permite múltiples ingresos el mismo día tras marcar salida previa', async () => {
+    let activeOpen = null;
+    let nextId = 100;
+
+    const service = createAccesosService(
+        buildMockRepo({
+            async findSocioAccessProfile() {
+                return {
+                    id: 14,
+                    nombre: 'Franz',
+                    apellido: 'Bances',
+                    dni: '60447035',
+                    activo: 1,
+                    membresia_id: 3,
+                    fecha_fin: '2026-12-20',
+                    estado_membresia: 'activo',
+                    plan_nombre: 'Plan Pro Panda',
+                    plan_precio: 149
+                };
+            },
+            async findActiveCheckInToday() {
+                return activeOpen;
+            },
+            async createCheckIn(usuarioId) {
+                nextId += 1;
+                activeOpen = { id: nextId, usuario_id: usuarioId, hora_entrada: NOW.toISOString(), hora_salida: null };
+                return activeOpen;
+            },
+            async closeCheckInById(id) {
+                if (activeOpen && activeOpen.id === id) {
+                    const closed = { ...activeOpen, hora_salida: NOW.toISOString(), nombre: 'Franz', apellido: 'Bances' };
+                    activeOpen = null;
+                    return closed;
+                }
+                return null;
+            }
+        })
+    );
+
+    const primero = await service.registrarIngreso({ usuario_id: 14 }, NOW);
+    assert.equal(primero.permitido, true);
+    assert.equal(primero.asistencia.id, 101);
+
+    await service.registrarSalida(101);
+
+    const segundo = await service.registrarIngreso({ usuario_id: 14 }, NOW);
+    assert.equal(segundo.permitido, true);
+    assert.equal(segundo.asistencia.id, 102);
+
+    await service.registrarSalida(102);
+
+    const tercero = await service.registrarIngreso({ usuario_id: 14 }, NOW);
+    assert.equal(tercero.permitido, true);
+    assert.equal(tercero.asistencia.id, 103);
+});

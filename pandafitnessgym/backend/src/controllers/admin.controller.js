@@ -3,6 +3,7 @@ import { ROLE_PERMISSIONS } from '../middleware/auth.middleware.js';
 import DniService from '../services/DniService.js';
 import { productoService } from '../services/producto.service.js';
 import { ventasService } from '../services/ventas.service.js';
+import { clasesService } from '../services/clases.service.js';
 import { hashPassword } from '../utils/password.js';
 import { AppError } from '../utils/AppError.js';
 import { sendSuccess } from '../utils/response.js';
@@ -435,6 +436,45 @@ export const getSesionesCajaAdmin = async (req, res, next) => {
 export const getVentasAdmin = async (req, res, next) => {
     try {
         const data = await ventasService.getHistorialAdmin(req.validatedQuery || req.query);
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const getClasesAdmin = async (req, res, next) => {
+    try {
+        const data = await clasesService.getAdminCatalogo();
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const createClaseAdmin = async (req, res, next) => {
+    try {
+        const data = await clasesService.createClaseAdmin(req.body);
+        return sendSuccess(res, data, 201);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const updateClaseAdmin = async (req, res, next) => {
+    try {
+        const data = await clasesService.updateClaseAdmin(Number(req.params.id), req.body);
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const toggleClaseEstadoAdmin = async (req, res, next) => {
+    try {
+        const data = await clasesService.toggleClaseEstadoAdmin(
+            Number(req.params.id),
+            req.body.activo
+        );
         return sendSuccess(res, data);
     } catch (error) {
         return next(error);

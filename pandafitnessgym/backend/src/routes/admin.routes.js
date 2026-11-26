@@ -18,7 +18,11 @@ import {
     updateCategoriaAdmin,
     deleteCategoriaAdmin,
     getSesionesCajaAdmin,
-    getVentasAdmin
+    getVentasAdmin,
+    getClasesAdmin,
+    createClaseAdmin,
+    updateClaseAdmin,
+    toggleClaseEstadoAdmin
 } from '../controllers/admin.controller.js';
 import {
     verifyToken,
@@ -41,6 +45,11 @@ import {
     categoriaBodySchema
 } from '../schemas/admin.schema.js';
 import { ventasAdminQuerySchema } from '../schemas/ventas.schema.js';
+import {
+    createClaseSchema,
+    updateClaseSchema,
+    toggleClaseEstadoSchema
+} from '../schemas/clases.schema.js';
 
 const router = Router();
 
@@ -138,6 +147,26 @@ router.get(
     authorizePermissions('caja:read'),
     validateRequest({ query: ventasAdminQuerySchema }),
     getVentasAdmin
+);
+
+router.get('/clases', authorizePermissions('clases:read'), getClasesAdmin);
+router.post(
+    '/clases',
+    authorizePermissions('clases:write'),
+    validateRequest({ body: createClaseSchema }),
+    createClaseAdmin
+);
+router.put(
+    '/clases/:id',
+    authorizePermissions('clases:write'),
+    validateRequest({ params: idParamSchema, body: updateClaseSchema }),
+    updateClaseAdmin
+);
+router.patch(
+    '/clases/:id/estado',
+    authorizePermissions('clases:write'),
+    validateRequest({ params: idParamSchema, body: toggleClaseEstadoSchema }),
+    toggleClaseEstadoAdmin
 );
 
 export default router;

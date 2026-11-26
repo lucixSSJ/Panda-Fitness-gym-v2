@@ -120,7 +120,7 @@ export const socioRepository = {
                         FROM reservas_clases rc
                         WHERE rc.clase_id = c.id
                           AND rc.fecha_clase = ?
-                          AND rc.estado = 'confirmada'
+                          AND rc.estado IN ('confirmada', 'asistio')
                     ) AS inscritos,
                     (
                         SELECT rc2.id
@@ -128,7 +128,7 @@ export const socioRepository = {
                         WHERE rc2.clase_id = c.id
                           AND rc2.socio_id = ?
                           AND rc2.fecha_clase = ?
-                          AND rc2.estado = 'confirmada'
+                          AND rc2.estado IN ('confirmada', 'asistio')
                         LIMIT 1
                     ) AS mi_reserva_id
              FROM clases_grupales c
@@ -176,7 +176,7 @@ export const socioRepository = {
                 [claseId, socioId, fechaClase]
             );
 
-            if (existing.length > 0 && existing[0].estado === 'confirmada') {
+            if (existing.length > 0 && ['confirmada', 'asistio'].includes(existing[0].estado)) {
                 await conn.rollback();
                 return { status: 'ALREADY_RESERVED', id: existing[0].id };
             }
@@ -194,7 +194,7 @@ export const socioRepository = {
             const [[countRow]] = await conn.query(
                 `SELECT COUNT(*) AS inscritos
                  FROM reservas_clases
-                 WHERE clase_id = ? AND fecha_clase = ? AND estado = 'confirmada'`,
+                 WHERE clase_id = ? AND fecha_clase = ? AND estado IN ('confirmada', 'asistio')`,
                 [claseId, fechaClase]
             );
 

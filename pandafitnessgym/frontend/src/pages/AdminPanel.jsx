@@ -10,6 +10,7 @@ import { usePlanes } from './AdminPanel/hooks/usePlanes';
 import { usePersonal } from './AdminPanel/hooks/usePersonal';
 import { useInventario } from './AdminPanel/hooks/useInventario';
 import { useAforo } from './AdminPanel/hooks/useAforo';
+import { useAdminClases } from '../features/clases/hooks/useAdminClases';
 import AdminSidebar from './AdminPanel/components/layout/AdminSidebar';
 import AdminHeader from './AdminPanel/components/layout/AdminHeader';
 import AdminToast from './AdminPanel/components/layout/AdminToast';
@@ -22,6 +23,7 @@ import DeleteConfirmModals from './AdminPanel/components/modals/DeleteConfirmMod
 import AforoModal from './AdminPanel/components/modals/AforoModal';
 import DashboardView from './AdminPanel/components/views/DashboardView';
 import PlanesView from './AdminPanel/components/views/PlanesView';
+import AdminClasesView from '../features/clases/components/AdminClasesView';
 import PersonalView from './AdminPanel/components/views/PersonalView';
 import InventarioView from './AdminPanel/components/views/InventarioView';
 import CajaView from './AdminPanel/components/views/CajaView';
@@ -101,6 +103,8 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
   } = usePersonal({ triggerToast });
 
   // Hook 5: Inventario y Categorías
+  const adminClases = useAdminClases({ triggerToast });
+
   const {
     productos,
     cargandoProductos,
@@ -295,6 +299,34 @@ export default function AdminPanel({ user, onNavigate, onLogout }) {
               handleToggleActivoPlan={handleToggleActivoPlan}
               togglingPlanId={togglingPlanId}
               openEditPlanModal={openEditPlanModal}
+            />
+          )}
+
+          {activeView === 'clases' && (
+            <AdminClasesView
+              clases={adminClases.clases}
+              clasesFiltradas={adminClases.clasesFiltradas}
+              entrenadores={adminClases.entrenadores}
+              loading={adminClases.loading}
+              error={adminClases.error}
+              filtroEstado={adminClases.filtroEstado}
+              setFiltroEstado={adminClases.setFiltroEstado}
+              filtroCategoria={adminClases.filtroCategoria}
+              setFiltroCategoria={adminClases.setFiltroCategoria}
+              busqueda={adminClases.busqueda}
+              setBusqueda={adminClases.setBusqueda}
+              modalOpen={adminClases.modalOpen}
+              setModalOpen={adminClases.setModalOpen}
+              editingClaseId={adminClases.editingClaseId}
+              form={adminClases.form}
+              setForm={adminClases.setForm}
+              guardando={adminClases.guardando}
+              togglingId={adminClases.togglingId}
+              onRecargar={adminClases.cargar}
+              onOpenNew={adminClases.openNewModal}
+              onOpenEdit={adminClases.openEditModal}
+              onSubmit={adminClases.handleSubmit}
+              onToggleActivo={adminClases.handleToggleActivo}
             />
           )}
 

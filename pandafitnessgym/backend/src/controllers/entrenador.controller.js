@@ -1,4 +1,5 @@
 import pool from '../config/db.js';
+import { clasesService } from '../services/clases.service.js';
 import { sendSuccess } from '../utils/response.js';
 
 export const getResumenEntrenador = async (req, res, next) => {
@@ -376,6 +377,44 @@ export const crearNovedadSala = async (req, res, next) => {
             },
             201
         );
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const getAgendaClasesEntrenador = async (req, res, next) => {
+    try {
+        const { fecha } = req.validatedQuery || req.query;
+        const data = await clasesService.getAgendaEntrenador(req.user.id, fecha);
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const getListaAsistenciaClaseEntrenador = async (req, res, next) => {
+    try {
+        const { fecha } = req.validatedQuery || req.query;
+        const data = await clasesService.getListaAsistenciaEntrenador({
+            claseId: Number(req.params.id),
+            entrenadorId: req.user.id,
+            fechaParam: fecha
+        });
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const guardarAsistenciaClaseEntrenador = async (req, res, next) => {
+    try {
+        const data = await clasesService.guardarAsistenciaEntrenador({
+            claseId: Number(req.params.id),
+            entrenadorId: req.user.id,
+            fechaClase: req.body.fecha_clase,
+            asistencias: req.body.asistencias
+        });
+        return sendSuccess(res, data);
     } catch (error) {
         return next(error);
     }

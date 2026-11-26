@@ -98,6 +98,24 @@ export default function AdminSidebar({
           </button>
 
           <button
+            onClick={() => handleSwitchView('clases')}
+            className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${
+              activeView === 'clases'
+                ? 'bg-blue-50 text-panda-blue font-semibold'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-panda-textMain font-medium'
+            }`}
+          >
+            <i
+              className={`ph ph-calendar-check text-xl mr-3 ${
+                activeView === 'clases'
+                  ? 'text-panda-blue'
+                  : 'text-gray-400 group-hover:text-panda-blue'
+              }`}
+            ></i>
+            <span>Clases Grupales</span>
+          </button>
+
+          <button
             onClick={() => handleSwitchView('personal')}
             className={`nav-btn w-full flex items-center px-3 py-2.5 rounded-lg transition-colors group ${
               activeView === 'personal'

@@ -38,7 +38,9 @@ export const ROLE_PERMISSIONS = {
         'socios:read',
         'socios:write',
         'asistencias:read',
-        'asistencias:write'
+        'asistencias:write',
+        'clases:read',
+        'clases:write'
     ],
     [ROLES.RECEPCIONISTA]: [
         'caja:open',
@@ -50,14 +52,18 @@ export const ROLE_PERMISSIONS = {
         'pagos:create',
         'asistencias:read',
         'asistencias:write',
-        'inventario:read'
+        'inventario:read',
+        'clases:read',
+        'reservas:write'
     ],
     [ROLES.ENTRENADOR]: [
         'asistencias:read',
+        'asistencias:write',
         'aforo:read',
         'socios:read',
         'rutinas:read',
-        'rutinas:write'
+        'rutinas:write',
+        'clases:read'
     ],
     [ROLES.SOCIO]: [
         'perfil:read',

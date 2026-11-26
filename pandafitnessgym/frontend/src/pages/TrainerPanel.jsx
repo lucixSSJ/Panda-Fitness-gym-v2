@@ -3,6 +3,7 @@ import { clearSession } from '../utils/auth';
 import { useAdminTheme } from './AdminPanel/hooks/useAdminTheme';
 import AdminToast from './AdminPanel/components/layout/AdminToast';
 import { useTrainerData } from './TrainerPanel/hooks/useTrainerData';
+import { useTrainerAgenda } from '../features/clases/hooks/useTrainerAgenda';
 import TrainerSidebar from './TrainerPanel/components/layout/TrainerSidebar';
 import TrainerHeader from './TrainerPanel/components/layout/TrainerHeader';
 import TrainerBottomNav from './TrainerPanel/components/layout/TrainerBottomNav';
@@ -18,7 +19,6 @@ import AssignRoutineModal from './TrainerPanel/components/modals/AssignRoutineMo
 
 export default function TrainerPanel({ user, onNavigate, onLogout }) {
   const [activeView, setActiveView] = useState('buscar');
-  const [paseListaOpen, setPaseListaOpen] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [newExerciseModalOpen, setNewExerciseModalOpen] = useState(false);
   const [assignRoutineOpen, setAssignRoutineOpen] = useState(false);
@@ -73,10 +73,11 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
     setNotaSala,
     guardandoNotaSala,
     guardarNovedadSala,
-    paseLista,
-    setPaseLista,
     cargarTodo
   } = useTrainerData({ triggerToast });
+
+  // Agenda real de clases asignadas + pase de lista oficial del entrenador
+  const trainerAgenda = useTrainerAgenda({ triggerToast });
 
   useEffect(() => {
     document.title = 'Trainer App | Panda Fitness Gym';
@@ -89,7 +90,7 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
         if (assignRoutineOpen) setAssignRoutineOpen(false);
         else if (newExerciseModalOpen) setNewExerciseModalOpen(false);
         else if (qrModalOpen) setQrModalOpen(false);
-        else if (paseListaOpen) setPaseListaOpen(false);
+        else if (trainerAgenda.modalOpen) trainerAgenda.cerrarPaseLista();
         else if (selectedAlumno) setSelectedAlumno(null);
       }
     };
@@ -99,7 +100,8 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
     assignRoutineOpen,
     newExerciseModalOpen,
     qrModalOpen,
-    paseListaOpen,
+    trainerAgenda.modalOpen,
+    trainerAgenda.cerrarPaseLista,
     selectedAlumno,
     setSelectedAlumno
   ]);
@@ -107,8 +109,11 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
   const handleSwitchView = (viewId) => {
     setActiveView(viewId);
     setSelectedAlumno(null);
-    setPaseListaOpen(false);
+    trainerAgenda.cerrarPaseLista();
     setQrModalOpen(false);
+    if (viewId === 'agenda') {
+      trainerAgenda.cargarAgenda();
+    }
   };
 
   const handleLogoutClick = () => {
@@ -193,8 +198,13 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
 
           {activeView === 'agenda' && (
             <AgendaView
-              onOpenPaseLista={() => setPaseListaOpen(true)}
-              triggerToast={triggerToast}
+              fecha={trainerAgenda.fecha}
+              setFecha={trainerAgenda.setFecha}
+              clases={trainerAgenda.clases}
+              loading={trainerAgenda.loading}
+              error={trainerAgenda.error}
+              onRecargar={trainerAgenda.cargarAgenda}
+              onOpenPaseLista={trainerAgenda.abrirPaseLista}
             />
           )}
 
@@ -235,11 +245,16 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
       />
 
       <PaseListaModal
-        isOpen={paseListaOpen}
-        onClose={() => setPaseListaOpen(false)}
-        paseLista={paseLista}
-        setPaseLista={setPaseLista}
-        triggerToast={triggerToast}
+        isOpen={trainerAgenda.modalOpen}
+        onClose={trainerAgenda.cerrarPaseLista}
+        clase={trainerAgenda.claseSeleccionada}
+        fecha={trainerAgenda.fecha}
+        alumnos={trainerAgenda.alumnosLista}
+        loading={trainerAgenda.cargandoLista}
+        saving={trainerAgenda.guardandoAsistencia}
+        onTogglePresente={trainerAgenda.togglePresente}
+        onMarcarTodos={trainerAgenda.marcarTodos}
+        onGuardar={trainerAgenda.guardarAsistencia}
       />
 
       <QrScannerModal

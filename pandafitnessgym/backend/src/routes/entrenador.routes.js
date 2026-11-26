@@ -9,7 +9,10 @@ import {
     createEjercicio,
     asignarRutina,
     getNovedadesSala,
-    crearNovedadSala
+    crearNovedadSala,
+    getAgendaClasesEntrenador,
+    getListaAsistenciaClaseEntrenador,
+    guardarAsistenciaClaseEntrenador
 } from '../controllers/entrenador.controller.js';
 import {
     verifyToken,
@@ -26,6 +29,7 @@ import {
     asignarRutinaSchema,
     novedadSalaSchema
 } from '../schemas/entrenador.schema.js';
+import { fechaQuerySchema, guardarAsistenciaClaseSchema } from '../schemas/clases.schema.js';
 
 const router = Router();
 
@@ -71,6 +75,25 @@ router.post(
     authorizePermissions('rutinas:write'),
     validateRequest({ body: novedadSalaSchema }),
     crearNovedadSala
+);
+
+router.get(
+    '/clases',
+    authorizePermissions('clases:read'),
+    validateRequest({ query: fechaQuerySchema }),
+    getAgendaClasesEntrenador
+);
+router.get(
+    '/clases/:id/lista',
+    authorizePermissions('clases:read'),
+    validateRequest({ params: idParamSchema, query: fechaQuerySchema }),
+    getListaAsistenciaClaseEntrenador
+);
+router.put(
+    '/clases/:id/asistencia',
+    authorizePermissions('asistencias:write'),
+    validateRequest({ params: idParamSchema, body: guardarAsistenciaClaseSchema }),
+    guardarAsistenciaClaseEntrenador
 );
 
 export default router;

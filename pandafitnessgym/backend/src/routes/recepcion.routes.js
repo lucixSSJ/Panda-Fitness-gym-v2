@@ -10,7 +10,11 @@ import {
     cobrarMembresiaRecepcion,
     registrarCobroPosRecepcion,
     cerrarCajaRecepcion,
-    getVentasRecepcion
+    getVentasRecepcion,
+    getAgendaClasesRecepcion,
+    getInscritosClaseRecepcion,
+    inscribirSocioClaseRecepcion,
+    cancelarReservaClaseRecepcion
 } from '../controllers/recepcion.controller.js';
 import {
     verifyToken,
@@ -19,7 +23,7 @@ import {
     ROLES
 } from '../middleware/auth.middleware.js';
 import { validateRequest } from '../middleware/validate.middleware.js';
-import { dniParamSchema } from '../schemas/admin.schema.js';
+import { dniParamSchema, idParamSchema } from '../schemas/admin.schema.js';
 import {
     createSocioSchema,
     cobrarMembresiaSchema,
@@ -28,6 +32,7 @@ import {
 } from '../schemas/recepcion.schema.js';
 import { checkInSchema, asistenciaIdParamSchema } from '../schemas/accesos.schema.js';
 import { ventasRecepcionQuerySchema } from '../schemas/ventas.schema.js';
+import { fechaQuerySchema, inscribirSocioClaseSchema } from '../schemas/clases.schema.js';
 
 const router = Router();
 
@@ -84,6 +89,31 @@ router.post(
     authorizePermissions('caja:close'),
     validateRequest({ body: cerrarCajaSchema }),
     cerrarCajaRecepcion
+);
+
+router.get(
+    '/clases',
+    authorizePermissions('clases:read'),
+    validateRequest({ query: fechaQuerySchema }),
+    getAgendaClasesRecepcion
+);
+router.get(
+    '/clases/:id/inscritos',
+    authorizePermissions('clases:read'),
+    validateRequest({ params: idParamSchema, query: fechaQuerySchema }),
+    getInscritosClaseRecepcion
+);
+router.post(
+    '/clases/:id/inscribir',
+    authorizePermissions('reservas:write'),
+    validateRequest({ params: idParamSchema, body: inscribirSocioClaseSchema }),
+    inscribirSocioClaseRecepcion
+);
+router.patch(
+    '/reservas/:id/cancelar',
+    authorizePermissions('reservas:write'),
+    validateRequest({ params: idParamSchema }),
+    cancelarReservaClaseRecepcion
 );
 
 export default router;

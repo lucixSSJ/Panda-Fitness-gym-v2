@@ -1,6 +1,7 @@
 export const VIEW_TITLES = {
   dashboard: 'Dashboard Financiero',
   planes: 'Gestor de Planes',
+  clases: 'Clases Grupales',
   personal: 'Gestión de Personal',
   inventario: 'Control de Inventario',
   caja: 'Auditoría de Cajas',
