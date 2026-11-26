@@ -189,9 +189,7 @@ export default function AdminClasesView({
                   <div className="flex items-center gap-2">
                     <i className="ph ph-user-circle text-panda-blue text-base"></i>
                     <span className="font-semibold text-gray-800 truncate">
-                      {clase.entrenadorNombre
-                        ? `${clase.entrenadorNombre} (Vinculado)`
-                        : `${clase.instructor} (Sin cuenta)`}
+                      Entrenador: {clase.entrenadorNombre || clase.instructor}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -207,13 +205,6 @@ export default function AdminClasesView({
                     </span>
                   </div>
                 </div>
-
-                {!clase.entrenadorId && (
-                  <div className="text-[11px] bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
-                    <i className="ph ph-warning text-sm flex-shrink-0"></i>
-                    <span>Asigna un entrenador para habilitar el pase de lista.</span>
-                  </div>
-                )}
               </div>
 
               <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">

@@ -5,7 +5,6 @@ import { getApiErrorMessage } from '../../../services/api';
 const EMPTY_FORM = {
     nombre: '',
     entrenador_id: '',
-    instructor: '',
     dia_semana: 'Lunes a Viernes',
     hora_inicio: '18:00',
     hora_fin: '19:00',
@@ -16,7 +15,8 @@ const EMPTY_FORM = {
     activo: true
 };
 
-export function useAdminClases({ triggerToast }) {
+export function useAdminClases({ mode = 'admin', triggerToast, onChanged } = {}) {
+    const isRecepcion = mode === 'recepcion';
     const [clases, setClases] = useState([]);
     const [entrenadores, setEntrenadores] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -36,7 +36,9 @@ export function useAdminClases({ triggerToast }) {
         setLoading(true);
         setError(null);
         try {
-            const data = await clasesService.getAdminCatalogo();
+            const data = isRecepcion
+                ? await clasesService.getRecepcionCatalogo()
+                : await clasesService.getAdminCatalogo();
             setClases(Array.isArray(data?.clases) ? data.clases : []);
             setEntrenadores(Array.isArray(data?.entrenadores) ? data.entrenadores : []);
         } catch (err) {
@@ -44,7 +46,7 @@ export function useAdminClases({ triggerToast }) {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [isRecepcion]);
 
     useEffect(() => {
         cargar();
@@ -64,7 +66,6 @@ export function useAdminClases({ triggerToast }) {
         setForm({
             nombre: clase.nombre || '',
             entrenador_id: clase.entrenadorId ? String(clase.entrenadorId) : '',
-            instructor: clase.instructor || '',
             dia_semana: clase.diaSemana || 'Lunes a Viernes',
             hora_inicio: clase.horaInicio || '18:00',
             hora_fin: clase.horaFin || '19:00',
@@ -79,17 +80,40 @@ export function useAdminClases({ triggerToast }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!form.entrenador_id) {
+            triggerToast?.(
+                'Entrenador Requerido',
+                'Debes asignar un entrenador activo registrado en la base de datos.',
+                'error'
+            );
+            return;
+        }
+
         setGuardando(true);
         try {
             const payload = {
-                ...form,
-                entrenador_id: form.entrenador_id ? Number(form.entrenador_id) : null,
-                cupo_maximo: Number(form.cupo_maximo)
+                nombre: form.nombre,
+                entrenador_id: Number(form.entrenador_id),
+                dia_semana: form.dia_semana,
+                hora_inicio: form.hora_inicio,
+                hora_fin: form.hora_fin,
+                sala: form.sala,
+                cupo_maximo: Number(form.cupo_maximo),
+                nivel: form.nivel,
+                categoria: form.categoria,
+                activo: Boolean(form.activo)
             };
 
-            const res = editingClaseId
-                ? await clasesService.updateClaseAdmin(editingClaseId, payload)
-                : await clasesService.createClaseAdmin(payload);
+            let res;
+            if (isRecepcion) {
+                res = editingClaseId
+                    ? await clasesService.updateClaseRecepcion(editingClaseId, payload)
+                    : await clasesService.createClaseRecepcion(payload);
+            } else {
+                res = editingClaseId
+                    ? await clasesService.updateClaseAdmin(editingClaseId, payload)
+                    : await clasesService.createClaseAdmin(payload);
+            }
 
             triggerToast?.(
                 editingClaseId ? 'Clase Actualizada' : 'Clase Creada',
@@ -97,6 +121,7 @@ export function useAdminClases({ triggerToast }) {
             );
             setModalOpen(false);
             await cargar();
+            onChanged?.();
         } catch (err) {
             triggerToast?.(
                 'Error al Guardar Clase',
@@ -112,7 +137,9 @@ export function useAdminClases({ triggerToast }) {
         const nextActivo = !clase.activo;
         setTogglingId(clase.id);
         try {
-            const res = await clasesService.toggleClaseEstadoAdmin(clase.id, nextActivo);
+            const res = isRecepcion
+                ? await clasesService.toggleClaseEstadoRecepcion(clase.id, nextActivo)
+                : await clasesService.toggleClaseEstadoAdmin(clase.id, nextActivo);
             setClases((prev) =>
                 prev.map((c) => (c.id === clase.id ? { ...c, activo: nextActivo } : c))
             );
@@ -120,6 +147,7 @@ export function useAdminClases({ triggerToast }) {
                 nextActivo ? 'Clase Activada' : 'Clase Desactivada',
                 res?.mensaje || `Estado de "${clase.nombre}" actualizado.`
             );
+            onChanged?.();
         } catch (err) {
             triggerToast?.(
                 'Error',
@@ -140,7 +168,7 @@ export function useAdminClases({ triggerToast }) {
             if (!q) return true;
             return (
                 String(c.nombre || '').toLowerCase().includes(q) ||
-                String(c.instructor || '').toLowerCase().includes(q) ||
+                String(c.entrenadorNombre || c.instructor || '').toLowerCase().includes(q) ||
                 String(c.sala || '').toLowerCase().includes(q) ||
                 String(c.diaSemana || '').toLowerCase().includes(q)
             );

@@ -54,6 +54,7 @@ export const ROLE_PERMISSIONS = {
         'asistencias:write',
         'inventario:read',
         'clases:read',
+        'clases:write',
         'reservas:write'
     ],
     [ROLES.ENTRENADOR]: [

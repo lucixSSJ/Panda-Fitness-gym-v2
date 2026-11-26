@@ -26,7 +26,7 @@ export default function InscritosClaseModal({
               Inscritos: {clase?.nombre || 'Clase Grupal'}
             </h3>
             <p className="text-xs text-gray-500 mt-0.5 truncate">
-              {data?.fecha} • {clase?.horaInicio} - {clase?.horaFin} • {clase?.instructor}
+              {data?.fecha} • {clase?.horaInicio} - {clase?.horaFin} • Entrenador: {clase?.entrenadorNombre || clase?.instructor}
             </p>
           </div>
           <button

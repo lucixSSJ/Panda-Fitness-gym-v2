@@ -60,6 +60,22 @@ export const clasesService = {
     },
 
     // Recepción
+    async getRecepcionCatalogo() {
+        const res = await api.get('/recepcion/clases/catalogo');
+        return res.data;
+    },
+    async createClaseRecepcion(payload) {
+        const res = await api.post('/recepcion/clases', payload);
+        return res.data;
+    },
+    async updateClaseRecepcion(id, payload) {
+        const res = await api.put(`/recepcion/clases/${id}`, payload);
+        return res.data;
+    },
+    async toggleClaseEstadoRecepcion(id, activo) {
+        const res = await api.patch(`/recepcion/clases/${id}/estado`, { activo });
+        return res.data;
+    },
     async getAgendaRecepcion(fecha) {
         const res = await api.get('/recepcion/clases', { params: { fecha } });
         return res.data;

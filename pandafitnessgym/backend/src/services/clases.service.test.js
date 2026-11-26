@@ -34,12 +34,13 @@ test('claseAplicaEnFecha evalúa rangos y listas de días en español correctame
     assert.equal(claseAplicaEnFecha('Todos los días', '2026-11-29'), true);
 });
 
-test('createClaseAdmin vincula entrenador_id y genera nombre de instructor automáticamente', async () => {
+test('createClaseAdmin vincula entrenador_id activo y rechaza entrenador inactivo o ausente', async () => {
     let savedPayload = null;
     const service = createClasesService(
         buildMockRepo({
             async findEntrenadorById(id) {
                 if (id === 5) return { id: 5, nombre: 'Luis', apellido: 'Paredes', activo: 1 };
+                if (id === 6) return { id: 6, nombre: 'Pedro', apellido: 'Inactivo', activo: 0 };
                 return null;
             },
             async createClase(data) {
@@ -49,10 +50,8 @@ test('createClaseAdmin vincula entrenador_id y genera nombre de instructor autom
         })
     );
 
-    const res = await service.createClaseAdmin({
+    const base = {
         nombre: 'CrossFit WOD',
-        entrenador_id: 5,
-        instructor: '',
         dia_semana: 'Lunes a Viernes',
         hora_inicio: '18:00:00',
         hora_fin: '19:00:00',
@@ -60,10 +59,22 @@ test('createClaseAdmin vincula entrenador_id y genera nombre de instructor autom
         cupo_maximo: 16,
         nivel: 'Avanzado',
         categoria: 'fuerza'
-    });
+    };
+
+    await assert.rejects(
+        () => service.createClaseAdmin({ ...base, entrenador_id: null }),
+        (err) => err instanceof AppError && err.statusCode === 400 && err.errorCode === 'TRAINER_REQUIRED'
+    );
+
+    await assert.rejects(
+        () => service.createClaseAdmin({ ...base, entrenador_id: 6 }),
+        (err) => err instanceof AppError && err.statusCode === 400 && err.errorCode === 'TRAINER_INACTIVE'
+    );
+
+    const res = await service.createClaseAdmin({ ...base, entrenador_id: 5 });
 
     assert.equal(savedPayload.entrenador_id, 5);
-    assert.equal(savedPayload.instructor, 'Coach Luis Paredes');
+    assert.equal(savedPayload.instructor, 'Luis Paredes');
     assert.equal(res.clase.entrenadorId, 5);
 });
 

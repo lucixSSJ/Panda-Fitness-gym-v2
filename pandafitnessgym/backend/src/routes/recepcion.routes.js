@@ -14,7 +14,11 @@ import {
     getAgendaClasesRecepcion,
     getInscritosClaseRecepcion,
     inscribirSocioClaseRecepcion,
-    cancelarReservaClaseRecepcion
+    cancelarReservaClaseRecepcion,
+    getCatalogoClasesRecepcion,
+    createClaseRecepcion,
+    updateClaseRecepcion,
+    toggleClaseEstadoRecepcion
 } from '../controllers/recepcion.controller.js';
 import {
     verifyToken,
@@ -32,7 +36,13 @@ import {
 } from '../schemas/recepcion.schema.js';
 import { checkInSchema, asistenciaIdParamSchema } from '../schemas/accesos.schema.js';
 import { ventasRecepcionQuerySchema } from '../schemas/ventas.schema.js';
-import { fechaQuerySchema, inscribirSocioClaseSchema } from '../schemas/clases.schema.js';
+import {
+    fechaQuerySchema,
+    inscribirSocioClaseSchema,
+    createClaseSchema,
+    updateClaseSchema,
+    toggleClaseEstadoSchema
+} from '../schemas/clases.schema.js';
 
 const router = Router();
 
@@ -92,10 +102,33 @@ router.post(
 );
 
 router.get(
+    '/clases/catalogo',
+    authorizePermissions('clases:read'),
+    getCatalogoClasesRecepcion
+);
+router.get(
     '/clases',
     authorizePermissions('clases:read'),
     validateRequest({ query: fechaQuerySchema }),
     getAgendaClasesRecepcion
+);
+router.post(
+    '/clases',
+    authorizePermissions('clases:write'),
+    validateRequest({ body: createClaseSchema }),
+    createClaseRecepcion
+);
+router.put(
+    '/clases/:id',
+    authorizePermissions('clases:write'),
+    validateRequest({ params: idParamSchema, body: updateClaseSchema }),
+    updateClaseRecepcion
+);
+router.patch(
+    '/clases/:id/estado',
+    authorizePermissions('clases:write'),
+    validateRequest({ params: idParamSchema, body: toggleClaseEstadoSchema }),
+    toggleClaseEstadoRecepcion
 );
 router.get(
     '/clases/:id/inscritos',

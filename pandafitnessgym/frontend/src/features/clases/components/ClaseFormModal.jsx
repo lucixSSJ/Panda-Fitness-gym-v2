@@ -24,11 +24,13 @@ export default function ClaseFormModal({
   editingClaseId,
   form,
   setForm,
-  entrenadores,
+  entrenadores = [],
   guardando,
   onSubmit
 }) {
   if (!isOpen) return null;
+
+  const sinEntrenadores = entrenadores.length === 0;
 
   return (
     <div
@@ -48,7 +50,7 @@ export default function ClaseFormModal({
                 {editingClaseId ? 'Editar Clase Grupal' : 'Nueva Clase Grupal'}
               </h3>
               <p className="text-xs text-gray-500">
-                Asigna entrenador, horario y cupo máximo para socios y recepción.
+                Asigna un entrenador activo, horario y cupo máximo para socios y agenda.
               </p>
             </div>
           </div>
@@ -62,6 +64,16 @@ export default function ClaseFormModal({
         </div>
 
         <form onSubmit={onSubmit} className="p-6 space-y-4 overflow-y-auto">
+          {sinEntrenadores && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+              <i className="ph ph-warning-circle text-lg flex-shrink-0 mt-0.5"></i>
+              <span>
+                No hay entrenadores activos registrados en la base de datos. Primero registra o
+                activa un usuario con rol <strong>Entrenador</strong> en Gestión de Personal.
+              </span>
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">
               Nombre de la Clase *
@@ -76,44 +88,31 @@ export default function ClaseFormModal({
             />
           </div>
 
-          {/* Entrenador asignado (quien tomará asistencia) */}
+          {/* Entrenador obligatorio desde la BD + Sala */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">
                 Entrenador Asignado *
               </label>
               <select
+                required
+                disabled={sinEntrenadores}
                 value={form.entrenador_id}
                 onChange={(e) => setForm((p) => ({ ...p, entrenador_id: e.target.value }))}
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none"
+                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none disabled:opacity-50"
               >
-                <option value="">-- Sin cuenta de entrenador --</option>
+                <option value="">Selecciona un entrenador...</option>
                 {entrenadores.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.nombre}
+                    {t.especialidad ? ` (${t.especialidad})` : ''}
                   </option>
                 ))}
               </select>
               <p className="text-[11px] text-gray-400 mt-1">
-                Solo el entrenador asignado podrá pasar lista en esta clase.
+                Esta clase aparecerá en su vista de Agenda &amp; Clases para tomar asistencia.
               </p>
             </div>
-
-            {!form.entrenador_id && (
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
-                  Instructor externo *
-                </label>
-                <input
-                  type="text"
-                  required={!form.entrenador_id}
-                  value={form.instructor}
-                  onChange={(e) => setForm((p) => ({ ...p, instructor: e.target.value }))}
-                  placeholder="Ej: Coach Invitado"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-panda-blue/20 focus:border-panda-blue outline-none"
-                />
-              </div>
-            )}
 
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">Sala / Zona *</label>
@@ -237,7 +236,7 @@ export default function ClaseFormModal({
             </button>
             <button
               type="submit"
-              disabled={guardando}
+              disabled={guardando || sinEntrenadores || !form.entrenador_id}
               className="bg-panda-blue hover:bg-panda-blueHover disabled:opacity-50 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md shadow-panda-blue/20 flex items-center gap-1.5"
             >
               {guardando && <i className="ph ph-spinner animate-spin"></i>}

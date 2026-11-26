@@ -17,9 +17,9 @@ export default function AgendaView({
     <div id="view-agenda" className="trainer-view block animate-fade-in max-w-5xl mx-auto space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-gray-900">Mis Clases Asignadas</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900">Agenda &amp; Clases</h2>
           <p className="text-xs sm:text-sm text-gray-500">
-            Revisa tus horarios grupales y toma la asistencia oficial de los socios inscritos.
+            Revisa tus clases grupales asignadas y toma la asistencia oficial de los socios inscritos.
           </p>
         </div>
 

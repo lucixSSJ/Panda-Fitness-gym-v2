@@ -151,30 +151,40 @@ function isSocioMembershipActive(socio, now = new Date()) {
 }
 
 export function createClasesService(repo) {
-    async function resolveInstructorData(payload) {
-        if (payload.entrenador_id) {
-            const trainer = await repo.findEntrenadorById(payload.entrenador_id);
-            if (!trainer) {
-                throw new AppError(
-                    'El entrenador seleccionado no existe en el sistema.',
-                    404,
-                    'TRAINER_NOT_FOUND'
-                );
-            }
-            const fullName = `${trainer.nombre} ${trainer.apellido || ''}`.trim();
-            return {
-                entrenador_id: trainer.id,
-                instructor: `Coach ${fullName}`
-            };
+    async function resolveEntrenadorData(entrenadorId) {
+        if (!entrenadorId) {
+            throw new AppError(
+                'Debes asignar un entrenador registrado de la base de datos a la clase.',
+                400,
+                'TRAINER_REQUIRED'
+            );
         }
+
+        const trainer = await repo.findEntrenadorById(entrenadorId);
+        if (!trainer) {
+            throw new AppError(
+                'El entrenador seleccionado no existe en el sistema.',
+                404,
+                'TRAINER_NOT_FOUND'
+            );
+        }
+        if (!trainer.activo) {
+            throw new AppError(
+                'El entrenador seleccionado se encuentra inactivo. Elige un entrenador activo.',
+                400,
+                'TRAINER_INACTIVE'
+            );
+        }
+
+        const fullName = `${trainer.nombre} ${trainer.apellido || ''}`.trim();
         return {
-            entrenador_id: null,
-            instructor: payload.instructor.trim()
+            entrenador_id: trainer.id,
+            instructor: fullName
         };
     }
 
     return {
-        // ==================== ADMINISTRADOR ====================
+        // ==================== GESTIÓN DE CLASES (ADMIN Y RECEPCIÓN) ====================
         async getAdminCatalogo() {
             const [clasesRows, entrenadoresRows] = await Promise.all([
                 repo.findAllAdmin(),
@@ -193,15 +203,15 @@ export function createClasesService(repo) {
         },
 
         async createClaseAdmin(payload) {
-            const instructorInfo = await resolveInstructorData(payload);
+            const entrenadorInfo = await resolveEntrenadorData(payload.entrenador_id);
             const created = await repo.createClase({
                 ...payload,
-                ...instructorInfo,
+                ...entrenadorInfo,
                 activo: payload.activo ?? true
             });
             return {
                 clase: formatClaseDto(created),
-                mensaje: `Clase "${created.nombre}" creada correctamente.`
+                mensaje: `Clase "${created.nombre}" creada y asignada a ${entrenadorInfo.instructor}.`
             };
         },
 
@@ -210,10 +220,10 @@ export function createClasesService(repo) {
             if (!existing) {
                 throw new AppError('La clase grupal no existe.', 404, 'CLASS_NOT_FOUND');
             }
-            const instructorInfo = await resolveInstructorData(payload);
+            const entrenadorInfo = await resolveEntrenadorData(payload.entrenador_id);
             const updated = await repo.updateClase(claseId, {
                 ...payload,
-                ...instructorInfo,
+                ...entrenadorInfo,
                 activo: payload.activo ?? Boolean(existing.activo)
             });
             return {

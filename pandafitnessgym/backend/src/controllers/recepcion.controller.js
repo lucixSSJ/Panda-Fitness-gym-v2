@@ -678,3 +678,42 @@ export const cancelarReservaClaseRecepcion = async (req, res, next) => {
         return next(error);
     }
 };
+
+export const getCatalogoClasesRecepcion = async (req, res, next) => {
+    try {
+        const data = await clasesService.getAdminCatalogo();
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const createClaseRecepcion = async (req, res, next) => {
+    try {
+        const data = await clasesService.createClaseAdmin(req.body);
+        return sendSuccess(res, data, 201);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const updateClaseRecepcion = async (req, res, next) => {
+    try {
+        const data = await clasesService.updateClaseAdmin(Number(req.params.id), req.body);
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const toggleClaseEstadoRecepcion = async (req, res, next) => {
+    try {
+        const data = await clasesService.toggleClaseEstadoAdmin(
+            Number(req.params.id),
+            req.body.activo
+        );
+        return sendSuccess(res, data);
+    } catch (error) {
+        return next(error);
+    }
+};

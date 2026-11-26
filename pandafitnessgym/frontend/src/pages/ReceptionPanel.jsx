@@ -951,6 +951,7 @@ export default function ReceptionPanel({ user, onNavigate, onLogout }) {
               procesandoCancelacionId={recepcionAgenda.procesandoCancelacionId}
               onOpenInscritosModal={recepcionAgenda.openInscritosModal}
               onCancelarReserva={recepcionAgenda.cancelarReserva}
+              showToast={showToast}
             />
           )}
         </div>
