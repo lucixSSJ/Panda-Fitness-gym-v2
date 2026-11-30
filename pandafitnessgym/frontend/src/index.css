@@ -478,8 +478,8 @@ details > summary::-webkit-details-marker {
 }
 
 .admin-panel-root.dark #workout-floating-bar {
-  background-color: rgba(24, 24, 27, 0.96) !important;
-  border-color: #27272A !important;
+  background-color: #0e1117 !important;
+  border-color: #232b3a !important;
   box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.55) !important;
 }
 
@@ -498,4 +498,120 @@ details > summary::-webkit-details-marker {
 .admin-panel-root.dark .bg-amber-100 {
   background-color: rgba(245, 158, 11, 0.2) !important;
   color: #FCD34D !important;
+}
+
+/* =================================================== */
+/* ESTILOS PROPUESTA V2 — PANEL ENTRENADOR (MODO OSCURO) */
+/* =================================================== */
+.admin-panel-root.dark header.trainer-v2-mobile-header {
+  background-color: #0e1117 !important;
+  border-color: #232b3a !important;
+}
+
+.admin-panel-root.dark aside.trainer-v2-sidebar {
+  background-color: #0e1117 !important;
+  border-color: #232b3a !important;
+}
+
+.admin-panel-root.dark aside.trainer-v2-sidebar .trainer-v2-sidebar-btn-active {
+  background-color: #c1272d !important;
+  color: #ffffff !important;
+}
+
+.admin-panel-root.dark nav.trainer-v2-bottom-nav {
+  background-color: #161b24 !important;
+  border-color: #232b3a !important;
+}
+
+.admin-panel-root.dark nav.trainer-v2-bottom-nav .trainer-v2-tab-active {
+  background-color: rgba(193, 39, 45, 0.2) !important;
+  color: #fca5a5 !important;
+}
+
+.admin-panel-root.dark nav.trainer-v2-bottom-nav .trainer-v2-tab-inactive {
+  color: #94a3b8 !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-card {
+  background-color: #161b24 !important;
+  border-color: #232b3a !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-card-alert {
+  border-color: rgba(193, 39, 45, 0.45) !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-title {
+  color: #f8fafc !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-muted,
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-detail-muted {
+  color: #94a3b8 !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-detail-box {
+  background-color: #11151d !important;
+  border-color: #1e2636 !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-status-muted {
+  background-color: #1e2636 !important;
+  color: #94a3b8 !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-pill-active {
+  background-color: #c1272d !important;
+  border-color: #c1272d !important;
+  color: #ffffff !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-pill-inactive {
+  background-color: #161b24 !important;
+  border-color: #232b3a !important;
+  color: #cbd5e1 !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-qr-btn {
+  background-color: #c1272d !important;
+  color: #ffffff !important;
+}
+
+.admin-panel-root.dark .trainer-v2-alumnos .trainer-v2-qr-btn:hover {
+  background-color: #a01d22 !important;
+}
+
+.admin-panel-root.dark .trainer-v2-rutinas .trainer-v2-card {
+  background-color: #161b24 !important;
+  border-color: #232b3a !important;
+}
+
+.admin-panel-root.dark .trainer-v2-rutinas .trainer-v2-exercise-selected {
+  border-color: rgba(193, 39, 45, 0.55) !important;
+}
+
+.admin-panel-root.dark .trainer-v2-rutinas .trainer-v2-title {
+  color: #f8fafc !important;
+}
+
+.admin-panel-root.dark .trainer-v2-rutinas .trainer-v2-muted {
+  color: #94a3b8 !important;
+}
+
+.admin-panel-root.dark .trainer-v2-rutinas .trainer-v2-pill-dark-active {
+  background-color: #c1272d !important;
+  border-color: #c1272d !important;
+  color: #ffffff !important;
+}
+
+.admin-panel-root.dark .trainer-v2-rutinas .trainer-v2-pill-inactive {
+  background-color: #161b24 !important;
+  border-color: #232b3a !important;
+  color: #cbd5e1 !important;
+}
+
+.admin-panel-root.dark .trainer-v2-rutinas .trainer-v2-add-btn {
+  background-color: #11151d !important;
+  border-color: #232b3a !important;
+  color: #cbd5e1 !important;
 }

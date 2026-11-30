@@ -57,7 +57,7 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
     filtroGrupo,
     setFiltroGrupo,
     routineDraft,
-    addExerciseToDraft,
+    toggleExerciseInDraft,
     clearRoutineDraft,
     selectedAlumno,
     setSelectedAlumno,
@@ -148,7 +148,7 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
       />
 
       {/* Contenedor Principal */}
-      <main className="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative bg-gray-50 pb-16 md:pb-0">
+      <main className="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative bg-[#f4f6fa] pb-[68px] md:pb-0">
         {/* Header Móvil + Desktop */}
         <TrainerHeader
           activeView={activeView}
@@ -166,10 +166,11 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
         />
 
         {/* Área Central de Vistas */}
-        <div className="flex-1 overflow-y-auto no-scrollbar relative w-full h-full p-4 sm:p-6 lg:p-8">
+        <div className="flex-1 overflow-y-auto no-scrollbar relative w-full h-full px-4 pt-4 pb-6 sm:p-6 lg:p-8">
           {activeView === 'buscar' && (
             <AlumnosView
               resumen={resumen}
+              clasesHoy={trainerAgenda.clases}
               alumnosFiltrados={alumnosFiltrados}
               countsAlumnos={countsAlumnos}
               cargandoAlumnos={cargandoAlumnos}
@@ -191,8 +192,9 @@ export default function TrainerPanel({ user, onNavigate, onLogout }) {
               setSearchEjercicio={setSearchEjercicio}
               filtroGrupo={filtroGrupo}
               setFiltroGrupo={setFiltroGrupo}
+              routineDraft={routineDraft}
               onOpenNewExercise={() => setNewExerciseModalOpen(true)}
-              onAddExerciseToDraft={addExerciseToDraft}
+              onToggleExerciseInDraft={toggleExerciseInDraft}
             />
           )}
 

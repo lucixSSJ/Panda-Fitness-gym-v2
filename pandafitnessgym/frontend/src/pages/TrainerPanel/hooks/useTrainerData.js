@@ -189,6 +189,21 @@ export function useTrainerData({ triggerToast }) {
     [triggerToast]
   );
 
+  const toggleExerciseInDraft = useCallback(
+    (nombre) => {
+      const exists = routineDraft.includes(nombre);
+      setRoutineDraft((prev) =>
+        prev.includes(nombre) ? prev.filter((item) => item !== nombre) : [...prev, nombre]
+      );
+      if (exists) {
+        triggerToast('Ejercicio Quitado', `"${nombre}" fue removido de la rutina en progreso.`);
+      } else {
+        triggerToast('Ejercicio Añadido', `"${nombre}" fue agregado a la rutina en progreso.`);
+      }
+    },
+    [routineDraft, triggerToast]
+  );
+
   const clearRoutineDraft = useCallback(() => {
     setRoutineDraft([]);
     triggerToast('Rutina Limpiada', 'Se vació la lista de ejercicios seleccionados.');
@@ -252,6 +267,7 @@ export function useTrainerData({ triggerToast }) {
     setFiltroGrupo,
     routineDraft,
     addExerciseToDraft,
+    toggleExerciseInDraft,
     clearRoutineDraft,
     selectedAlumno,
     setSelectedAlumno,

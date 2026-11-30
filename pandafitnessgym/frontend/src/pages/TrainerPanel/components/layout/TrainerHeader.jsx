@@ -1,5 +1,12 @@
 import { TRAINER_VIEW_TITLES } from '../../constants/trainerConstants';
 
+function getCurrentShiftLabel() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return 'Turno Mañana';
+  if (hour >= 12 && hour < 19) return 'Turno Tarde';
+  return 'Turno Noche';
+}
+
 export default function TrainerHeader({
   activeView,
   isDark,
@@ -9,126 +16,137 @@ export default function TrainerHeader({
   maxCapacidad,
   onOpenQRScanner,
   onOpenNewExercise,
-  onNotifyClick,
-  onLogoutClick
+  onNotifyClick
 }) {
   const title = TRAINER_VIEW_TITLES[activeView] || 'Alumnos en Sala';
+  const shiftLabel = getCurrentShiftLabel();
 
   return (
     <>
-      {/* HEADER MÓVIL SUPERIOR */}
-      <header className="md:hidden h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 z-20 shadow-sm flex-shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center font-bold text-base flex-shrink-0 border border-orange-200 shadow-sm">
-            <i className="ph ph-barbell"></i>
+      {/* HEADER MÓVIL SUPERIOR — Propuesta V2 */}
+      <header className="trainer-v2-mobile-header md:hidden h-[68px] bg-[#0e1117] border-b border-[#232b3a] flex items-center justify-between px-4 z-20 flex-shrink-0">
+        <div className="flex items-center gap-[10px] min-w-0">
+          <div className="w-[44px] h-[31px] rounded-[5px] overflow-hidden flex items-center justify-center flex-shrink-0">
+            <img
+              src="/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png"
+              alt="Panda Fitness"
+              className="w-full h-full object-contain"
+            />
           </div>
-          <div className="truncate">
-            <div className="flex items-center gap-1.5">
-              <img
-                src={
-                  isDark
-                    ? '/imagenes/logo/PhotoLogoPandaFitnessParaFondoOscuro.png'
-                    : '/imagenes/logo/photoLogoPandaFitnessParaFondoClaro.png'
-                }
-                alt="Panda Fitness"
-                className="h-7 w-auto object-contain transition-all duration-200"
-              />
-              <span className="text-panda-textMain font-black text-base tracking-tighter uppercase">
-                Entrenador
+
+          <div className="flex flex-col gap-[2px] min-w-0">
+            <div className="flex items-center gap-[6px]">
+              <span className="font-extrabold text-[12.5px] leading-tight text-white tracking-[0.6px] uppercase whitespace-nowrap">
+                ENTRENADOR
+              </span>
+              <span className="bg-[rgba(193,39,45,0.25)] px-[6px] py-[1px] rounded-[4px] font-bold text-[8.5px] leading-normal text-[#fca5a5] tracking-[0.6px] uppercase whitespace-nowrap">
+                PRO
               </span>
             </div>
-            <p className="text-[11px] text-gray-500 flex items-center gap-1 font-medium truncate">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-              Coach {coachFirstName} • {enSala}/{maxCapacidad} en sala
-            </p>
+            <div className="flex items-center gap-[5px] min-w-0">
+              <span className="w-[6px] h-[6px] rounded-full bg-[#22c55e] flex-shrink-0"></span>
+              <p className="text-[10.5px] font-normal leading-tight text-[#94a3b8] truncate">
+                Coach {coachFirstName} • {shiftLabel}
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-shrink-0">
+        <div className="flex items-center gap-[8px] flex-shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
-            className="p-2 rounded-xl text-gray-700 bg-gray-100 hover:bg-gray-200 active:scale-95 transition-all shadow-sm"
+            className="w-[34px] h-[34px] rounded-[9px] bg-[#161b24] border border-[#232b3a] flex items-center justify-center active:scale-95 transition-all"
             aria-label="Cambiar tema"
             title="Cambiar Tema (Claro / Oscuro)"
           >
             <i
               className={
                 isDark
-                  ? 'ph-fill ph-moon text-xl text-blue-400'
-                  : 'ph ph-sun text-xl text-amber-500'
+                  ? 'ph-fill ph-moon text-[16px] text-[#60a5fa]'
+                  : 'ph ph-sun text-[16px] text-[#f59e0b]'
               }
             ></i>
           </button>
+
           <button
             type="button"
             onClick={onOpenQRScanner}
-            className="p-2 rounded-xl text-gray-700 bg-gray-100 hover:bg-gray-200 active:scale-95 transition-all shadow-sm"
-            aria-label="Escanear QR de alumno"
-            title="Escanear QR de alumno"
+            className="w-[34px] h-[34px] rounded-[9px] bg-[#c1272d] hover:bg-[#a01d22] border border-[#232b3a] flex items-center justify-center text-white active:scale-95 transition-all"
+            aria-label="Escanear Pase QR"
+            title="Escanear Pase QR"
           >
-            <i className="ph ph-qr-code text-xl"></i>
+            <i className="ph ph-qr-code text-[16px]"></i>
           </button>
+
           <button
             type="button"
             onClick={onNotifyClick}
-            className="p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 relative transition-colors"
+            className="w-[34px] h-[34px] rounded-[9px] bg-[#161b24] border border-[#232b3a] flex items-center justify-center text-[#cbd5e1] relative active:scale-95 transition-all"
             aria-label="Notificaciones"
+            title="Notificaciones"
           >
-            <i className="ph ph-bell text-xl"></i>
-            <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-panda-red rounded-full border-2 border-white"></span>
-          </button>
-          <button
-            type="button"
-            onClick={onLogoutClick}
-            className="p-2 rounded-xl text-panda-red bg-red-50 hover:bg-red-100 active:scale-95 transition-all"
-            aria-label="Cerrar sesión"
-            title="Cerrar sesión"
-          >
-            <i className="ph ph-sign-out text-xl"></i>
+            <i className="ph ph-bell text-[16px]"></i>
+            <span className="absolute top-[7px] right-[7px] w-[5px] h-[5px] bg-[#ef4444] rounded-full"></span>
           </button>
         </div>
       </header>
 
-      {/* HEADER SUPERIOR EN ESCRITORIO */}
-      <header className="hidden md:flex h-16 sm:h-20 bg-white border-b border-gray-200 items-center justify-between px-6 lg:px-8 z-10 flex-shrink-0 shadow-sm">
-        <div className="flex items-center gap-3">
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">{title}</h1>
-          <span className="px-2.5 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-semibold flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+      {/* HEADER SUPERIOR EN ESCRITORIO — Propuesta V2 */}
+      <header className="hidden md:flex h-[68px] lg:h-[72px] bg-white border-b border-[#e5e9f0] items-center justify-between px-6 lg:px-8 z-10 flex-shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <h1 className="text-lg lg:text-xl font-bold text-[#0f172a] tracking-tight truncate">
+            {title}
+          </h1>
+          <span className="px-2.5 py-1 bg-[#dcfce7] text-[#15803d] rounded-full text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap">
+            <span className="w-[6px] h-[6px] rounded-full bg-[#22c55e] animate-pulse"></span>
             Aforo: {enSala} / {maxCapacidad} en Sala
           </span>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={toggleTheme}
-            className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors flex items-center justify-center focus:outline-none"
+            className="w-9 h-9 rounded-[9px] bg-[#f8fafc] hover:bg-[#f1f5f9] border border-[#e5e9f0] text-[#475569] transition-colors flex items-center justify-center focus:outline-none"
             title="Cambiar Tema (Claro / Oscuro)"
+            aria-label="Cambiar tema"
           >
             <i
               className={
                 isDark
-                  ? 'ph-fill ph-moon text-xl text-blue-400'
-                  : 'ph ph-sun text-xl text-amber-500'
+                  ? 'ph-fill ph-moon text-lg text-[#60a5fa]'
+                  : 'ph ph-sun text-lg text-[#f59e0b]'
               }
             ></i>
           </button>
+
+          <button
+            type="button"
+            onClick={onNotifyClick}
+            className="w-9 h-9 rounded-[9px] bg-[#f8fafc] hover:bg-[#f1f5f9] border border-[#e5e9f0] text-[#475569] relative transition-colors flex items-center justify-center"
+            title="Notificaciones"
+            aria-label="Notificaciones"
+          >
+            <i className="ph ph-bell text-lg"></i>
+            <span className="absolute top-2 right-2 w-[6px] h-[6px] bg-[#c1272d] rounded-full"></span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenQRScanner}
-            className="bg-gray-900 hover:bg-black text-white px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center shadow-sm active:scale-95"
+            className="bg-[#0e1117] hover:bg-[#1a202c] text-white h-9 px-3.5 rounded-[9px] text-xs font-semibold transition-all flex items-center gap-2 shadow-sm active:scale-95"
           >
-            <i className="ph ph-qr-code mr-2 text-lg"></i>
-            <span>Escanear QR</span>
+            <i className="ph ph-qr-code text-base"></i>
+            <span>Escanear Pase QR</span>
           </button>
+
           <button
             type="button"
             onClick={onOpenNewExercise}
-            className="bg-panda-blue hover:bg-panda-blueHover text-white px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center shadow-md shadow-panda-blue/20 active:scale-95"
+            className="bg-[#c1272d] hover:bg-[#a01d22] text-white h-9 px-3.5 rounded-[9px] text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
           >
-            <i className="ph ph-plus font-bold mr-1.5"></i>
+            <i className="ph ph-plus font-bold text-sm"></i>
             <span>Nuevo Ejercicio</span>
           </button>
         </div>
